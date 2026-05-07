@@ -278,7 +278,7 @@ copyright = "MIT licensed demo content"
       # This path is fixed to "theme" only for the shared demo comments.
       # If you deploy your own site, you can usually remove it and let Twikoo use each page path automatically.
       path = "theme"
-      # jsUrl = "https://cdn.jsdelivr.net/npm/twikoo@1.7.3/dist/twikoo.min.js"
+      # jsUrl = "https://cdn.jsdelivr.net/npm/twikoo@1.7.9/dist/twikoo.min.js"
 
   [params.colorScheme]
     # Show the light/dark mode switch in the header.

@@ -267,7 +267,7 @@ copyright = "MIT licensed demo content"
       # 这里固定成 "theme" 只是为了复用示例评论数据。
       # 真正部署你自己的站点时，通常可以删掉，让 Twikoo 按页面路径自动区分。
       path = "theme"
-      # jsUrl = "https://cdn.jsdelivr.net/npm/twikoo@1.7.3/dist/twikoo.min.js"
+      # jsUrl = "https://cdn.jsdelivr.net/npm/twikoo@1.7.9/dist/twikoo.min.js"
 
   [params.colorScheme]
     # 是否在头部显示深浅色模式切换按钮。
