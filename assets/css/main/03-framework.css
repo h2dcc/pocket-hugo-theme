@@ -1108,6 +1108,15 @@ html[data-min="true"] .header-tool--min svg:last-of-type { display: inline-block
 .archive-year__head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
 .archive-year__list { display: flex; flex-direction: column; gap: 10px; }
 .archive-entry { display: flex; justify-content: space-between; gap: 18px; color: var(--text-soft); }
+.archive-entry a {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+.archive-entry time {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
 .links-grid__items { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .friend-card {
   display: flex;
