@@ -116,6 +116,7 @@ html[data-min="true"][data-theme="dark"] {
   --primary-color: #f8f8f2;
   --secondary-color: #b4b4b4;
   --link-hover-color: #eeeeee;
+  --accent-contrast: #1a1010;
 
   /* chroma (dark) */
   --code-fg: #f8f8f2;
@@ -433,6 +434,7 @@ html[data-min="true"] .article-page__description {
   border-left: 1px solid var(--muted-text);
   border-radius: 0;
   background: transparent;
+  box-shadow: none;
   font-style: italic;
   color: var(--secondary-text);
   font-size: 1.55rem;
@@ -514,6 +516,15 @@ html[data-min="true"] .article-content a {
 html[data-min="true"] .article-content a:hover {
   color: var(--accent-hover);
   border-bottom: 1.5px dotted rgba(var(--accent-hover-rgb), 0.8);
+}
+html[data-min="true"] .article-content a.shortcode-button--primary,
+html[data-min="true"] .article-content a.shortcode-button--primary:hover {
+  color: var(--accent-contrast);
+  border-bottom: 0;
+}
+html[data-min="true"] .article-content a.shortcode-button--ghost {
+  color: var(--text);
+  border-bottom: 0;
 }
 html[data-min="true"] .article-content img {
   max-width: 100%;
@@ -804,20 +815,33 @@ html[data-min="true"] .article-related-inline {
 }
 html[data-min="true"] .article-backlinks-inline .widget-simple,
 html[data-min="true"] .article-related-inline .widget-simple {
-  margin-top: 2.4rem;
   padding: 0;
-  padding-top: 1.4rem;
   border: 0;
-  border-top: 1px solid var(--border-color);
   background: transparent;
   border-radius: 0;
   box-shadow: none;
+}
+html[data-min="true"] .article-backlinks-inline .widget-simple {
+  margin-top: 2.4rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--border-color);
+}
+html[data-min="true"] .article-related-inline .widget-simple {
+  margin-top: 2.4rem;
+}
+html[data-min="true"] .article-related-inline {
+  margin-bottom: 1.6rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid var(--border-color);
 }
 html[data-min="true"] .article-backlinks-inline .widget-simple__title,
 html[data-min="true"] .article-related-inline .widget-simple__title {
   margin: 0 0 0.8rem;
   font-size: 1.4rem;
   color: var(--muted-text);
+}
+html[data-min="true"] .article-related-inline .widget-simple__title {
+  text-align: center;
 }
 html[data-min="true"] .article-backlinks-inline .widget-simple__row--related,
 html[data-min="true"] .article-related-inline .widget-simple__row--related {

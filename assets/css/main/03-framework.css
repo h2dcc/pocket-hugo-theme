@@ -1229,6 +1229,12 @@ html[data-min="true"] .header-tool--min svg:last-of-type { display: inline-block
   background: var(--card-muted);
   color: var(--text);
 }
+.article-content a.shortcode-button--primary {
+  color: var(--accent-contrast);
+}
+.article-content a.shortcode-button--ghost {
+  color: var(--text);
+}
 .shortcode-media {
   margin: 1.8rem 0;
 }
