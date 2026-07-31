@@ -64,5 +64,11 @@ other = "説明"
 [error.404.title]
 other = "ページが見つかりません"
 
+[minMode.toggle]
+other = "ミニマル"
+
+[minMode.off]
+other = "標準"
+
 [error.404.message]
 other = "お探しのページは存在しないか、移動された可能性があります。"

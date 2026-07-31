@@ -126,6 +126,27 @@ Example:
   showPicker = true
 ```
 
+## Minimal View (Bear-style)
+
+A minimal, Bear-Blog-like stylesheet (`assets/css/min.css`) is bundled with the theme and can be toggled directly on the page - no rebuild or manual CSS swap required.
+
+`[params.minMode]`
+
+- `enabled`
+  - Whether to show the "Minimal" toggle button in the header. Defaults to `true`.
+- `default`
+  - Whether the minimal view is enabled on first visit. Defaults to `false` (regular theme).
+
+The visitor's choice is stored in `localStorage` (key `PocketMinMode`) and restored automatically on the next visit. The minimal view borrows the original site's warm cocoa palette and typography: narrow single column, hidden sidebar, title + date post list, dotted-link article content, and the original chroma code palette.
+
+Example:
+
+```toml
+[params.minMode]
+  enabled = true
+  default = false
+```
+
 ## Search Options
 
 `[params.search]`

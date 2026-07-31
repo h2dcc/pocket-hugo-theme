@@ -94,5 +94,11 @@ other = "簡介"
 [error.404.title]
 other = "找不到頁面"
 
+[minMode.toggle]
+other = "極簡"
+
+[minMode.off]
+other = "標準"
+
 [error.404.message]
 other = "你要訪問的頁面不存在，或可能已被移動。"

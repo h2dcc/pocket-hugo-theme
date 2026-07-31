@@ -125,6 +125,27 @@ hugo server --source exampleSite --themesDir ../..
   showPicker = true
 ```
 
+## 极简模式设置
+
+内置一套 Bear 风格的极简样式（`assets/css/min.css`），可在页面上直接切换，无需重新构建或手动替换 CSS。
+
+`[params.minMode]`
+
+- `enabled`
+  - 是否显示头部“极简”切换按钮，默认 `true`。
+- `default`
+  - 首次访问时是否默认启用极简模式，默认 `false`（普通主题）。
+
+访客的切换选择会保存在 `localStorage`（键名 `PocketMinMode`）中，并在下次访问时自动恢复。极简模式沿用原站的暖棕配色与排版习惯：窄栏单列、隐藏侧边栏、文章列表仅保留标题与日期、正文链接使用虚线下划线、代码高亮采用原站 chroma 色板。
+
+示例：
+
+```toml
+[params.minMode]
+  enabled = true
+  default = false
+```
+
 ## 搜索设置
 
 `[params.search]`

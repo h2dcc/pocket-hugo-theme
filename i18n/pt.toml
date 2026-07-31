@@ -94,5 +94,11 @@ other = "Descrição"
 [error.404.title]
 other = "Página não encontrada"
 
+[minMode.toggle]
+other = "Minimal"
+
+[minMode.off]
+other = "Normal"
+
 [error.404.message]
 other = "A página solicitada não existe ou pode ter sido movida."

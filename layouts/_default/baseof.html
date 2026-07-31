@@ -16,14 +16,18 @@
 {{- $titleCardFontFamily := $titleFont.family | default "\"fix-punct\", \"confuse-punct\", system-ui, -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif" -}}
 {{- $titleCardFontWeight := $titleFont.weight | default "900" -}}
 {{- $titleCardLetterSpacing := $titleFont.letterSpacing | default "-0.03em" -}}
+{{- $minMode := .Site.Params.minMode | default dict -}}
+{{- $minEnabled := $minMode.enabled | default true -}}
+{{- $minDefault := eq ($minMode.default | default false) true -}}
 <!DOCTYPE html>
-<html lang="{{ .Language.Lang | default .Site.LanguageCode }}" dir="{{ default `ltr` .Language.LanguageDirection }}" data-layout-mode="{{ $layoutMode }}" data-palette="{{ $defaultPalette }}" {{ printf "style=%q" (printf "--content-width:%s;--image-brightness-light:%s;--image-brightness-dark:%s;--cover-image-border-width:%s;--content-image-border-width:%s;--title-card-border-width:%s;--cover-fallback-title-font-family:%s;--cover-fallback-title-font-weight:%s;--cover-fallback-title-letter-spacing:%s;" $contentWidth $imageBrightnessLight $imageBrightnessDark $coverBorderWidth $contentBorderWidth $titleCardBorderWidth $titleCardFontFamily $titleCardFontWeight $titleCardLetterSpacing) | safeHTMLAttr }}>
+<html lang="{{ .Language.Lang | default .Site.LanguageCode }}" dir="{{ default `ltr` .Language.LanguageDirection }}" data-layout-mode="{{ $layoutMode }}" data-palette="{{ $defaultPalette }}" {{ if $minEnabled }}data-min-default="{{ if $minDefault }}true{{ else }}false{{ end }}"{{ end }} {{ printf "style=%q" (printf "--content-width:%s;--image-brightness-light:%s;--image-brightness-dark:%s;--cover-image-border-width:%s;--content-image-border-width:%s;--title-card-border-width:%s;--cover-fallback-title-font-family:%s;--cover-fallback-title-font-weight:%s;--cover-fallback-title-letter-spacing:%s;" $contentWidth $imageBrightnessLight $imageBrightnessDark $coverBorderWidth $contentBorderWidth $titleCardBorderWidth $titleCardFontFamily $titleCardFontWeight $titleCardLetterSpacing) | safeHTMLAttr }}>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <title>{{ partial "helpers/title.html" . }}</title>
     {{ partial "helpers/color-scheme.html" . }}
+    {{ partial "helpers/min-mode.html" . }}
     {{ if .Site.Params.viewTransitions }}
         <style>
             :root {
@@ -77,6 +81,7 @@
         (resources.Get "css/main/03-framework.css")
         (resources.Get "css/main/04-responsive.css")
         (resources.Get "css/extensions/syntax.css")
+        (resources.Get "css/min.css")
     }}
     {{ with $styles | resources.Concat "css/main.css" }}
         {{ if $.Site.Params.viewTransitions }}

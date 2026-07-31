@@ -94,5 +94,11 @@ other = "Описание"
 [error.404.title]
 other = "Страница не найдена"
 
+[minMode.toggle]
+other = "Минимальный"
+
+[minMode.off]
+other = "Обычный"
+
 [error.404.message]
 other = "Запрошенная страница не существует или была перемещена."

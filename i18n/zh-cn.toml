@@ -94,5 +94,11 @@ other = "简介"
 [error.404.title]
 other = "页面未找到"
 
+[minMode.toggle]
+other = "极简"
+
+[minMode.off]
+other = "标准"
+
 [error.404.message]
 other = "你访问的页面不存在，或者已经移动到别处。"

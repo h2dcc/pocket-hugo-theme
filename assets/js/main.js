@@ -88,6 +88,49 @@
     });
     applyPalette(resolvePalette());
 
+    var minKey = 'PocketMinMode';
+    var minToggle = document.querySelector('[data-toggle-min]');
+    var minAvailable = document.documentElement.hasAttribute('data-min-default');
+    function getStoredMin() {
+        try {
+            return localStorage.getItem(minKey);
+        } catch (e) {
+            return null;
+        }
+    }
+    function setStoredMin(value) {
+        try {
+            localStorage.setItem(minKey, value);
+        } catch (e) {}
+    }
+    function resolveMin() {
+        if (!minAvailable) return false;
+        var stored = getStoredMin();
+        if (stored === 'true' || stored === 'false') {
+            return stored === 'true';
+        }
+        return document.documentElement.getAttribute('data-min-default') === 'true';
+    }
+    function applyMin(enabled) {
+        if (!minAvailable) return;
+        document.documentElement.dataset.min = enabled ? 'true' : 'false';
+        if (minToggle) {
+            minToggle.classList.toggle('is-active', enabled);
+            minToggle.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+            minToggle.setAttribute('title', enabled
+                ? minToggle.getAttribute('data-min-label-off')
+                : minToggle.getAttribute('data-min-label-on'));
+        }
+    }
+    if (minToggle) {
+        minToggle.addEventListener('click', function () {
+            var next = !resolveMin();
+            setStoredMin(next ? 'true' : 'false');
+            applyMin(next);
+        });
+    }
+    applyMin(resolveMin());
+
     document.querySelectorAll('.article-content pre').forEach(function (block) {
         var wrapper = block.parentElement;
         if (!wrapper || !wrapper.classList.contains('code-block')) {

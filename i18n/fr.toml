@@ -64,5 +64,11 @@ other = "Description"
 [error.404.title]
 other = "Page introuvable"
 
+[minMode.toggle]
+other = "Minimal"
+
+[minMode.off]
+other = "Normal"
+
 [error.404.message]
 other = "La page demandée n'existe pas ou a peut-être été déplacée."

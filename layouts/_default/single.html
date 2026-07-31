@@ -100,6 +100,17 @@
             </div>
         </div>
 
+        <div class="article-backlinks-inline">
+            {{ partial "widgets/backlinks.html" (dict "Context" .) }}
+        </div>
+
+        {{- $relatedPosts := first 5 (.Site.RegularPages.Related .) -}}
+        {{ if gt (len $relatedPosts) 0 }}
+            <div class="article-related-inline">
+                {{ partial "widgets/related.html" (dict "Context" .) }}
+            </div>
+        {{ end }}
+
         {{ partial "comments/comments.html" . }}
     </article>
 {{ end }}

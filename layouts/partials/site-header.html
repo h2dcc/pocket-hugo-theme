@@ -25,7 +25,7 @@
                 <a class="main-nav__link" href="{{ .Site.Home.RelPermalink }}">{{ T "nav.home" | default "Home" }}</a>
                 {{ range .Site.Menus.main }}
                     {{ $url := .URL }}
-                    {{ if and (ne $url $.Site.Home.RelPermalink) (not (in $url "/archives")) (not (in $url "/search")) }}
+                    {{ if and (ne $url $.Site.Home.RelPermalink) (not (in $url "/search")) }}
                         <a class="main-nav__link" href="{{ $url }}" {{ if eq .Params.newTab true }}target="_blank"{{ end }}>{{ .Name }}</a>
                     {{ end }}
                 {{ end }}
@@ -53,7 +53,12 @@
         </div>
 
         <div class="header-tools">
-            {{ partial "helpers/translation-toggle.html" (dict "page" .Site.Home "variant" "header") }}
+            {{ if (or (.Site.Params.colorScheme.toggle | default false) (.Site.Params.colorSchemeToggle | default false)) }}
+                <button class="header-tool header-tool--toggle" id="dark-mode-toggle" type="button" data-toggle-color-scheme>
+                    {{ partial "helpers/icon.html" "toggle-left" }}
+                    {{ partial "helpers/icon.html" "toggle-right" }}
+                </button>
+            {{ end }}
 
             {{ if (or (.Site.Params.colorScheme.showPicker | default false) (.Site.Params.colorScheme.showPalettePicker | default false)) }}
                 <details class="palette-picker translation-toggle__menu" data-palette-picker>
@@ -80,10 +85,16 @@
                 </details>
             {{ end }}
 
-            {{ if (or (.Site.Params.colorScheme.toggle | default false) (.Site.Params.colorSchemeToggle | default false)) }}
-                <button class="header-tool header-tool--toggle" id="dark-mode-toggle" type="button" data-toggle-color-scheme>
-                    {{ partial "helpers/icon.html" "toggle-left" }}
-                    {{ partial "helpers/icon.html" "toggle-right" }}
+            {{ partial "helpers/translation-toggle.html" (dict "page" .Site.Home "variant" "header") }}
+
+            {{ if (.Site.Params.minMode.enabled | default true) }}
+                {{- $minLabelOn := T "minMode.toggle" -}}
+                {{- if eq $minLabelOn "minMode.toggle" }}{{ $minLabelOn = "Minimal" }}{{ end -}}
+                {{- $minLabelOff := T "minMode.off" -}}
+                {{- if eq $minLabelOff "minMode.off" }}{{ $minLabelOff = "Normal" }}{{ end -}}
+                <button class="header-tool header-tool--min" id="min-mode-toggle" type="button" data-toggle-min aria-pressed="false" data-min-label-on="{{ $minLabelOn }}" data-min-label-off="{{ $minLabelOff }}" title="{{ $minLabelOn }}">
+                    {{ partial "helpers/icon.html" "minimal" }}
+                    {{ partial "helpers/icon.html" "normal" }}
                 </button>
             {{ end }}
         </div>
