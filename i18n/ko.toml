@@ -100,5 +100,14 @@ other = "미니멀"
 [minMode.off]
 other = "기본"
 
+[archive.all]
+other = "전체"
+
+[archive.categories]
+other = "카테고리"
+
+[archive.tags]
+other = "태그"
+
 [error.404.message]
 other = "요청한 페이지가 없거나 이동되었을 수 있습니다."

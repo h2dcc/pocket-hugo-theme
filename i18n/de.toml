@@ -100,5 +100,14 @@ other = "Minimal"
 [minMode.off]
 other = "Standard"
 
+[archive.all]
+other = "Alle"
+
+[archive.categories]
+other = "Kategorien"
+
+[archive.tags]
+other = "Tags"
+
 [error.404.message]
 other = "Die angeforderte Seite existiert nicht oder wurde verschoben."

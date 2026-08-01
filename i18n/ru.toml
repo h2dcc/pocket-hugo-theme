@@ -100,5 +100,14 @@ other = "Минимальный"
 [minMode.off]
 other = "Обычный"
 
+[archive.all]
+other = "Все"
+
+[archive.categories]
+other = "Категории"
+
+[archive.tags]
+other = "Теги"
+
 [error.404.message]
 other = "Запрошенная страница не существует или была перемещена."

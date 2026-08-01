@@ -5,6 +5,20 @@
     var media = window.matchMedia('(prefers-color-scheme: dark)');
     var paletteOptions = ['golden-summer-fields', 'soft-pastel-shades', 'black-gold-elegance', 'fresh-greens', 'light-steel', 'deep-sea-blue', 'morandi-mist', 'monochrome-core'];
     var paletteButtons = Array.prototype.slice.call(document.querySelectorAll('[data-palette-value]'));
+    function isIOSSafari() {
+        var ua = navigator.userAgent;
+        var isIOS = /iP(hone|ad|od)/.test(ua);
+        var isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|OPiOS|EdgiOS/.test(ua);
+        return isIOS && isSafari;
+    }
+    // iOS Safari's native lazy loading is flaky (WebKit bugs 237703 / 240083)
+    // and can leave article images unloaded in certain layouts; load them
+    // eagerly there while keeping lazy loading for other browsers.
+    if (isIOSSafari()) {
+        document.querySelectorAll('.article-content img[loading="lazy"]').forEach(function (img) {
+            img.loading = 'eager';
+        });
+    }
     function getStoredTheme() {
         try {
             return localStorage.getItem(key);

@@ -100,5 +100,14 @@ other = "极简"
 [minMode.off]
 other = "标准"
 
+[archive.all]
+other = "全部"
+
+[archive.categories]
+other = "分类"
+
+[archive.tags]
+other = "标签"
+
 [error.404.message]
 other = "你访问的页面不存在，或者已经移动到别处。"

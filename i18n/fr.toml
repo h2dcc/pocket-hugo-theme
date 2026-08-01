@@ -70,5 +70,14 @@ other = "Minimal"
 [minMode.off]
 other = "Normal"
 
+[archive.all]
+other = "Tout"
+
+[archive.categories]
+other = "Catégories"
+
+[archive.tags]
+other = "Étiquettes"
+
 [error.404.message]
 other = "La page demandée n'existe pas ou a peut-être été déplacée."

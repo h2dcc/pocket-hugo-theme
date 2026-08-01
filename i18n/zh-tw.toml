@@ -100,5 +100,14 @@ other = "極簡"
 [minMode.off]
 other = "標準"
 
+[archive.all]
+other = "全部"
+
+[archive.categories]
+other = "分類"
+
+[archive.tags]
+other = "標籤"
+
 [error.404.message]
 other = "你要訪問的頁面不存在，或可能已被移動。"

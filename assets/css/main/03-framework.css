@@ -1117,6 +1117,49 @@ html[data-min="true"] .header-tool--min svg:last-of-type { display: inline-block
   flex-shrink: 0;
   white-space: nowrap;
 }
+.archive-filter-group {
+  margin-bottom: 2rem;
+}
+.archive-filter-label {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-size: 0.85rem;
+  color: var(--text-soft);
+}
+.archive-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.tab-btn {
+  padding: 6px 16px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background-color: var(--card-muted);
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.tab-btn:hover {
+  background-color: var(--card);
+  color: var(--text);
+}
+.tab-btn.active {
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.archive-entry.is-hidden {
+  display: none !important;
+}
+.archive-year.is-empty {
+  display: none !important;
+}
 .links-grid__items { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .friend-card {
   display: flex;

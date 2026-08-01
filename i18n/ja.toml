@@ -70,5 +70,14 @@ other = "ミニマル"
 [minMode.off]
 other = "標準"
 
+[archive.all]
+other = "すべて"
+
+[archive.categories]
+other = "カテゴリー"
+
+[archive.tags]
+other = "タグ"
+
 [error.404.message]
 other = "お探しのページは存在しないか、移動された可能性があります。"

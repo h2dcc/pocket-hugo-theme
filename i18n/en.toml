@@ -100,5 +100,14 @@ other = "Minimal"
 [minMode.off]
 other = "Normal"
 
+[archive.all]
+other = "All"
+
+[archive.categories]
+other = "Categories"
+
+[archive.tags]
+other = "Tags"
+
 [error.404.message]
 other = "The page you requested does not exist or may have moved."

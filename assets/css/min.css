@@ -36,6 +36,8 @@ html[data-min="true"] {
   --empty-bg: #eeeeee;
   --empty-border: #5c3f3f;
   --empty-text: #3c2a2a;
+  --fold-bg: rgba(138, 94, 94, 0.05);
+  --fold-content-bg: rgba(138, 94, 94, 0.02);
   --shadow-color: 0, 0, 0;
   --shadow-opacity: 0.15;
   --shadow-opacity-heavy: 0.25;
@@ -110,6 +112,8 @@ html[data-min="true"][data-theme="dark"] {
   --empty-bg: #3c2a2a;
   --empty-border: #5c3f3f;
   --empty-text: #8a5e5e;
+  --fold-bg: rgba(181, 154, 156, 0.05);
+  --fold-content-bg: rgba(181, 154, 156, 0.02);
   --shadow-color: 255, 255, 255;
   --shadow-opacity: 0.1;
   --shadow-opacity-heavy: 0.15;
@@ -148,6 +152,128 @@ html[data-min="true"] body {
   overflow-wrap: break-word;
 }
 
+/* Headings, emphasis and links follow the original minimal theme */
+html[data-min="true"] h1,
+html[data-min="true"] h2,
+html[data-min="true"] h3,
+html[data-min="true"] h4,
+html[data-min="true"] h5,
+html[data-min="true"] h6 {
+  color: var(--heading-text);
+  font-weight: 900;
+  line-height: 1.8em;
+}
+html[data-min="true"] h1 {
+  font-size: 1.4em;
+}
+html[data-min="true"] h2 {
+  font-size: 1.3em;
+
+  margin: 60px auto 40px;
+}
+html[data-min="true"] h3 {
+  font-size: 1.2em;
+  text-align: center;
+  margin: 50px auto 30px;
+}
+html[data-min="true"] h4,
+html[data-min="true"] h5,
+html[data-min="true"] h6 {
+  font-size: 1.1em;
+  text-align: center;
+  margin: 40px auto 20px;
+}
+
+html[data-min="true"] strong,
+html[data-min="true"] b {
+  color: var(--heading-text);
+  font-weight: 600;
+  line-height: 1.8em;
+}
+
+html[data-min="true"] input,
+html[data-min="true"] textarea {
+  background-color: var(--input-bg);
+  color: var(--body-text);
+  font-size: 16px;
+}
+
+html[data-min="true"] a {
+  color: var(--accent-color);
+  text-decoration: none;
+  transition: all 0.3s ease;
+  border-bottom: 1.5px dotted rgba(var(--accent-rgb), 0.3);
+}
+html[data-min="true"] a:visited {
+  color: var(--accent-color);
+}
+html[data-min="true"] a:hover {
+  color: var(--accent-hover);
+  border-bottom: 1.5px dotted rgba(var(--accent-hover-rgb), 0.8);
+}
+
+/* The original theme kept its structural links free of the dotted underline
+   (nav a, .title, ul.blog-posts li > a, .link-item, ...). Mirror that here. */
+html[data-min="true"] .site-brand__title,
+html[data-min="true"] .site-brand__title:hover,
+html[data-min="true"] .main-nav__link,
+html[data-min="true"] .main-nav__link:hover,
+html[data-min="true"] .header-tool,
+html[data-min="true"] .header-tool:hover,
+html[data-min="true"] .translation-toggle__summary,
+html[data-min="true"] .translation-toggle__summary:hover,
+html[data-min="true"] .translation-toggle__dropdown-link,
+html[data-min="true"] .post-card__cover,
+html[data-min="true"] .post-card__cover:hover,
+html[data-min="true"] .post-feed--home .post-card__title a,
+html[data-min="true"] .post-feed--home .post-card__title a:hover,
+html[data-min="true"] .post-feed--taxonomy .post-card__title a,
+html[data-min="true"] .post-feed--taxonomy .post-card__title a:hover,
+html[data-min="true"] .archive-entry a,
+html[data-min="true"] .archive-entry a:hover,
+html[data-min="true"] .search-result h2 a,
+html[data-min="true"] .search-result h2 a:hover,
+html[data-min="true"] .title-card-showcase__item a,
+html[data-min="true"] .title-card-showcase__item a:hover,
+html[data-min="true"] .pagination__link,
+html[data-min="true"] .pagination__link:hover,
+html[data-min="true"] .article-backlinks-inline .widget-simple__row--related,
+html[data-min="true"] .article-backlinks-inline .widget-simple__row--related:hover,
+html[data-min="true"] .article-related-inline .widget-simple__row--related,
+html[data-min="true"] .article-related-inline .widget-simple__row--related:hover,
+html[data-min="true"] .friend-card,
+html[data-min="true"] .friend-card:hover,
+html[data-min="true"] .shortcode-button,
+html[data-min="true"] .shortcode-button:hover,
+html[data-min="true"] .not-found-page__button,
+html[data-min="true"] .not-found-page__button:hover {
+  border-bottom: 0;
+}
+
+/* Structural headings keep their layout roles */
+html[data-min="true"] .archive-year__head {
+  display: block;
+  text-align: center;
+}
+html[data-min="true"] .archive-year__head h2 {
+  display: inline;
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+html[data-min="true"] .archive-year__head span {
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 0.8rem;
+  color: var(--secondary-text);
+  vertical-align: super;
+}
+html[data-min="true"] .widget-simple__title {
+  margin: 0 0 0.8rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
 /* --- Single narrow column ------------------------------------------------ */
 html[data-min="true"] .site-header,
 html[data-min="true"] .site-shell,
@@ -160,8 +286,7 @@ html[data-min="true"] .site-shell {
   display: block;
   padding-bottom: 48px;
 }
-html[data-min="true"] .sidebar-right,
-html[data-min="true"] .home-talk-mobile {
+html[data-min="true"] .sidebar-right {
   display: none;
 }
 
@@ -239,7 +364,10 @@ html[data-min="true"] .translation-toggle__summary {
   font-size: 1.6rem;
   cursor: pointer;
 }
-html[data-min="true"] .main-nav__link:hover,
+html[data-min="true"] .main-nav__link:hover {
+  color: inherit;
+  text-decoration: none;
+}
 html[data-min="true"] .header-tool:hover,
 html[data-min="true"] .translation-toggle__summary:hover {
   color: var(--accent-hover);
@@ -368,6 +496,15 @@ html[data-min="true"] .moment-content a:hover {
   color: var(--accent-hover);
   border-bottom: 1px solid rgba(var(--accent-hover-rgb), 0.8);
 }
+html[data-min="true"] .moment-content img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0.8rem auto;
+  border-radius: 6px;
+  background-color: var(--img-bg);
+  padding: 4px;
+}
 html[data-min="true"] .moment-time,
 html[data-min="true"] .widget-talk__time {
   color: var(--muted-text);
@@ -418,10 +555,10 @@ html[data-min="true"] .article-page__meta h1 {
 }
 html[data-min="true"] .article-page__meta .meta-line {
   justify-content: center;
-  margin: 0 auto 60px auto;
+  margin: 0 auto 80px auto;
   max-width: 800px;
   font-style: italic;
-  line-height: 1.6;
+  line-height: 1em;
   color: var(--secondary-text);
 }
 html[data-min="true"] .article-page__meta .meta-line .translation-toggle {
@@ -586,6 +723,37 @@ html[data-min="true"] .article-content pre code {
   font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas,
     "Liberation Mono", monospace;
 }
+html[data-min="true"] .article-content figure {
+  margin-inline-start: 0;
+  margin-inline-end: 0;
+}
+html[data-min="true"] .article-content figcaption {
+  text-align: center;
+  font-style: italic;
+  color: var(--secondary-text);
+}
+html[data-min="true"] .article-content details {
+  margin: 1.5rem 0;
+}
+html[data-min="true"] .article-content summary {
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--accent-color);
+  list-style: none;
+  padding: 0.4rem 0.8rem;
+  background: var(--fold-bg);
+  border-radius: 2px;
+  text-indent: 2em;
+}
+html[data-min="true"] .article-content summary::-webkit-details-marker {
+  display: none;
+}
+html[data-min="true"] .article-content details[open] > *:not(summary) {
+  margin-top: 0.8rem;
+  padding: 0.5rem 0.8rem;
+  background: var(--fold-content-bg);
+  border-radius: 2px;
+}
 
 /* --- Syntax highlighting (borrowed chroma palette) ------------------------- */
 html[data-min="true"] .article-content .chroma .bg {
@@ -720,6 +888,9 @@ html[data-min="true"] .search-results {
   display: block;
 }
 html[data-min="true"] .search-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
   padding: 12px 0;
   border: 0;
   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
@@ -728,7 +899,10 @@ html[data-min="true"] .search-result {
   box-shadow: none;
 }
 html[data-min="true"] .search-result h2 {
-  margin: 0 0 4px;
+  flex: 0 0 40%;
+  min-width: 180px;
+  max-width: 420px;
+  margin: 0;
   font-size: 1.6rem;
   font-weight: 500;
   text-align: left;
@@ -741,9 +915,68 @@ html[data-min="true"] .search-result h2 a:hover {
   color: var(--link-hover-color);
 }
 html[data-min="true"] .search-result p {
+  flex: 1 1 60%;
   margin: 0;
   color: var(--secondary-text);
   font-size: 1.4rem;
+  line-height: 1.5;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+}
+
+/* --- Links page (borrows .link-item) ---------------------------------------- */
+html[data-min="true"] .links-grid__items {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+}
+html[data-min="true"] .friend-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  text-decoration: none;
+  color: var(--body-text);
+}
+html[data-min="true"] .friend-card:hover {
+  color: var(--accent-color);
+}
+html[data-min="true"] .friend-card__media {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+html[data-min="true"] .friend-card__media img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+}
+html[data-min="true"] .friend-card__body {
+  display: block;
+  text-align: left;
+  align-items: flex-start;
+}
+html[data-min="true"] .friend-card__body strong {
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.4;
+}
+html[data-min="true"] .friend-card__body span {
+  color: var(--secondary-text);
+  font-size: 1.3rem;
   line-height: 1.5;
 }
 
@@ -856,6 +1089,48 @@ html[data-min="true"] .article-related-inline .widget-simple__row--related:hover
   color: var(--accent-hover);
 }
 
+/* --- Homepage: first post cover above the list (min mode) -------------------- */
+html[data-min="true"] .post-feed--home .post-card:first-child {
+  display: block;
+  margin-bottom: 2rem;
+}
+html[data-min="true"] .post-feed--home .post-card:first-child .post-card__cover {
+  display: block;
+  margin-bottom: 1rem;
+}
+html[data-min="true"] .post-feed--home .post-card:first-child .post-card__cover img {
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(var(--shadow-color), var(--shadow-opacity));
+}
+
+/* --- Homepage "talks" preview below the post list (min mode) ------------------ */
+html[data-min="true"] .site-main {
+  display: flex;
+  flex-direction: column;
+}
+html[data-min="true"] .post-feed--home {
+  order: 1;
+}
+html[data-min="true"] .pagination {
+  order: 2;
+}
+html[data-min="true"] .home-talk-mobile {
+  display: block;
+  order: 3;
+  margin-top: 3rem;
+}
+html[data-min="true"] .home-talk-mobile .widget-simple--talk-mobile {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--moment-border);
+  border-radius: 8px;
+  background: var(--moment-bg);
+  box-shadow: 0 3px 10px rgba(var(--shadow-color), var(--shadow-opacity-heavy));
+}
+
 /* --- Responsive --------------------------------------------------------------------- */
 @media (max-width: 767px) {
   html[data-min="true"] .site-header,
@@ -915,6 +1190,14 @@ html[data-min="true"] .article-related-inline .widget-simple__row--related:hover
     flex: none;
     text-align: left;
     white-space: normal;
+  }
+  html[data-min="true"] .search-result {
+    flex-direction: column;
+    gap: 8px;
+  }
+  html[data-min="true"] .search-result h2 {
+    flex: none;
+    max-width: none;
   }
 }
 
