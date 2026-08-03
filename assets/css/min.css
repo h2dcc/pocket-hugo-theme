@@ -597,7 +597,7 @@ html[data-min="true"] .widget-simple {
   box-shadow: none;
 }
 html[data-min="true"] .article-page__toc-mobile {
-  margin-top: 1.6rem;
+  display: none;
 }
 
 /* --- Article content ------------------------------------------------------ */
