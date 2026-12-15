@@ -15,8 +15,8 @@ Pocket Hugo is a browser-first publishing tool for Hugo across desktop, tablet, 
 What makes it interesting is not just that it runs in the browser. Its homepage describes it more directly: Pocket Hugo combines GitHub publishing, local drafts, higher-efficiency WebP image handling, and page editing into one browser workflow while staying close to real Hugo content structures. That makes it a natural sister project to `pocket-hugo-theme`.
 
 - GitHub repo: https://github.com/h2dcc/pocket-hugo
-- Production landing: https://leftn.com
-- Production app entry: https://leftn.com/app
+- Production landing: https://pockethugo.lawtee.com
+- Production app entry: https://pockethugo.lawtee.com/app
 
 
 ## Why it exists

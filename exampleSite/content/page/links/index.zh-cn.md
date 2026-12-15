@@ -11,10 +11,10 @@ menu:
 {{< friendlinks >}}
   - title: 使用 Pocket Hugo
     description: 在浏览器里打开 Pocket Hugo 并开始写作。
-    website: https://leftn.com
+    website: https://pockethugo.lawtee.com
     image: pocket-hugo-logo.webp
   - title: Pocket Hugo Theme
     description: 一款适合个人长期写作的图文式主题
-    website: https://theme.leftn.com
+    website: https://theme.lawtee.com
     image: pocket-hugo-theme-logo.webp
 {{< /friendlinks >}}

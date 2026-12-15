@@ -45,7 +45,7 @@ From the theme side, that single source can feed several outputs at once:
 
 That is what makes this feature useful. Long posts can stay in the normal article workflow, while `talks` becomes the faster, lighter publishing layer.
 
-For the best experience, this feature works especially well with [Pocket Hugo](https://leftn.com/). When it is paired with Pocket Hugo's timeline-based quick publishing flow, the writing side only needs to append one new timeline item, and the theme side can immediately reuse that same content in the page view, the homepage widget, and standalone feeds.
+For the best experience, this feature works especially well with [Pocket Hugo](https://pockethugo.lawtee.com/). When it is paired with Pocket Hugo's timeline-based quick publishing flow, the writing side only needs to append one new timeline item, and the theme side can immediately reuse that same content in the page view, the homepage widget, and standalone feeds.
 
 The extra outputs are important too:
 

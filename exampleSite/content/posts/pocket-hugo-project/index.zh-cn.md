@@ -15,8 +15,8 @@ Pocket Hugo 是一款面向桌面、平板和手机的浏览器优先 Hugo 发�
 它有意思的地方，不只是“能在浏览器里运行”。它的首页其实说得更直接：Pocket Hugo 把 GitHub 发布、本地草稿、更高效率的 WebP 图片处理，以及页面编辑整合进同一套浏览器工作流，同时仍然尽量贴近真实的 Hugo 内容结构。这也让它天然成为 `pocket-hugo-theme` 的姊妹项目。
 
 - GitHub 仓库：https://github.com/h2dcc/pocket-hugo
-- 正式落地页：https://leftn.com
-- 正式应用入口：https://leftn.com/app
+- 正式落地页：https://pockethugo.lawtee.com
+- 正式应用入口：https://pockethugo.lawtee.com/app
 
 ## Why it exists
 

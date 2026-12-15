@@ -15,10 +15,10 @@ This page demonstrates the built-in `friendlinks` shortcode with bilingual copy.
     image: https://gohugo.io/favicon.ico 
   - title: Use Pocket Hugo
     description: Open the Pocket Hugo app and start writing in the browser.
-    website: https://leftn.com
+    website: https://pockethugo.lawtee.com
     image: pocket-hugo-logo.webp
   - title: Pocket Hugo Theme
     description: A cover-driven theme for long-term personal writing
-    website: https://theme.leftn.com
+    website: https://theme.lawtee.com
     image: pocket-hugo-theme-logo.webp
 {{< /friendlinks >}}
