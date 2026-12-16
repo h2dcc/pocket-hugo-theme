@@ -22,13 +22,13 @@ html[data-min="true"] {
   --accent-hover: #5c3f3f;
   --accent-rgb: 138, 94, 94;
   --accent-hover-rgb: 92, 63, 63;
-  --input-bg: #eeeeee;
+  --input-bg: #ffffff;
   --code-bg: #eeeeee;
   --code-text: #1a1010;
   --border-color: #5c3f3f;
   --card-bg: #eeeeee;
   --error-color: #3c2a2a;
-  --moment-bg: #eeeeee;
+  --moment-bg: #ffffff;
   --moment-border: #5c3f3f;
   --img-bg: #242222;
   --pre-bg: #eeeeee;
@@ -497,13 +497,13 @@ html[data-min="true"] .moment-content a:hover {
   border-bottom: 1px solid rgba(var(--accent-hover-rgb), 0.8);
 }
 html[data-min="true"] .moment-content img {
-  max-width: 100%;
-  height: auto;
-  display: block;
-  margin: 0.8rem auto;
-  border-radius: 6px;
-  background-color: var(--img-bg);
-  padding: 4px;
+  /* max-width: 100%; */
+  /* height: auto; */
+  /* display: block; */
+  /* margin: 0.8rem auto; */
+  /* border-radius: 6px; */
+  /* background-color: var(--img-bg); */
+  /* padding: 4px; */
 }
 html[data-min="true"] .moment-time,
 html[data-min="true"] .widget-talk__time {
