@@ -5,7 +5,6 @@
 
 html body.pocket-studio-body { background: var(--bg); }
 html[data-min="true"]:not([data-theme="dark"]) body.pocket-studio-body { background: #ffffff; }
-html body.pocket-studio-body .site-footer,
 html body.pocket-studio-body .back-to-top { display: none !important; }
 html body.pocket-studio-body .site-shell { display: block; width: auto; max-width: none; margin: 0; padding: 0; }
 html body.pocket-studio-body .site-main { width: auto; max-width: none; margin: 0; padding: 0; }
@@ -213,6 +212,9 @@ html body .pocket-studio-page .publish-main { display: flex; align-items: center
 html body .pocket-studio-page .publish-primary { flex: 1; min-width: 180px; min-height: 44px; font-size: 1.45rem; }
 html body .pocket-studio-page .new-draft-btn { display: inline-flex; align-items: center; gap: 5px; background: transparent; border: 0; color: var(--accent); font-size: 1.3rem; font-weight: 600; padding: 7px 3px; white-space: nowrap; }
 html body .pocket-studio-page .new-draft-btn:hover { text-decoration: underline; }
+html body .pocket-studio-page .new-draft-btn.is-saved { color: var(--pocket-success); }
+html body .pocket-studio-page .publish-primary.is-armed { background: color-mix(in srgb, var(--danger) 14%, var(--card)); color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+html body .pocket-studio-page .publish-primary.is-armed:hover { filter: none; }
 html body .pocket-studio-page .new-draft-btn .icon { width: 14px; height: 14px; }
 html body .pocket-studio-page .publish-result { display: flex; flex-direction: column; gap: 6px; border-radius: 12px; padding: 13px 14px; border: 1px solid color-mix(in srgb, var(--pocket-success) 35%, var(--border)); background: var(--pocket-success-bg); color: var(--text); font-size: 1.35rem; line-height: 1.85; }
 html body .pocket-studio-page .publish-result.is-pending { border-color: color-mix(in srgb, var(--pocket-warn) 42%, var(--border)); background: color-mix(in srgb, var(--pocket-warn) 10%, var(--card)); }

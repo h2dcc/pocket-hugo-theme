@@ -395,7 +395,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
           <div class="publish-bar" aria-label="发布操作">
             <div class="publish-main">
               <button type="button" class="publish-primary" data-publish>${icon("arrowUpRight")}<span>发布文章</span></button>
-              <button type="button" class="new-draft-btn" data-new>${icon("pen")}写一篇新的</button>
+              <button type="button" class="new-draft-btn" data-new>${icon("pen")}存储为草稿</button>
             </div>
             <div class="publish-result" data-result hidden role="status" aria-live="polite"></div>
           </div>
@@ -411,7 +411,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
     const resultBox = $("[data-result]", root), publishBtn = $("[data-publish]", root), newBtn = $("[data-new]", root), writeField = $("[data-write-field]", root), label = $("span", publishBtn), bodyCount = $("[data-body-count]", root);
     title.value = model.title; slug.value = model.slug; description.value = model.description; tags.value = model.tags; body.value = model.body;
     if (studio.categories.includes(model.category)) category.value = model.category;
-    let imageWorking = false;
+    let imageWorking = false, publishTimer = null, draftTimer = null;
 
     const setImageStatus = (text, kind = "") => { if (imageStatus) { imageStatus.textContent = text || ""; imageStatus.hidden = !text; imageStatus.className = `image-status${kind ? ` is-${kind}` : ""}`; } };
     const coverSrc = () => model.cover ? (model.cover.previewUrl || `data:${model.cover.mimeType};base64,${model.cover.base64}`) : "";
@@ -472,10 +472,17 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
     };
     const setBusy = (value) => {
       busy = value;
-      $$("input, select, textarea, button", form).forEach((el) => { el.disabled = value; });
-      $$(".editor-tab, .md-tool, [data-cover-choose], [data-cover-remove], [data-image-trigger]", root).forEach((el) => { el.disabled = value; });
+      $("input, select, textarea, button", form).forEach((el) => { el.disabled = value; });
+      $(".editor-tab, .md-tool, [data-cover-choose], [data-cover-remove], [data-image-trigger]", root).forEach((el) => { el.disabled = value; });
       newBtn.disabled = value; publishBtn.disabled = value || successLock;
       uploadControls?.classList.toggle("is-disabled", value || imageWorking); fileInput.disabled = value || imageWorking;
+    };
+    const disarmPublish = () => {
+      clearTimeout(publishTimer); publishTimer = null;
+      if (publishBtn.dataset.armed !== "1") return;
+      delete publishBtn.dataset.armed;
+      publishBtn.classList.remove("is-armed");
+      if (!busy && !successLock) label.textContent = "发布文章";
     };
     const clearResult = () => { resultBox.hidden = true; resultBox.innerHTML = ""; resultBox.className = "publish-result"; };
     const safeHref = (value) => { try { const url = new URL(value, location.origin); return ["http:", "https:"].includes(url.protocol) ? url.href : urls.home; } catch { return urls.home; } };
@@ -600,7 +607,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
     });
     fileInput.addEventListener("change", () => addImageFiles(fileInput.files));
     $("[data-image-trigger]", root)?.addEventListener("click", () => { if (!busy && !imageWorking) fileInput.click(); });
-    form.addEventListener("input", () => { if (busy) return; clearErrors(); read(); scheduleSave(); });
+    form.addEventListener("input", () => { if (busy) return; disarmPublish(); clearErrors(); read(); scheduleSave(); });
     form.addEventListener("submit", (event) => event.preventDefault());
     $$(".editor-tab", root).forEach((tab) => tab.addEventListener("click", () => setMode(tab.dataset.mode)));
     $$(".md-tool[data-md]", root).forEach((button) => button.addEventListener("click", () => {
@@ -626,15 +633,16 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
 
     newBtn.addEventListener("click", () => {
       if (busy || imageWorking) return;
-      const hasContent = title.value.trim() || body.value.trim() || model.title || model.body || (model.assets || []).length || model.cover;
-      if (hasContent && newBtn.dataset.confirm !== "1") {
-        newBtn.dataset.confirm = "1"; newBtn.innerHTML = `${icon("spark")}再点一次，清空当前草稿`;
-        setTimeout(() => { if (newBtn.isConnected && newBtn.dataset.confirm === "1") { newBtn.dataset.confirm = ""; newBtn.innerHTML = `${icon("pen")}写一篇新的`; } }, 4800);
-        return;
-      }
-      clearTimeout(saveTimer); dirty = false; model = fresh(); successLock = false; queueStoreMedia([], null);
-      try { localStorage.removeItem(STUDIO_KEY); } catch { /* ignore */ }
-      draw({ restored: false }); $("#post-title")?.focus();
+      disarmPublish();
+      const ok = saveDraft();
+      clearTimeout(draftTimer);
+      newBtn.classList.toggle("is-saved", ok);
+      newBtn.innerHTML = ok ? `${icon("check")}草稿已保存` : `${icon("pen")}存储失败`;
+      draftTimer = setTimeout(() => {
+        if (!newBtn.isConnected) return;
+        newBtn.classList.remove("is-saved");
+        newBtn.innerHTML = `${icon("pen")}存储为草稿`;
+      }, 2000);
     });
 
     const clearErrorsForValidation = (invalid) => {
@@ -711,7 +719,19 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
       if (model.slug.trim()) payload.slug = model.slug.trim().toLowerCase();
       if (model.cover) payload.cover = { name: model.cover.name, contentBase64: model.cover.base64 };
       const invalid = validate(payload, true);
-      if (invalid.message) { clearErrorsForValidation(invalid); return; }
+      if (invalid.message) { disarmPublish(); clearErrorsForValidation(invalid); return; }
+      if (publishBtn.dataset.armed !== "1") {
+        clearErrors();
+        publishBtn.dataset.armed = "1";
+        publishBtn.classList.add("is-armed");
+        label.textContent = "再次点击确认发布";
+        clearTimeout(publishTimer);
+        publishTimer = setTimeout(disarmPublish, 6000);
+        return;
+      }
+      clearTimeout(publishTimer); publishTimer = null;
+      delete publishBtn.dataset.armed;
+      publishBtn.classList.remove("is-armed");
       clearErrors(); saveDraft(); clearResult();
       setBusy(true); label.textContent = "正在发布…";
       let result;
@@ -733,13 +753,15 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
 
     function success(data) {
       const post = data.post; successLock = true;
+      clearTimeout(publishTimer); publishTimer = null; clearTimeout(draftTimer); draftTimer = null;
+      delete publishBtn.dataset.armed; publishBtn.classList.remove("is-armed");
       clearTimeout(saveTimer); saveTimer = null; dirty = false;
       try { localStorage.removeItem(STUDIO_KEY); } catch { /* ignore */ }
       queueStoreMedia([], null);
       model = fresh(); title.value = ""; slug.value = ""; description.value = ""; tags.value = ""; body.value = "";
       setImageStatus(""); renderTray(); renderCover(); setMode("write"); refreshPreview(); setBusy(false);
       label.textContent = "已发布"; publishBtn.style.opacity = ".55";
-      newBtn.dataset.confirm = ""; newBtn.innerHTML = `${icon("pen")}写下一篇`;
+      newBtn.classList.remove("is-saved"); newBtn.innerHTML = `${icon("pen")}存储为草稿`;
       const bits = [`位置 <code>${esc(post.path)}</code>`];
       if (post.cover) bits.push(`封面 <code>${esc(post.cover)}</code>`);
       bits.push(`正文图片 ${post.imageCount || 0} 张`);

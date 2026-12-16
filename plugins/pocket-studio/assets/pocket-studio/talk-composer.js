@@ -125,24 +125,22 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
     mount.innerHTML = `<section class="pocket-talk-card" aria-label="${en ? "Talk composer" : "说说发布窗口"}">
       <div class="pocket-talk-head">
         ${avatar ? `<span class="pocket-talk-avatar" aria-hidden="true"><img src="${esc(avatar)}" alt="" width="38" height="38"></span>` : ""}
-        <div class="pocket-talk-head-text"><strong>${esc(author)}${en ? ", write a Talk" : "，写一条说说"}</strong><span>${en ? "Shown above /talks after verification · new Talks appear at the top" : "验证通过后加载在 /talks 页面上方 · 新说说显示在最前"}</span></div>
         <button type="button" class="pocket-talk-close" data-compose-close aria-label="${en ? "Collapse composer" : "收起说说写作窗口"}" title="${en ? "Collapse" : "收起"}">${icon("close")}</button>
       </div>
       <form class="pocket-talk-form" novalidate autocomplete="off">
-        <input class="pocket-talk-title" id="pocket-talk-title" name="title" type="text" placeholder="${en ? "Give this thought a title…" : "给此刻的念头，起个标题…"}" maxlength="90" aria-label="${en ? "Talk title" : "说说标题"}">
-        <textarea class="pocket-talk-body" id="pocket-talk-body" name="body" rows="4" placeholder="${en ? "Share a short update… Markdown, links and images are supported." : "写下这一刻的想法，支持 Markdown、链接和图片…"}" spellcheck="false" aria-label="${en ? "Talk body" : "说说正文"}"></textarea>
+        <input class="pocket-talk-title" id="pocket-talk-title" name="title" type="text" maxlength="90" aria-label="${en ? "Talk title" : "说说标题"}">
+        <textarea class="pocket-talk-body" id="pocket-talk-body" name="body" rows="4" spellcheck="false" aria-label="${en ? "Talk body" : "说说正文"}"></textarea>
         <div class="pocket-talk-images">
           <div class="pocket-talk-image-list" data-talk-image-list hidden></div>
           <div class="pocket-talk-image-bar">
             <label class="pocket-talk-pick" for="pocket-talk-images">${icon("image")}<span>${en ? "Add images" : "添加图片"}</span></label>
             <input class="pocket-talk-file" id="pocket-talk-images" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple tabindex="-1">
-            <span class="pocket-talk-hint">${en ? "Up to 6 · converted to WebP (≤ 1280px · 80% quality) · ≤ 2 MB each after optimisation" : "最多 6 张 · 上传时自动转为 WebP（宽 ≤ 1280px · 80% 质量）· 优化后每张 ≤ 2 MB"}</span>
           </div>
         </div>
         <div class="pocket-talk-image-status" data-talk-image-status hidden role="status" aria-live="polite"></div>
         <div class="pocket-talk-message" role="alert" hidden></div>
         <div class="pocket-talk-bottom">
-          <span class="pocket-talk-save" role="status">${en ? "Draft kept only in this browser." : "草稿只保存在此浏览器。"}</span>
+          <span class="pocket-talk-save" role="status"></span>
           <button type="submit" class="pocket-talk-submit">${en ? "Publish Talk" : "发布说说"} ${icon("arrow")}</button>
         </div>
         <div class="pocket-talk-result" role="status" aria-live="polite" hidden></div>

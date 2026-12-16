@@ -39,13 +39,11 @@ html body .pocket-composer-mount .pocket-talk-card {
   background: var(--bg-elevated);
   box-shadow: var(--shadow);
 }
-html body .pocket-composer-mount .pocket-talk-head { display: flex; align-items: center; gap: 11px; margin-bottom: 13px; }
+html body .pocket-composer-mount .pocket-talk-head { display: flex; align-items: center; justify-content: flex-end; gap: 11px; margin-bottom: 10px; }
+html body .pocket-composer-mount .pocket-talk-head .pocket-talk-avatar { margin-right: auto; }
 html body .pocket-composer-mount .pocket-talk-avatar { width: 38px; height: 38px; flex: none; border-radius: 50%; overflow: hidden; border: 1px solid var(--border); background: var(--card-muted); }
 html body .pocket-composer-mount .pocket-talk-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0; }
-html body .pocket-composer-mount .pocket-talk-head-text { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
-html body .pocket-composer-mount .pocket-talk-head-text strong { font-family: inherit; font-weight: 800; font-size: 1.55rem; line-height: 1.5; color: var(--text); }
-html body .pocket-composer-mount .pocket-talk-head-text span { font-size: 1.15rem; line-height: 1.6; color: var(--text-soft); }
-html body .pocket-composer-mount .pocket-talk-close { margin-left: auto; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 1px solid var(--border); border-radius: 999px; background: var(--card-muted); color: var(--text-soft); }
+html body .pocket-composer-mount .pocket-talk-close { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 1px solid var(--border); border-radius: 999px; background: var(--card-muted); color: var(--text-soft); }
 html body .pocket-composer-mount .pocket-talk-close:hover { border-color: var(--accent); color: var(--accent); }
 html body .pocket-composer-mount .pocket-talk-form { display: flex; flex-direction: column; gap: 9px; }
 html body .pocket-composer-mount .pocket-talk-title { width: 100%; height: 44px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--text); padding: 0 13px; font-family: inherit; font-weight: 700; font-size: 1.8rem; line-height: 1.5; outline: none; transition: border-color .2s, box-shadow .2s; }
@@ -66,7 +64,6 @@ html body .pocket-composer-mount .pocket-talk-image-bar { display: flex; flex-wr
 html body .pocket-composer-mount .pocket-talk-pick { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--card-muted); color: var(--text-soft); font-size: 1.25rem; font-weight: 600; cursor: pointer; }
 html body .pocket-composer-mount .pocket-talk-pick:hover { border-color: var(--accent); color: var(--accent); }
 html body .pocket-composer-mount .pocket-talk-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-html body .pocket-composer-mount .pocket-talk-hint { font-size: 1.15rem; color: var(--text-soft); line-height: 1.7; }
 html body .pocket-composer-mount .pocket-talk-image-status { font-size: 1.25rem; line-height: 1.7; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-muted); color: var(--text-soft); }
 html body .pocket-composer-mount .pocket-talk-image-status[hidden] { display: none; }
 html body .pocket-composer-mount .pocket-talk-image-status[data-kind="error"] { border-color: color-mix(in srgb, var(--danger) 32%, var(--border)); background: color-mix(in srgb, var(--danger) 10%, var(--card)); color: var(--danger); }
@@ -132,7 +129,6 @@ html[data-min="true"] body .pocket-composer-mount .pocket-talk-card {
   background: var(--moment-bg);
   box-shadow: 0 3px 10px rgba(var(--shadow-color), var(--shadow-opacity-heavy));
 }
-html[data-min="true"] body .pocket-composer-mount .pocket-talk-head-text strong { font-weight: 900; color: var(--heading-text); }
 html[data-min="true"] body .pocket-composer-mount .pocket-talk-title,
 html[data-min="true"] body .pocket-composer-mount .pocket-talk-body {
   border: 1px solid var(--border-color);
