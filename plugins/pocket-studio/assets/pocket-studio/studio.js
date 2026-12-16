@@ -77,6 +77,7 @@ import { configureMessages, t } from "./lib/i18n.js";
     authorName: page.dataset.author,
     authorEmail: page.dataset.authorEmail,
     siteTitle: page.dataset.siteTitle,
+    language: page.dataset.language,
   });
   // ---- Network -----------------------------------------------------------
   // Publishing/verification run in this page (see api.js); only the session

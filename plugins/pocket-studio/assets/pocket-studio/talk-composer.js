@@ -38,6 +38,7 @@ import { configureMessages, t } from "./lib/i18n.js";
     workerBase: mount.dataset.workerBase,
     authorName: author,
     authorEmail: mount.dataset.authorEmail,
+    language: mount.dataset.lang,
   });
   const MAX_N = 6, MAX_ONE = 2 * 1024 * 1024, MAX_ALL = 8 * 1024 * 1024, MAX_SOURCE = 20 * 1024 * 1024;
   const STORAGE_KEY = `pocket-talk-draft-v2:${lang}`;

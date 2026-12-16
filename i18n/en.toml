@@ -1159,3 +1159,21 @@ other = "The page you requested does not exist or may have moved."
 
 [pocketStudio.lib.image.noDimensions]
   other = "Could not read the image dimensions."
+
+[pocketStudio.api.workerForbiddenEmail]
+  other = "The signed-in account {email} is not on the studio allow list."
+
+[pocketStudio.api.workerNoEmail]
+  other = "The Cloudflare Access session has no email, so the author cannot be identified."
+
+[pocketStudio.api.workerInvalidSignature]
+  other = "The Cloudflare Access session is invalid or expired. Please sign in again."
+
+[pocketStudio.api.workerBadKey]
+  other = "The Worker's GitHub App key configuration is invalid. Check APP_ID, APP_INSTALLATION_ID and APP_PRIVATE_KEY_B64."
+
+[pocketStudio.api.workerConfigDetail]
+  other = "The studio Worker is missing required configuration: {detail}. Check the Worker settings."
+
+[pocketStudio.api.workerTokenDetail]
+  other = "GitHub App token issuance failed (HTTP {status}). Check the Worker's APP_ID, APP_INSTALLATION_ID and APP_PRIVATE_KEY configuration."

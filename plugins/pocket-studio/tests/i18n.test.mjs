@@ -9,6 +9,7 @@ import zhLocale from "../assets/pocket-studio/lib/locales/zh-cn.js";
 import { prepareArticle } from "../assets/pocket-studio/lib/article.js";
 import { prepareTalk } from "../assets/pocket-studio/lib/talk.js";
 import { prepareImages } from "../assets/pocket-studio/lib/images.js";
+import { createClient } from "../assets/pocket-studio/api.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const themeRoot = path.resolve(here, "../../..");
@@ -67,6 +68,28 @@ test("pocket-studio i18n: English validators and image checks report English mes
   assert.throws(() => prepareImages([{ name: "Pic.PNG", contentBase64: "AAAA" }]), /Image file names may only contain lowercase/);
   const prepared = prepareArticle({ title: "A valid title", category: "Notes", body: "This is a sufficiently long body text." }, { categories: ["Notes"] });
   assert.equal(prepared.category, "Notes");
+  resetMessages();
+});
+
+test("pocket-studio i18n: Worker error messages follow the interface language, not the Worker's Chinese text", async () => {
+  resetMessages();
+  configureMessages({ lang: "en", messages: {} });
+  const make = (body, status) => createClient({
+    repo: "author/site", branch: "main", language: "en",
+    storage: { getItem: () => null, setItem() {}, removeItem() {} },
+    fetchImpl: async () => new Response(JSON.stringify(body), { status: status || 200 }),
+  });
+  const forbidden = await make({ ok: false, error: { code: "FORBIDDEN_ACCOUNT", message: "当前登录账号 someone@example.com 不在写作台允许名单中。" } }, 403).request("/admin/api/session");
+  assert.equal(forbidden.status, 403);
+  assert.match(forbidden.data.error.message, /someone@example\.com/);
+  assert.match(forbidden.data.error.message, /not on the studio allow list/);
+
+  const misconfigured = await make({ ok: false, error: { code: "WORKER_MISCONFIGURED", message: "Worker 缺少 APP_ID 配置。" } }, 500).request("/admin/api/session");
+  assert.match(misconfigured.data.error.message, /missing required configuration/);
+  assert.match(misconfigured.data.error.message, /APP_ID/);
+
+  const expired = await make({ ok: false, error: { code: "AUTH_REQUIRED", message: "Cloudflare Access 登录已过期，请重新登录。" } }, 401).request("/admin/api/session");
+  assert.match(expired.data.error.message, /expired/i);
   resetMessages();
 });
 

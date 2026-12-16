@@ -104,6 +104,37 @@ export function createClient(config = {}) {
     data: { ok: false, error: { code, message, ...(field ? { field } : {}) }, ...extra },
   });
 
+  /**
+   * The Worker answers with its own Chinese messages (it has no notion of the
+   * site language). Map its error codes back to the active UI language here,
+   * keeping the original detail where it helps; unknown codes keep their text.
+   */
+  function localizeWorkerError(error) {
+    if (!error || typeof error !== "object") return error;
+    const code = String(error.code || "");
+    let message = null;
+    if (code === "FORBIDDEN_ACCOUNT") {
+      const email = typeof error.message === "string" ? error.message.match(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/)?.[0] : "";
+      message = email ? t("api.workerForbiddenEmail", { email }) : t("api.workerNoEmail");
+    } else if (code === "WORKER_MISCONFIGURED") {
+      const detail = typeof error.message === "string" ? error.message.replace(/^Worker\s*/, "").replace(/[。.]$/, "") : "";
+      message = detail ? t("api.workerConfigDetail", { detail }) : t("api.workerMisconfigured");
+    } else if (code === "GITHUB_TOKEN_FAILED") {
+      const status = typeof error.message === "string" ? error.message.match(/HTTP\s+(\d+)/)?.[1] : "";
+      message = status ? t("api.workerTokenDetail", { status }) : t("api.workerGithubFailed");
+    } else if (code === "ACCESS_CERTS_FAILED") message = t("api.workerCertsFailed");
+    else if (code === "INTERNAL_ERROR") message = t("api.workerInternal");
+    else if (code === "AUTH_REQUIRED") message = error.message?.includes("过期") ? t("api.authExpired") : t("api.workerAuthRequired");
+    else if (code === "METHOD_NOT_ALLOWED") message = t("api.methodNotAllowed");
+    else if (code === "ORIGIN_FORBIDDEN") message = t("api.workerOrigin");
+    else if (code === "BAD_REQUEST") message = t("api.workerBadRequest");
+    else if (code === "NOT_FOUND") message = t("api.endpointNotFound");
+    if (!message) {
+      if (config.language && !String(config.language).toLowerCase().startsWith("zh")) message = t("api.workerError");
+    }
+    return message ? { ...error, message } : error;
+  }
+
   const authRequired = (message) => failure(401, "AUTH_REQUIRED", message || t("api.authRequiredDefault"), "", { auth: AUTH_MODE });
 
   function mapError(error) {
@@ -192,10 +223,11 @@ export function createClient(config = {}) {
       const error = payload.error && typeof payload.error === "object"
         ? payload.error
         : { code: response.status === 401 ? "AUTH_REQUIRED" : "WORKER_ERROR", message: t("api.workerError") };
+      const localized = localizeWorkerError(error);
       return {
         ok: false,
         status: response.status,
-        data: { ...payload, ok: false, error, ...(error.code === "AUTH_REQUIRED" ? { auth: AUTH_MODE } : {}) },
+        data: { ...payload, ok: false, error: localized, ...(localized.code === "AUTH_REQUIRED" ? { auth: AUTH_MODE } : {}) },
       };
     }
     return { ok: true, status: response.status, data: payload };

@@ -1159,3 +1159,21 @@ other = "你访问的页面不存在，或者已经移动到别处。"
 
 [pocketStudio.lib.image.noDimensions]
   other = "无法读取图片尺寸。"
+
+[pocketStudio.api.workerForbiddenEmail]
+  other = "当前登录账号 {email} 不在写作台允许名单中。"
+
+[pocketStudio.api.workerNoEmail]
+  other = "Cloudflare Access 会话中没有邮箱信息，无法确认作者身份。"
+
+[pocketStudio.api.workerInvalidSignature]
+  other = "Cloudflare Access 会话无效或已过期，请重新登录。"
+
+[pocketStudio.api.workerBadKey]
+  other = "Worker 的 GitHub App 密钥配置有误，请检查 APP_ID、APP_INSTALLATION_ID 与 APP_PRIVATE_KEY_B64。"
+
+[pocketStudio.api.workerConfigDetail]
+  other = "Worker 缺少必要配置：{detail}。请检查 Worker 设置。"
+
+[pocketStudio.api.workerTokenDetail]
+  other = "GitHub App 令牌签发失败（HTTP {status}），请检查 Worker 的 APP_ID、APP_INSTALLATION_ID 与 APP_PRIVATE_KEY 配置。"
