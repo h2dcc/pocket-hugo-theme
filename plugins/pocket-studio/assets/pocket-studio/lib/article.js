@@ -40,6 +40,11 @@ export function chinaWallClock(now = new Date()) {
   return new Date(now.getTime() + 8 * 3600 * 1000).toISOString().slice(0, 16).replace("T", " ");
 }
 
+/** Beijing calendar date, e.g. 2026-12-16 — used as the post folder prefix. */
+export function chinaDate(now = new Date()) {
+  return chinaWallClock(now).slice(0, 10);
+}
+
 export function generateSlug(now = new Date()) {
   const stamp = chinaWallClock(now).replace(/[-: ]/g, "").slice(0, 12);
   const random = crypto.getRandomValues(new Uint8Array(3));
@@ -120,11 +125,13 @@ export function prepareArticle(input, { categories = DEFAULT_CATEGORIES, now = n
   }
   if (body.includes("\u0000")) throw new StudioError("VALIDATION_ERROR", 422, "正文包含不支持的字符。", { field: "body" });
   const date = chinaIso(now);
+  const dir = `${chinaDate(now)}-${slug}`;
   const wordCount = body.replace(/[#>*_`~\[\]()!-]/g, "").replace(/\s+/g, "").length;
   const readingTime = Math.max(1, Math.ceil(wordCount / 400));
   return {
-    title, description, category: input.category, tags, slug, body, date,
-    path: `content/post/${slug}/index.md`,
+    title, description, category: input.category, tags, slug, body, date, dir,
+    bundle: `content/post/${dir}`,
+    path: `content/post/${dir}/index.md`,
     url: `/article/${slug}/`,
     readingTime,
   };

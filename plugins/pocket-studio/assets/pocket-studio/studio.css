@@ -4,7 +4,7 @@
    studio tracks every palette, light/dark scheme and the Minimal mode. */
 
 html body.pocket-studio-body { background: var(--bg); }
-html body.pocket-studio-body .site-header,
+html[data-min="true"]:not([data-theme="dark"]) body.pocket-studio-body { background: #ffffff; }
 html body.pocket-studio-body .site-footer,
 html body.pocket-studio-body .back-to-top { display: none !important; }
 html body.pocket-studio-body .site-shell { display: block; width: auto; max-width: none; margin: 0; padding: 0; }
@@ -45,19 +45,12 @@ html body .pocket-studio-page textarea { font-family: inherit; color: inherit; m
 html body .pocket-studio-page button { cursor: pointer; }
 html body .pocket-studio-page .icon { width: 15px; height: 15px; flex: none; display: inline-block; vertical-align: middle; }
 html body .pocket-studio-page .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+html body .pocket-studio-page [hidden] { display: none !important; }
 
 .pocket-studio-root { width: 100%; }
 .pocket-studio-form { display: flex; flex-direction: column; }
 html body .pocket-studio-page .pocket-studio-note { padding: 14px 18px; border-radius: 14px; background: var(--card-muted); border: 1px solid var(--border); font-size: 1.4rem; line-height: 1.8; color: var(--text-soft); }
 html body .pocket-studio-page .pocket-studio-note code { font-family: var(--pocket-mono); font-size: 1.25rem; padding: 1px 5px; border-radius: 5px; background: var(--card); border: 1px solid var(--border); }
-
-/* Brand */
-html body .pocket-studio-page .pocket-studio-brand { display: flex; align-items: center; gap: 11px; margin-bottom: 28px; }
-html body .pocket-studio-page .pocket-mark { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 12px; background: var(--accent); color: var(--accent-contrast, #fff); font: 700 1.9rem/1 Georgia, "Times New Roman", serif; }
-html body .pocket-studio-page .pocket-studio-brand > div { display: flex; flex-direction: column; gap: 1px; }
-html body .pocket-studio-page .pocket-studio-brand strong { font-family: inherit; font-weight: 800; font-size: 1.8rem; line-height: 1.5; letter-spacing: -0.01em; color: var(--text); margin: 0; }
-html body .pocket-studio-page .pocket-studio-brand strong i { font-style: normal; color: var(--text-soft); margin: 0 5px; font-weight: 400; }
-html body .pocket-studio-page .pocket-studio-brand span { font: 600 1rem/1.6 var(--pocket-mono); letter-spacing: .12em; color: var(--text-soft); text-transform: uppercase; }
 
 /* Splash / verification gate */
 html body .pocket-studio-page .pocket-studio-splash { max-width: 640px; margin: 4vh auto 0; }
@@ -67,8 +60,6 @@ html body .pocket-studio-page .pocket-studio-splash-card p { font-size: 1.4rem; 
 html body .pocket-studio-page .pocket-studio-splash-card .pocket-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
 html body .pocket-studio-page .pocket-glyph { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 13px; background: var(--accent-soft); color: var(--accent-soft-text); margin-top: 2px; }
 html body .pocket-studio-page .pocket-glyph .icon { width: 22px; height: 22px; }
-html body .pocket-studio-page .pocket-studio-back { display: inline-block; margin-top: 22px; font-size: 1.3rem; color: var(--accent); border-bottom: 0; }
-html body .pocket-studio-page .pocket-studio-back:hover { text-decoration: underline; }
 html body .pocket-studio-page .pocket-spinner { display: inline-block; width: 18px; height: 18px; flex: none; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--accent) 26%, transparent); border-top-color: var(--accent); animation: pocket-studio-spin .8s linear infinite; margin-top: 5px; }
 @keyframes pocket-studio-spin { to { transform: rotate(360deg); } }
 
@@ -99,27 +90,6 @@ html body .pocket-studio-page .text-link:hover { text-decoration: underline; }
 html body .pocket-studio-page .text-btn { background: transparent; border: 0; padding: 2px 0; color: var(--accent); font-size: 1.3rem; font-weight: 600; }
 html body .pocket-studio-page .text-btn:hover { text-decoration: underline; }
 
-/* Top bar */
-html body .pocket-studio-page .studio-topbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 24px; flex-wrap: wrap; }
-html body .pocket-studio-page .studio-topbar .pocket-studio-brand { margin: 0; }
-html body .pocket-studio-page .studio-topbar-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 10px; }
-html body .pocket-studio-page .studio-user { display: inline-flex; align-items: center; gap: 6px; max-width: 230px; color: var(--text-soft); font-size: 1.25rem; }
-html body .pocket-studio-page .studio-user .icon { width: 14px; height: 14px; color: var(--accent); }
-html body .pocket-studio-page .studio-verify { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); border: 1px solid var(--border); border-radius: 999px; font: 700 1rem/1.5 var(--pocket-mono); padding: 4px 10px; white-space: nowrap; letter-spacing: .04em; }
-html body .pocket-studio-page .studio-link-btn,
-html body .pocket-studio-page .studio-back-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 1.25rem; color: var(--text-soft); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; background: var(--card-muted); transition: border-color .2s, color .2s; }
-html body .pocket-studio-page .studio-link-btn:hover,
-html body .pocket-studio-page .studio-back-btn:hover { border-color: var(--accent); color: var(--accent); }
-html body .pocket-studio-page .studio-link-btn .icon,
-html body .pocket-studio-page .studio-back-btn .icon { width: 13px; height: 13px; }
-
-/* Heading */
-html body .pocket-studio-page .studio-heading { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
-html body .pocket-studio-page .studio-heading .eyebrow { display: block; font: 600 1.1rem/1.6 var(--pocket-mono); letter-spacing: .1em; color: var(--text-soft); text-transform: uppercase; }
-html body .pocket-studio-page .studio-heading h1 { font-family: inherit; font-weight: 900; font-size: clamp(2.4rem, 3.2vw, 3.2rem); line-height: 1.35; letter-spacing: -0.01em; margin: 6px 0 4px; color: var(--text); text-align: left; }
-html body .pocket-studio-page .studio-heading p { margin: 0; color: var(--text-soft); font-size: 1.4rem; line-height: 1.85; }
-html body .pocket-studio-page .studio-heading > span { font: 600 1.05rem/1.8 var(--pocket-mono); letter-spacing: .04em; color: var(--text-soft); padding-bottom: 3px; white-space: nowrap; }
-
 /* Editor card (matches the theme's moment/article card) */
 html body .pocket-studio-page .editor-card { min-width: 0; padding: 22px 24px; border: 1px solid var(--border); border-radius: 22px; background: var(--bg-elevated); box-shadow: var(--shadow); }
 html body .pocket-studio-page .editor-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; padding-bottom: 11px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
@@ -129,7 +99,6 @@ html body .pocket-studio-page .editor-tab.is-active { color: var(--text); }
 html body .pocket-studio-page .editor-tab.is-active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -12px; height: 2px; border-radius: 2px; background: var(--accent); }
 html body .pocket-studio-page .editor-tab:hover { color: var(--accent); }
 html body .pocket-studio-page .editor-tab:disabled { cursor: not-allowed; opacity: .55; }
-html body .pocket-studio-page .editor-hint { font-size: 1.15rem; color: var(--text-soft); }
 html body .pocket-studio-page .editor-fields { display: flex; flex-direction: column; gap: 16px; }
 html body .pocket-studio-page .editor-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 html body .pocket-studio-page .editor-field > label,
@@ -150,8 +119,8 @@ html body .pocket-studio-page .editor-field [aria-invalid="true"] { border-color
 html body .pocket-studio-page .editor-field input:disabled,
 html body .pocket-studio-page .editor-field select:disabled,
 html body .pocket-studio-page .editor-field textarea:disabled { opacity: .58; cursor: not-allowed; }
-html body .pocket-studio-page .field-title input[type="text"] { height: 56px; font-family: inherit; font-weight: 800; font-size: 2.2rem; line-height: 1.4; letter-spacing: -0.01em; color: var(--text); padding: 0 2px; border: 0; border-bottom: 1px dashed var(--border); border-radius: 0; background: transparent; box-shadow: none !important; }
-html body .pocket-studio-page .field-title input[type="text"]:focus { border-bottom-color: var(--accent); box-shadow: none !important; }
+html body .pocket-studio-page .field-title input[type="text"] { height: 56px; font-family: inherit; font-weight: 800; font-size: 2.2rem; line-height: 1.4; letter-spacing: -0.01em; color: var(--text); padding: 0 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); box-shadow: none; }
+html body .pocket-studio-page .field-title input[type="text"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
 html body .pocket-studio-page .field-title input[type="text"]::placeholder { color: var(--text-soft); opacity: .62; font-weight: 600; }
 html body .pocket-studio-page .field-row { display: grid; grid-template-columns: 1fr 1.55fr; gap: 14px; }
 html body .pocket-studio-page .slug-input-wrap { display: flex; align-items: center; border: 1px solid var(--border); border-radius: 10px; background: var(--card); overflow: hidden; }
@@ -176,7 +145,6 @@ html body .pocket-studio-page .mini-btn.is-danger:hover { border-color: var(--da
 html body .pocket-studio-page .mini-btn:disabled { opacity: .55; cursor: not-allowed; }
 html body .pocket-studio-page .cover-meta { font-size: 1.25rem; color: var(--text-soft); overflow-wrap: anywhere; }
 html body .pocket-studio-page .cover-meta.is-empty { color: var(--text-soft); opacity: .8; }
-html body .pocket-studio-page .cover-hint { font-size: 1.15rem; line-height: 1.7; color: var(--text-soft); }
 
 /* Body toolbar + textarea */
 html body .pocket-studio-page .body-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; border: 1px solid var(--border); border-bottom: 0; border-radius: 10px 10px 0 0; padding: 5px 7px; background: var(--card-muted); }
@@ -186,7 +154,6 @@ html body .pocket-studio-page .md-tool:hover { background: var(--card); color: v
 html body .pocket-studio-page .md-tool strong { font: 700 1.4rem/1 Georgia, serif; }
 html body .pocket-studio-page .md-tool em { font-family: Georgia, serif; font-size: 1.4rem; }
 html body .pocket-studio-page .md-divider { width: 1px; height: 16px; background: var(--border); margin: 0 4px; }
-html body .pocket-studio-page .md-label { margin-left: auto; font: 600 1rem/1.6 var(--pocket-mono); letter-spacing: .08em; color: var(--text-soft); padding-right: 4px; }
 html body .pocket-studio-page .body-editor-wrap { border: 1px solid var(--border); border-radius: 0 0 10px 10px; background: var(--card); overflow: hidden; }
 html body .pocket-studio-page .body-editor-wrap:focus-within { border-color: var(--accent); }
 html body .pocket-studio-page .body-editor-wrap textarea { display: block; width: 100%; min-height: 360px; resize: vertical; border: 0; border-radius: 0; padding: 16px 17px; outline: 0; font-family: inherit; font-weight: 400; font-size: 1.6rem; line-height: 1.9; letter-spacing: 0; background: var(--card); color: var(--text); height: auto; box-shadow: none !important; }
@@ -223,7 +190,6 @@ html body .pocket-studio-page .upload-button { display: inline-flex; align-items
 html body .pocket-studio-page .upload-button:hover { border-color: var(--accent); color: var(--accent); }
 html body .pocket-studio-page .upload-button .icon { width: 14px; height: 14px; }
 html body .pocket-studio-page .upload-controls input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-html body .pocket-studio-page .upload-hint { font-size: 1.15rem; line-height: 1.8; color: var(--text-soft); }
 html body .pocket-studio-page .image-tray { min-width: 0; }
 html body .pocket-studio-page .image-status { margin-top: 2px; padding: 8px 11px; border-radius: 10px; font-size: 1.25rem; line-height: 1.8; border: 1px solid var(--border); background: var(--card-muted); color: var(--text-soft); }
 html body .pocket-studio-page .image-status.is-error { border-color: color-mix(in srgb, var(--danger) 32%, var(--border)); background: color-mix(in srgb, var(--danger) 10%, var(--card)); color: var(--danger); }
@@ -248,7 +214,6 @@ html body .pocket-studio-page .publish-primary { flex: 1; min-width: 180px; min-
 html body .pocket-studio-page .new-draft-btn { display: inline-flex; align-items: center; gap: 5px; background: transparent; border: 0; color: var(--accent); font-size: 1.3rem; font-weight: 600; padding: 7px 3px; white-space: nowrap; }
 html body .pocket-studio-page .new-draft-btn:hover { text-decoration: underline; }
 html body .pocket-studio-page .new-draft-btn .icon { width: 14px; height: 14px; }
-html body .pocket-studio-page .publish-footnote { font-size: 1.15rem; line-height: 1.8; color: var(--text-soft); margin: 0; }
 html body .pocket-studio-page .publish-result { display: flex; flex-direction: column; gap: 6px; border-radius: 12px; padding: 13px 14px; border: 1px solid color-mix(in srgb, var(--pocket-success) 35%, var(--border)); background: var(--pocket-success-bg); color: var(--text); font-size: 1.35rem; line-height: 1.85; }
 html body .pocket-studio-page .publish-result.is-pending { border-color: color-mix(in srgb, var(--pocket-warn) 42%, var(--border)); background: color-mix(in srgb, var(--pocket-warn) 10%, var(--card)); }
 html body .pocket-studio-page .publish-result.is-failed { border-color: color-mix(in srgb, var(--danger) 35%, var(--border)); background: color-mix(in srgb, var(--danger) 10%, var(--card)); }
@@ -300,7 +265,6 @@ html[data-min="true"] body .pocket-studio-page {
   font-size: 1.5rem;
   line-height: 1.7;
 }
-html[data-min="true"] body .pocket-studio-page .pocket-studio-brand strong { font-weight: 900; color: var(--heading-text); }
 html[data-min="true"] body .pocket-studio-page .pocket-studio-splash-card,
 html[data-min="true"] body .pocket-studio-page .editor-card {
   padding: 14px 16px;
@@ -309,24 +273,6 @@ html[data-min="true"] body .pocket-studio-page .editor-card {
   background: var(--moment-bg);
   box-shadow: 0 3px 10px rgba(var(--shadow-color), var(--shadow-opacity-heavy));
 }
-html[data-min="true"] body .pocket-studio-page .studio-heading h1 { font-weight: 900; font-size: 2.2rem; line-height: 1.6; text-align: center; }
-html[data-min="true"] body .pocket-studio-page .studio-heading p { text-align: center; color: var(--secondary-text); }
-html[data-min="true"] body .pocket-studio-page .studio-link-btn,
-html[data-min="true"] body .pocket-studio-page .studio-back-btn,
-html[data-min="true"] body .pocket-studio-page .studio-verify {
-  padding: 2px 4px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--body-text);
-  font-family: inherit;
-  font-size: 1.4rem;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-html[data-min="true"] body .pocket-studio-page .studio-verify { color: var(--secondary-text); }
-html[data-min="true"] body .pocket-studio-page .studio-link-btn:hover,
-html[data-min="true"] body .pocket-studio-page .studio-back-btn:hover { color: var(--accent-hover); }
 html[data-min="true"] body .pocket-studio-page .editor-field input[type="text"],
 html[data-min="true"] body .pocket-studio-page .editor-field select,
 html[data-min="true"] body .pocket-studio-page .editor-field textarea,
@@ -340,18 +286,17 @@ html[data-min="true"] body .pocket-studio-page .slug-input-wrap {
 html[data-min="true"] body .pocket-studio-page .field-title input[type="text"] {
   height: auto;
   min-height: 56px;
-  padding: 8px 0;
-  border: 0;
-  border-bottom: 1px solid var(--border-color);
-  border-radius: 0;
-  background: transparent;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--input-bg);
   color: var(--heading-text);
   font-weight: 900;
   font-size: 2.2rem;
   line-height: 1.7;
   text-align: center;
 }
-html[data-min="true"] body .pocket-studio-page .field-title input[type="text"]:focus { border-bottom-color: var(--border-color); }
+html[data-min="true"] body .pocket-studio-page .field-title input[type="text"]:focus { border-color: var(--border-color); box-shadow: 0 0 0 2px color-mix(in srgb, var(--border-color) 35%, transparent); }
 html[data-min="true"] body .pocket-studio-page .slug-input-wrap input[type="text"] { border: 0 !important; background: transparent; }
 html[data-min="true"] body .pocket-studio-page .cover-picker { border: 1px dashed var(--border-color); border-radius: 8px; background: color-mix(in srgb, var(--input-bg) 62%, transparent); }
 html[data-min="true"] body .pocket-studio-page .cover-preview,
@@ -388,8 +333,6 @@ html[data-min="true"] body .pocket-studio-page .image-status { border-radius: 6p
 html[data-min="true"] body .pocket-studio-page .primary-btn,
 html[data-min="true"] body .pocket-studio-page .publish-primary { border-radius: 6px; font-weight: 700; }
 html[data-min="true"] body .pocket-studio-page .mini-btn,
-html[data-min="true"] body .pocket-studio-page .studio-link-btn,
-html[data-min="true"] body .pocket-studio-page .studio-back-btn,
 html[data-min="true"] body .pocket-studio-page .upload-button,
 html[data-min="true"] body .pocket-studio-page .md-tool,
 html[data-min="true"] body .pocket-studio-page .pocket-verify-foot button { border-radius: 6px; }
@@ -402,8 +345,6 @@ html[data-min="true"] body .pocket-studio-page .pocket-verify-foot button { bord
   html body .pocket-studio-page .cover-picker { flex-direction: column; }
   html body .pocket-studio-page .cover-preview,
   html body .pocket-studio-page .cover-placeholder { width: 100%; max-width: 260px; }
-  html body .pocket-studio-page .studio-heading > span { display: none; }
-  html body .pocket-studio-page .editor-hint { display: none; }
   html[data-min="true"] body .pocket-studio-page { width: min(calc(100% - 40px), 720px); margin: 20px auto 48px; padding: 0; border-radius: 0; }
   html[data-min="true"] body .pocket-studio-page .editor-card { padding: 14px 16px; border-radius: 8px; }
   html[data-min="true"] body .pocket-studio-page .field-title input[type="text"] { font-size: 2.2rem; height: auto; }

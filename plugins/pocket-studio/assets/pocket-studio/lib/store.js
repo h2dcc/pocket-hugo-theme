@@ -84,10 +84,10 @@ export class GitHubStore {
   // ---- Publishing ---------------------------------------------------------
 
   async savePost(input) {
-    const now = new Date();
+    const now = new Date(this.now());
     const article = prepareArticle(input, { categories: this.categories, now });
-    const bundleRel = `content/post/${article.slug}`;
-    const images = prepareImages(input.assets, { prefixPath: `post/${article.slug}`, max: MAX_IMAGES });
+    const bundleRel = article.bundle;
+    const images = prepareImages(input.assets, { prefixPath: `post/${article.dir}`, max: MAX_IMAGES });
     validateArticleImages(article.body, images);
     if (input.imageReferences != null && (!Array.isArray(input.imageReferences) || input.imageReferences.some((name) => !images.some((image) => image.name === name)))) {
       throw new StudioError("VALIDATION_ERROR", 422, "图片列表与本次上传的文件不一致，请重新选择图片。", { field: "assets" });

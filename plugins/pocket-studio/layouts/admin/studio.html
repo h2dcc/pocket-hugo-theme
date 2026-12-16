@@ -6,7 +6,6 @@
 {{- $author := $cfg.authorName | default .Site.Params.author | default site.Title -}}
 {{- $authorEmail := $cfg.authorEmail | default "pocket-studio@users.noreply.github.com" -}}
 {{- $categories := $cfg.categories | default (slice "未分类") -}}
-{{- $brandMark := $cfg.brandMark | default "S" -}}
 {{- with resources.Get "pocket-studio/studio.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
 {{- end }}
@@ -15,7 +14,6 @@
      data-home="{{ site.Home.RelPermalink }}"
      data-author="{{ $author }}"
      data-author-email="{{ $authorEmail }}"
-     data-brand-mark="{{ $brandMark }}"
      data-session-url="{{ "admin/api/session" | relURL }}"
      data-publish-url="{{ "admin/api/publish" | relURL }}"
      data-verify-url="{{ "admin/api/verify" | relURL }}"
@@ -33,15 +31,10 @@
   {{- if $enabled }}
   <div id="pocket-studio-root" class="pocket-studio-root">
     <div class="pocket-studio-splash">
-      <div class="pocket-studio-brand">
-        <span class="pocket-mark" aria-hidden="true">{{ $brandMark }}</span>
-        <div><strong>{{ site.Title }} <i>/</i> 写作台</strong><span>STUDIO · {{ site.Title }} · 写作台</span></div>
-      </div>
       <div class="pocket-studio-splash-card">
         <span class="pocket-spinner" aria-hidden="true"></span>
         <div><h1>正在验证访问权限…</h1><p>验证通过后才会加载文章写作台。</p></div>
       </div>
-      <a class="pocket-studio-back" href="{{ site.Home.RelPermalink }}">← 返回{{ site.Title }}首页</a>
     </div>
   </div>
   {{- else }}

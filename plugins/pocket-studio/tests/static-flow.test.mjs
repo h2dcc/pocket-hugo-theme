@@ -167,7 +167,7 @@ function createFakeGitHub() {
   const fetchImpl = async (requestUrl, init = {}) => {
     const raw = String(requestUrl);
     if (raw.startsWith("https://api.github.com")) return github(raw, init);
-    if (raw.startsWith("/admin/api/") || /^https?:\/\/pocket\.com\/admin\/api\//.test(raw)) return worker(raw, init);
+    if (raw.startsWith("/admin/api/")) return worker(raw, init);
     const page = liveSite(raw);
     if (page) return page;
     throw new TypeError(`network disabled in tests: ${raw}`);
@@ -202,14 +202,20 @@ function makeClient(fake, storage = memoryStorage(), overrides = {}) {
     siteTitle: "Example Site",
     storage,
     fetchImpl: fake.fetchImpl,
-    now: () => Date.now(),
+    now: () => Date.parse("2026-12-16T04:00:00.000Z"),
     ...overrides,
   });
 }
 
 test("validation: article / talk rules still enforced in the browser modules", () => {
-  const article = prepareArticle({ title: "测试文章标题", slug: "hello-world", category: "未分类", tags: ["测试"], body: "这是一段足够长的正文内容，用于校验文章可以正常生成。" });
+  const article = prepareArticle(
+    { title: "测试文章标题", slug: "hello-world", category: "未分类", tags: ["测试"], body: "这是一段足够长的正文内容，用于校验文章可以正常生成。" },
+    { now: new Date("2026-12-16T04:00:00.000Z") }
+  );
   assert.equal(article.slug, "hello-world");
+  assert.equal(article.dir, "2026-12-16-hello-world");
+  assert.equal(article.path, "content/post/2026-12-16-hello-world/index.md");
+  assert.equal(article.url, "/article/hello-world/");
   const source = buildArticleSource(article, "cover.png");
   assert.match(source, /title: "测试文章标题"/);
   assert.match(source, /image: "cover.png"/);
@@ -258,16 +264,17 @@ test("publish article: one atomic commit with markdown, images and cover; duplic
     },
   });
   assert.equal(result.ok, true, JSON.stringify(result.data));
-  assert.equal(result.data.post.path, "content/post/first-post/index.md");
+  assert.equal(result.data.post.path, "content/post/2026-12-16-first-post/index.md");
   assert.equal(result.data.post.cover, "cover.png");
   assert.ok(fake.head !== before);
   assert.equal(fake.tokenRequests, 1, "one installation token is fetched per publish");
-  const md = new TextDecoder().decode(fake.files.get("content/post/first-post/index.md"));
+  const md = new TextDecoder().decode(fake.files.get("content/post/2026-12-16-first-post/index.md"));
   assert.match(md, /title: "第一篇文章"/);
   assert.match(md, /image: "cover\.png"/);
-  assert.match(fake.files.get("content/post/first-post/index.md").constructor.name, /Uint8Array/);
-  assert.ok(fake.files.has("content/post/first-post/pic.png"));
-  assert.ok(fake.files.has("content/post/first-post/cover.png"));
+  assert.match(fake.files.get("content/post/2026-12-16-first-post/index.md").constructor.name, /Uint8Array/);
+  assert.ok(fake.files.has("content/post/2026-12-16-first-post/pic.png"));
+  assert.ok(fake.files.has("content/post/2026-12-16-first-post/cover.png"));
+  assert.match(md, /slug: "first-post"/);
   assert.ok(result.data.verifyId);
 
   const duplicate = await api.request("/admin/api/publish", {

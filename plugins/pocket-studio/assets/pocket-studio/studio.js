@@ -29,7 +29,6 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
     admin: page.dataset.adminUrl || "/admin/",
   };
   const siteTitle = page.dataset.siteTitle || document.title || "写作台";
-  const brandMark = page.dataset.brandMark || "S";
   const STUDIO_KEY = "pocket-studio-draft-v1";
   const ASSET_DB = "pocket-studio-assets";
   const MAX_IMAGES = 6;
@@ -46,7 +45,6 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
     refresh: '<path d="M19 8a7 7 0 0 0-12-4L4 7M5 16a7 7 0 0 0 12 4l3-3M4 3v4h4M20 21v-4h-4"/>',
   };
   const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ""}</svg>`;
-  const brandHtml = `<div class="pocket-studio-brand"><span class="pocket-mark" aria-hidden="true">${esc(brandMark)}</span><div><strong>${esc(siteTitle)} <i>/</i> 写作台</strong><span>STUDIO · ${esc(siteTitle)} · 写作台</span></div></div>`;
 
   let studio = null;
   let user = null;
@@ -273,7 +271,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
 
   // ---- Splash / login gate -------------------------------------------------
   function splash(title, { detail = "", action = "", retry = false, spinner = false } = {}) {
-    root.innerHTML = `<div class="pocket-studio-splash">${brandHtml}<div class="pocket-studio-splash-card">${spinner ? '<span class="pocket-spinner" aria-hidden="true"></span>' : `<span class="pocket-glyph" aria-hidden="true">${icon("lock")}</span>`}<div><h1>${esc(title)}</h1>${detail ? `<p>${detail}</p>` : ""}${action}</div></div><a class="pocket-studio-back" href="${esc(urls.home)}">← 返回首页</a>${retry ? `<button type="button" class="primary-btn" data-retry-connection style="margin-top:16px">再试一次 ${icon("refresh")}</button>` : ""}</div>`;
+    root.innerHTML = `<div class="pocket-studio-splash"><div class="pocket-studio-splash-card">${spinner ? '<span class="pocket-spinner" aria-hidden="true"></span>' : `<span class="pocket-glyph" aria-hidden="true">${icon("lock")}</span>`}<div><h1>${esc(title)}</h1>${detail ? `<p>${detail}</p>` : ""}${action}</div></div>${retry ? `<button type="button" class="primary-btn" data-retry-connection style="margin-top:16px">再试一次 ${icon("refresh")}</button>` : ""}</div>`;
     const again = $("[data-retry-connection]", root);
     if (again) again.addEventListener("click", boot);
   }
@@ -283,7 +281,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
     const detail = forbidden
       ? "请退出当前 Cloudflare Access 会话，换用作者 GitHub 账号重新登录后再打开写作台。"
       : "写作台由 Cloudflare Access 保护，并使用 GitHub 账号登录。若长时间未操作，访问会话可能已经过期；重新验证后草稿会恢复。";
-    root.innerHTML = `<div class="pocket-studio-splash">${brandHtml}
+    root.innerHTML = `<div class="pocket-studio-splash">
       <div class="pocket-studio-splash-card"><span class="pocket-glyph" aria-hidden="true">${icon("lock")}</span><div style="flex:1;min-width:0">
         <h1>${esc(title)}</h1>
         <p>${esc(detail)}</p>
@@ -293,7 +291,6 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
           <p class="pocket-login-hint">登录由 Cloudflare Access 托管，并通过 GitHub 完成；本站不接触你的 GitHub 密码。</p>
         </div>
       </div></div>
-      <a class="pocket-studio-back" href="${esc(urls.home)}">← 返回${esc(siteTitle)}首页</a>
     </div>`;
   }
 
@@ -339,52 +336,35 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
   // ---- Main editor ---------------------------------------------------------
   function draw({ restored = false } = {}) {
     const categories = studio.categories;
-    const remote = studio?.mode === "github";
-    const userLabel = user?.email || user?.name || user?.login || "作者";
     root.innerHTML = `
-      <header class="studio-topbar" aria-label="写作台导航">
-        <div class="pocket-studio-brand"><span class="pocket-mark" aria-hidden="true">${esc(brandMark)}</span><div><strong>${esc(siteTitle)} <i>/</i> 写作台</strong><span>STUDIO · 文章写作</span></div></div>
-        <div class="studio-topbar-actions">
-          <span class="studio-user">${icon("lock")}<span>${esc(userLabel)}</span></span>
-          <span class="studio-verify">${remote ? "Access 已验证" : "本地已验证"}</span>
-          <a class="studio-link-btn" href="${esc(urls.talks)}">${icon("spark")} 说说发布窗口</a>
-          <a class="studio-back-btn" href="${esc(urls.home)}">${icon("arrowLeft")} 返回首页</a>
-        </div>
-      </header>
-      <section aria-labelledby="studio-title">
-        <div class="studio-heading">
-          <div><span class="eyebrow">WRITE IT DOWN · ${esc(siteTitle)}</span><h1 id="studio-title">此刻，写一篇文章。</h1><p>${remote ? "独立写作台：正文、封面与图片提交到 GitHub 仓库，由 GitHub Actions 自动构建部署并验证上线结果。" : "独立写作台：正文、封面与图片发布后写入 content/post，并立即验证结果。"}</p></div>
-          <span>${remote ? "GITHUB ACTIONS · AUTO DEPLOY" : "LOCAL MODE · HUGO REBUILD"}</span>
-        </div>
+      <section aria-label="文章写作">
         <div class="editor-card">
           <div class="editor-top">
             <div class="editor-tabs" role="tablist" aria-label="编辑方式">
               <button type="button" class="editor-tab is-active" id="write-tab" role="tab" aria-selected="true" aria-controls="post-body" data-mode="write">写文章</button>
               <button type="button" class="editor-tab" id="preview-tab" role="tab" aria-selected="false" aria-controls="body-preview" data-mode="preview">预览效果</button>
             </div>
-            <span class="editor-hint">草稿仅保存在当前浏览器 · Ctrl/⌘+S 保存</span>
           </div>
           <form class="studio-form" id="studio-editor" novalidate autocomplete="off">
             <div class="editor-fields">
-              <div class="editor-field field-title"><label for="post-title" class="sr-only">文章标题</label><input id="post-title" name="title" type="text" placeholder="给这篇文章，起个标题…" maxlength="90" required></div>
+              <div class="editor-field field-title"><label for="post-title" class="sr-only">文章标题</label><input id="post-title" name="title" type="text" maxlength="90" required></div>
               <div class="field-row">
                 <div class="editor-field"><label for="post-category">栏目</label><select id="post-category" name="category">${categories.map((category) => `<option ${category === model.category ? "selected" : ""}>${esc(category)}</option>`).join("")}</select></div>
-                <div class="editor-field"><label for="post-slug">链接 slug <span>留空自动生成</span></label><div class="slug-input-wrap"><span>/article/</span><input id="post-slug" name="slug" type="text" placeholder="my-thought" maxlength="64" spellcheck="false"></div></div>
+                <div class="editor-field"><label for="post-slug">链接 slug</label><div class="slug-input-wrap"><span>/article/</span><input id="post-slug" name="slug" type="text" maxlength="64" spellcheck="false"></div></div>
               </div>
-              <div class="editor-field"><label for="post-description">摘要 <span>选填，留空自动摘取正文开头</span></label><textarea id="post-description" name="description" rows="2" maxlength="200" placeholder="用一两句话概括这篇文章…"></textarea></div>
-              <div class="editor-field"><label for="post-tags">话题标签 <span>最多 5 个，用逗号或空格分隔</span></label><input id="post-tags" name="tags" type="text" placeholder="日常, 法律"></div>
+              <div class="editor-field"><label for="post-description">摘要</label><textarea id="post-description" name="description" rows="2" maxlength="200"></textarea></div>
+              <div class="editor-field"><label for="post-tags">话题标签</label><input id="post-tags" name="tags" type="text"></div>
               <div class="editor-field cover-field">
-                <label>封面图 <span>选填 · 用于文章列表卡片、文章头图与分享图</span></label>
+                <label>封面图</label>
                 <div class="cover-picker" data-cover-picker>
                   <div class="cover-preview" data-cover-preview hidden><img alt="封面图预览"></div>
-                  <div class="cover-placeholder" data-cover-placeholder>${icon("image")}<span>还没有封面图</span></div>
+                  <div class="cover-placeholder" data-cover-placeholder>${icon("image")}</div>
                   <div class="cover-side">
                     <div class="cover-actions-row">
                       <button type="button" class="mini-btn" data-cover-choose>${icon("image")}选择封面图</button>
                       <button type="button" class="mini-btn is-danger" data-cover-remove hidden>移除封面</button>
                     </div>
-                    <span class="cover-meta is-empty" data-cover-meta>尚未设置封面（可选）</span>
-                    <span class="cover-hint">PNG / JPG / WebP / GIF · 上传时自动转为 WebP（宽 ≤ 1280px · 80% 质量）· 优化后 ≤ 2 MB · 建议横图（约 2:1）。也可以在下方图片列表里点「设为封面」。</span>
+                    <span class="cover-meta is-empty" data-cover-meta></span>
                   </div>
                   <input id="post-cover" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
                 </div>
@@ -400,13 +380,11 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
                   <button class="md-tool" type="button" data-md="link" title="链接" aria-label="插入链接">↗</button>
                   <button class="md-tool" type="button" data-md="divider" title="分隔线" aria-label="插入分隔线">—</button>
                   <button class="md-tool md-upload-tool" type="button" data-image-trigger title="添加图片" aria-label="添加图片">${icon("image")}添加图片</button>
-                  <span class="md-label">MARKDOWN</span>
                 </div>
-                <div class="body-editor-wrap"><textarea id="post-body" name="body" rows="16" spellcheck="false" placeholder="在这里写下正文，支持 Markdown：## 小标题、**加粗**、> 引用、列表、链接与图片…"></textarea><div class="body-meta"><span class="body-count" data-body-count></span></div></div>
+                <div class="body-editor-wrap"><textarea id="post-body" name="body" rows="16" spellcheck="false"></textarea><div class="body-meta"><span class="body-count" data-body-count></span></div></div>
                 <div class="upload-controls" data-upload-controls>
                   <label class="upload-button" for="post-images">${icon("image")}<span>添加正文图片</span></label>
                   <input id="post-images" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
-                  <span class="upload-hint">PNG / JPG / WebP / GIF · 上传时自动转为 WebP（宽 ≤ 1280px · 80% 质量）· 优化后每张 ≤ 2 MB · 最多 6 张</span>
                 </div>
                 <div class="image-status" data-image-status hidden role="status" aria-live="polite"></div>
                 <div class="image-tray" data-image-tray></div>
@@ -419,7 +397,6 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
               <button type="button" class="publish-primary" data-publish>${icon("arrowUpRight")}<span>发布文章</span></button>
               <button type="button" class="new-draft-btn" data-new>${icon("pen")}写一篇新的</button>
             </div>
-            <p class="publish-footnote">提交后会自动做一次发布验证：核对源文件、正文图片、封面图以及重建后的文章页面是否可访问。</p>
             <div class="publish-result" data-result hidden role="status" aria-live="polite"></div>
           </div>
         </div>
@@ -428,6 +405,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
   }
 
   function setupEditor({ restored = false } = {}) {
+    const remote = studio?.mode === "github";
     const form = $("#studio-editor"), title = $("#post-title"), slug = $("#post-slug"), description = $("#post-description"), category = $("#post-category"), tags = $("#post-tags"), body = $("#post-body"), preview = $("#body-preview"), fileInput = $("#post-images"), tray = $("[data-image-tray]", root), uploadControls = $("[data-upload-controls]", root), imageStatus = $("[data-image-status]", root);
     const coverInput = $("#post-cover"), coverPicker = $("[data-cover-picker]", root), coverPreview = $("[data-cover-preview]", root), coverPlaceholder = $("[data-cover-placeholder]", root), coverRemove = $("[data-cover-remove]", root), coverChoose = $("[data-cover-choose]", root), coverMeta = $("[data-cover-meta]", root);
     const resultBox = $("[data-result]", root), publishBtn = $("[data-publish]", root), newBtn = $("[data-new]", root), writeField = $("[data-write-field]", root), label = $("span", publishBtn), bodyCount = $("[data-body-count]", root);
@@ -448,7 +426,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
         img.alt = `封面图：${model.cover.name}`;
         coverMeta.textContent = `当前封面：${model.cover.name} · ${formatBytes(model.cover.size || 0)}${model.cover.fromAsset ? "（使用正文图片）" : ""}`;
       } else {
-        coverMeta.textContent = "尚未设置封面（可选）";
+        coverMeta.textContent = "";
       }
       coverMeta.classList.toggle("is-empty", !hasCover);
     };
@@ -516,7 +494,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
       if (!(model.assets || []).length) return;
       const header = document.createElement("div");
       header.className = "image-tray-head";
-      header.innerHTML = `<span>本篇的正文图片 · ${model.assets.length} / ${MAX_IMAGES}</span><span>发布时随文章一起写入文章目录</span>`;
+      header.innerHTML = `<span>正文图片 · ${model.assets.length} / ${MAX_IMAGES}</span>`;
       tray.append(header);
       const list = document.createElement("ul"); list.className = "image-tray-list";
       model.assets.forEach((asset) => {
@@ -540,7 +518,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
       if (files.length + (model.assets?.length || 0) > MAX_IMAGES) { setImageStatus(`每篇文章最多 ${MAX_IMAGES} 张正文图片；请先移除一些，或只选择前 ${Math.max(0, MAX_IMAGES - (model.assets?.length || 0))} 张。`, "error"); fileInput.value = ""; return; }
       imageWorking = true; setImageStatus("正在读取并优化图片…", "busy"); syncImageControls();
       let totalBytes = (model.assets || []).reduce((n, a) => n + (a.size || 0), 0);
-      let accepted = 0, optimizedCount = 0, lastError = "";
+      let accepted = 0, lastError = "";
       try {
         for (const file of files) {
           if (file.type && !/^image\/(png|jpeg|webp|gif)$/i.test(file.type)) { lastError = `${file.name} 不是支持的 PNG / JPG / WebP / GIF，已跳过。`; continue; }
@@ -555,17 +533,15 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
           const unique = uniqueImageName(sanitizeImageName(rawFileName, `.${optimized.ext}`), model.assets || []);
           const asset = bindImagePreview({ name: unique, mimeType: optimized.mimeType, base64: optimized.base64, size: optimized.bytes.length });
           model.assets = [...(model.assets || []), asset]; totalBytes += optimized.bytes.length; accepted++;
-          if (optimized.optimized) optimizedCount++;
           insertAtCursor(`\n\n![${(rawStem || "image").replace(/[\[\]\n]/g, "").slice(0, 90) || "image"}](${unique})\n\n`);
         }
       } catch { lastError = "处理图片时出现错误，请重试。"; }
       fileInput.value = ""; imageWorking = false; read(); renderTray(); syncImageControls();
       if (accepted) {
         scheduleSave();
-        const detail = optimizedCount > 0 ? "（已转为 WebP · 80% 质量 · 宽度 ≤ 1280px）" : "（GIF 保持原样）";
         const base = accepted === 1 ? "图片已加入草稿并插入正文引用" : `已加入 ${accepted} 张图片，并在正文中插入引用`;
-        if (lastError) setImageStatus(`${base}${detail}；${lastError}`, "error");
-        else setImageStatus(`${base}${detail}。`, "ok");
+        if (lastError) setImageStatus(`${base}；${lastError}`, "error");
+        else setImageStatus(`${base}。`, "ok");
       } else if (lastError) setImageStatus(lastError, "error");
     }
 
@@ -588,8 +564,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
       const name = uniqueImageName(sanitizeImageName(rawName, `.${optimized.ext}`), [...(model.assets || []), ...(model.cover ? [{ name: model.cover.name }] : [])]);
       model.cover = bindImagePreview({ name, mimeType: optimized.mimeType, base64: optimized.base64, size: optimized.bytes.length, fromAsset: false });
       renderCover(); scheduleSave(); read();
-      const detail = optimized.optimized ? " · 已转为 WebP（80% 质量 · 宽度 ≤ 1280px）" : " · GIF 保持原样";
-      setImageStatus(`封面图已加入草稿：${name} · ${formatBytes(optimized.bytes.length)}${detail}。`, "ok");
+      setImageStatus(`封面图已加入草稿：${name} · ${formatBytes(optimized.bytes.length)}。`, "ok");
     }
     coverChoose.addEventListener("click", () => { if (!busy && !imageWorking) coverInput.click(); });
     coverPreview.addEventListener("click", () => { if (!busy && !imageWorking) coverInput.click(); });
@@ -597,7 +572,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
     coverRemove.addEventListener("click", () => {
       if (busy || imageWorking) return;
       model.cover = null; renderCover(); scheduleSave(); refreshPreview();
-      setImageStatus("已移除封面图；文章将使用主题默认封面样式。", "ok");
+      setImageStatus("已移除封面图。", "ok");
     });
 
     tray.addEventListener("click", (event) => {

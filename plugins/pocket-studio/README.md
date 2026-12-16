@@ -66,7 +66,6 @@ plugins/pocket-studio/
   authorName = "Your Name"
   authorEmail = "you@example.com"      # 建议用 GitHub noreply 或站点公开邮箱
   categories = ["未分类", "技术", "生活"]
-  brandMark = "S"                       # 写作台左上角标记
   # 可选：说说窗口头像 URL；不填则使用站点侧栏头像（如已配置）
   # avatar = "/img/avatar.webp"
   # 可选：本地开发时指向 `npx wrangler dev` 的地址；生产留空，走同域 /admin/api/*
@@ -95,7 +94,7 @@ sitemap:
 
 #### 样式适配
 
-`studio.css` / `composer.css` 直接使用主题的颜色与布局 tokens（`--background`、`--foreground`、`--muted`、`--card`、`--card-muted`、`--border`、`--accent`、`--accent-contrast`、`--danger`、`--shadow` 等），因此会自动跟随主题的全部配色方案、浅色/深色模式与 Minimal 模式（窄栏 720px、暖色卡片、Noto Sans 字体、表单输入样式），无需额外写定制 CSS。写作台卡片与 `/talks` 的说说卡片分别对齐主题的 `.article-page` 与 `.post-card--moment`。
+`studio.css` / `composer.css` 直接使用主题的颜色与布局 tokens（`--background`、`--foreground`、`--muted`、`--card`、`--card-muted`、`--border`、`--accent`、`--accent-contrast`、`--danger`、`--shadow` 等），因此会自动跟随主题的全部配色方案、浅色/深色模式与 Minimal 模式（窄栏 720px、暖色卡片、Noto Sans 字体、表单输入样式），无需额外写定制 CSS。`/admin/` 复用主题的站点头部，写作台卡片与 `/talks` 的说说卡片分别对齐主题的 `.article-page` 与 `.post-card--moment`；Minimal 模式浅色下页面底色为纯白。
 
 ## 二、前置条件
 
@@ -165,7 +164,7 @@ npx wrangler deploy -c path/to/wrangler.toml
 
 ### 4. 验证
 
-1. 打开 `https://example.com/admin/`（未登录会被 Access 重定向到 GitHub 登录，登录后回到写作台）；顶部应显示 Access 邮箱与「Access 已验证」。
+1. 打开 `https://example.com/admin/`（未登录会被 Access 重定向到 GitHub 登录，登录后回到写作台）；应直接看到站点头部与写作台编辑器。
 2. 打开 `/talks/`：已登录状态下顶部出现说说窗口；未登录访客看不到（探测 `/admin/api/session` 被 Access 拦截，前端据此不渲染）。
 3. 先发一篇测试文章（例如 slug `test-studio`），面板应依次显示：提交到 GitHub → Actions 构建部署 → 线上页面与封面核对 → 全部通过；确认后可手动删除或 revert 该提交。
 
@@ -180,7 +179,7 @@ npx wrangler deploy -c path/to/wrangler.toml
 
 ## 四、写作与发布
 
-- **文章**：`/admin/`（或首页页脚写作台入口）→ Access 登录 → 填标题、栏目、slug、摘要、标签、封面图与正文（支持 Markdown 预览、正文图片、封面图）→ 草稿自动保存在浏览器 → 点「发布文章」。发布后 `content/post/<slug>/index.md`、正文图片、封面图作为一次 commit 提交；若 `content/post/<slug>/` 已存在会返回冲突并提示换 slug。
+- **文章**：`/admin/`（或首页页脚写作台入口）→ Access 登录 → 填标题、栏目、slug、摘要、标签、封面图与正文（支持 Markdown 预览、正文图片、封面图）→ 草稿自动保存在浏览器 → 点「发布文章」。发布后写入 `content/post/<YYYY-MM-DD>-<slug>/index.md`（当前北京日期前缀，与站点原有文章目录结构一致；文章 URL 仍为 `/article/<slug>/`），正文图片、封面图存入同一目录并作为一次 commit 提交；若该日期目录已存在会返回冲突并提示换 slug。
 - **说说**：Access 已登录后打开 `/talks/`，页面顶部出现「写一条说说」窗口；发布时把新说说以 `## 标题` + 时间戳插到 `content/page/talks/index.md` 最前面（英文页面对应 `index.en.md`），图片存入同目录，也是一次 commit。未登录的访客看不到说说窗口。
 - **图片优化**：文章正文图片、封面图与说说图片在选取后立即在浏览器内处理：
   - 用 `createImageBitmap`（失败回退 `<img>`）解码，保持纵横比缩放到宽度不超过 **1280px**（不放大原图）；
@@ -242,7 +241,7 @@ node --test tests/*.test.mjs
 | 发布提示 502 `GITHUB_TOKEN_FAILED` | 检查 Worker 的 `APP_ID`、`APP_INSTALLATION_ID`、`APP_PRIVATE_KEY_B64`；私钥是否与 App 匹配、App 是否已安装到站点仓库；`wrangler tail` 可看 Worker 日志 |
 | 发布提示 403 / GitHub 拒绝 | GitHub App 权限不足（需要 Contents 读写、Actions 只读）或未安装到 `repo` 指定的仓库 |
 | 发布提示 404 | `repo` 或 `branch` 配置与实际仓库不一致，或 App 安装范围不含该仓库 |
-| 发布提示 slug 已存在 | 换一个 slug；或先处理仓库里已有的 `content/post/<slug>/` |
+| 发布提示 slug 已存在 | 换一个 slug；或先处理仓库里当天已有的 `content/post/<YYYY-MM-DD>-<slug>/` |
 | 发布提示「访问 GitHub 的临时令牌已失效」 | 正常会自动重取一次；仍失败时刷新页面重试，并确认 Worker 正常运行 |
 | `/talks/` 上看不到说说窗口 | 需要先在 `/admin/` 完成 Access 登录，同一浏览器再回 `/talks/`；未登录时探测 `/admin/api/session` 被 Access 拦截，前端按设计不渲染 |
 | 验证一直 pending / 不到构建记录 | 仓库 Actions 被禁用、`branch` 与工作流触发分支不一致、`workflow` 文件名不对；到仓库 Actions 页看对应工作流是否被这次 commit 触发 |
