@@ -1,4 +1,4 @@
-﻿# Pocket Hugo Theme
+# Pocket Hugo Theme
 
 一款适合个人长期写作的 Hugo 主题，强调图文式阅读体验、多语言支持、轻量发布和较强的可配置性。
 
@@ -456,6 +456,49 @@ listTitle: false
 - 首页 widget 可以复用第一条说说
 - 和 Pocket Hugo 的 timeline 式快速发布流程配合时尤其自然
 
+## Pocket Studio 写作插件
+
+2.0.0 在 `plugins/pocket-studio/` 内置了可选的 `pocket-studio` 写作插件。整个功能由一个开关控制，主题自身的 `hugo.toml` 里**默认关闭**，所以仅升级主题不会改变已有站点的行为，需要站长主动打开。
+
+`[params.pocketStudio]`
+
+- `enabled`
+  - 主题默认 `false`。在**站点**的 `hugo.toml` 里设置 `enabled = true` 后才会启用整个功能：`/admin/` 文章写作台、`/talks/` 的说说发布窗口挂载点、指向 `/admin/` 的页脚入口，以及相关样式和脚本。
+- `demo`
+  - 主题默认 `false`。在 `enabled = true` 的前提下，`demo = true` 会在没有后台的情况下渲染写作台与说说窗口界面：可以输入、预览并保存本地草稿；点击发布会被拦下并显示「演示模式」提示，不会向 GitHub 或 Worker 发出请求。示例站就是用这种方式让访客看到两个页面。
+- `repo`、`branch`、`workflow`、`authorName`、`authorEmail`、`categories`，以及可选的 `avatar`、`workerBase`、`siteBaseUrl`
+  - 站点自己的发布参数，只会渲染成页面的 `data-*` 属性，不包含任何密钥。真正发布还需要：保护 `/admin` 与 `/admin/*` 的 Cloudflare Access 应用、校验 Access JWT 并签发短期 GitHub App 安装令牌的单文件 Cloudflare Worker，以及安装到站点仓库的 GitHub App；完整部署说明见 `plugins/pocket-studio/README.md`。
+
+正式发布时最小的站点配置：
+
+```toml
+[params.pocketStudio]
+  enabled = true
+  repo = "your-name/your-site"
+  branch = "main"
+  workflow = "deploy.yml"
+  authorName = "你的名字"
+  authorEmail = "you@example.com"
+  categories = ["未分类", "技术", "生活"]
+```
+
+写作台页面所需的 front matter（在站点里创建 `content/admin/_index.md`）：
+
+```yaml
+---
+title: "写作台"
+type: "admin"
+layout: "studio"
+url: "/admin/"
+outputs:
+  - HTML
+sitemap:
+  disable: true
+---
+```
+
+要彻底移除插件，请删除主题 `hugo.toml` 中两段 `plugins/pocket-studio` 的 `module.mounts`、对应的钩子、`plugins/pocket-studio/` 目录，以及插件 README 里列出的站点配置与内容。
+
 ## 示例站覆盖内容
 
 `exampleSite/` 目前展示了：
@@ -468,6 +511,7 @@ listTitle: false
 - 图片配置说明页
 - 评论系统示例
 - 配色切换与列表布局设置
+- 以 `demo = true` 运行 pocket-studio 插件的示例：`/admin/` 写作台、`/talks/` 说说发布窗口，以及介绍该功能的 `pocket-studio` 文章（中英文）
 
 ## 仓库结构
 

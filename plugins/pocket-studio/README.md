@@ -49,15 +49,19 @@ plugins/pocket-studio/
   README.md
 ```
 
-主题的 `hugo.toml` 已通过 `module.mounts` 挂载插件的 `layouts` 与 `assets`，`layouts/_default/baseof.html`、`layouts/_default/talk.html`、`layouts/partials/site-footer.html` 只保留少量 hook（未配置时不会输出任何写作台内容，也不会加载插件脚本/样式）。
+主题的 `hugo.toml` 已通过 `module.mounts` 挂载插件的 `layouts` 与 `assets`，`layouts/_default/baseof.html`、`layouts/_default/talk.html`、`layouts/partials/site-footer.html` 只保留少量 hook。主题在自身的 `hugo.toml` 里给了整个插件一个默认关闭的总开关：`[params.pocketStudio]` 的 `enabled = false`；站点没有显式设置 `enabled = true`（或只设置了 `repo` 却仍保持 `enabled = false`）时，`/admin/` 只显示「写作台已关闭」的说明，`/talks/` 和页脚不会输出任何插件内容，也不会加载插件的样式与脚本。
 
 ## 一、站点配置（`hugo.toml`）
 
-把配置写在**站点仓库**的 `hugo.toml`（不要写进主题仓库）：
+整个功能由主题配置里的一个开关控制，主题默认关闭。把下面的配置写在**站点仓库**的 `hugo.toml`（不要写进主题仓库）即可打开：
 
 ```toml
 [params.pocketStudio]
+  # 功能总开关（主题默认 false）。只有在站点配置里显式设为 true 才会启用写作台与说说窗口
   enabled = true
+  # 可选演示模式（默认 false）：不配置后台也能在 /admin/ 与 /talks/ 看到界面，
+  # 可以编辑、预览和保存本地草稿，但发布会显示「演示模式」提示，不会发出任何请求
+  # demo = true
   # 发布目标仓库与构建工作流（提交到该分支后触发 Actions）
   repo = "your-name/your-site"
   branch = "main"
@@ -75,6 +79,21 @@ plugins/pocket-studio/
 ```
 
 这些参数只渲染成页面的 `data-*` 属性，**不包含任何密钥**。
+
+### 演示模式（没有后台时预览界面）
+
+演示站（开源仓库的 `exampleSite/`）没有 Cloudflare Access、Worker 与 GitHub App，它用 `enabled = true` + `demo = true` 让访客能看到 `/admin/` 写作台和 `/talks/` 的说说窗口：
+
+```toml
+[params.pocketStudio]
+  enabled = true
+  demo = true
+  authorName = "Pocket Hugo"
+  authorEmail = "demo@example.org"
+  categories = ["Demo", "Notes", "Writing"]
+```
+
+`demo = true` 时：界面顶部会出现「演示模式」提示；`/admin/` 的编辑器可以正常输入、预览、保存本地草稿，点击「发布文章」只显示演示提示；`/talks/` 顶部渲染说说窗口，点击「发布说说」也只显示演示提示。浏览器不会请求 `/admin/api/session`、GitHub 或任何后台地址。去掉 `demo` 并填好 `repo` 与后台配置后，才是真正的发布。
 
 `content/admin/_index.md` 保持如下即可（可按站点语言调整标题/描述）：
 
@@ -237,7 +256,9 @@ node --test tests/*.test.mjs
 | 页面显示「写作台暂时连接不上」/ 404 | Worker 未部署或路由未生效：确认 Workers Routes 有 `example.com/admin/api/*` → `pocket-studio`，且 `workers_dev = false` 时仍能通过站点域名访问 |
 | 页面显示「需要重新验证访问权限」 | Access 会话过期；点击按钮重新登录。若刚部署完仍如此，检查 Worker 的 `ACCESS_TEAM_DOMAIN`、`ACCESS_AUD` 是否填对 |
 | 页面一直停在「正在验证访问权限…」 | 6 秒兜底脚本会提示强制刷新；仍失败时打开浏览器控制台看脚本/接口报错，确认 `pocket-studio` 资源正常构建且 `[params.pocketStudio]` 已配置 `enabled = true` 与 `repo` |
-| 显示「写作台尚未启用」提示 | 站点 `hugo.toml` 的 `[params.pocketStudio]` 缺少 `enabled = true` 或 `repo = "owner/repo"` |
+| `/admin/` 显示「写作台已关闭」说明 | 主题默认 `enabled = false`；请在站点 `hugo.toml` 的 `[params.pocketStudio]` 中设置 `enabled = true` |
+| `/admin/` 显示「写作台尚未启用」提示 | 已启用开关，但缺少 `repo = "owner/repo"`（或临时设置 `demo = true` 预览界面） |
+| 看到「演示模式」提示、点发布只出现提示 | 站点配置了 `demo = true`，只展示界面不会发布；去掉 `demo` 并配置 `repo` 与后台后即可发布 |
 | 发布提示 502 `GITHUB_TOKEN_FAILED` | 检查 Worker 的 `APP_ID`、`APP_INSTALLATION_ID`、`APP_PRIVATE_KEY_B64`；私钥是否与 App 匹配、App 是否已安装到站点仓库；`wrangler tail` 可看 Worker 日志 |
 | 发布提示 403 / GitHub 拒绝 | GitHub App 权限不足（需要 Contents 读写、Actions 只读）或未安装到 `repo` 指定的仓库 |
 | 发布提示 404 | `repo` 或 `branch` 配置与实际仓库不一致，或 App 安装范围不含该仓库 |
@@ -253,7 +274,7 @@ node --test tests/*.test.mjs
 
 ## 八、卸载插件
 
-1. 删除主题 `hugo.toml` 中两段 `pocket-studio` 的 `module.mounts`，以及 `layouts/partials/site-footer.html`、`layouts/_default/talk.html`、`layouts/_default/baseof.html` 中对应的 hook（`head-extra` block 可保留）；
+1. 删除主题 `hugo.toml` 中两段 `pocket-studio` 的 `module.mounts`、主题默认的 `[params.pocketStudio]` 开关，以及 `layouts/partials/site-footer.html`、`layouts/_default/talk.html`、`layouts/_default/baseof.html` 中对应的 hook（`head-extra` block 可保留）；
 2. 删除站点 `hugo.toml` 的 `[params.pocketStudio]` 与 `content/admin/_index.md`；
 3. 删除 `plugins/pocket-studio/` 目录；
 4. 在 Cloudflare 控制台删除 Worker 与 Access 应用，在 GitHub 设置里删除 GitHub App。

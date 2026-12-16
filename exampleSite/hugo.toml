@@ -342,6 +342,19 @@ copyright = "MIT licensed demo content"
   url = "/index.xml"
   icon = "rss"
 
+  # pocket-studio authoring plugin.
+  # enabled = true turns on /admin/ (article studio), the /talks composer,
+  # the footer studio entry and their assets. The theme default is false.
+  # demo = true renders the studio and composer UI for preview only: this demo
+  # site has no Cloudflare Access / Worker / GitHub App backend, so nothing
+  # can be published from here. Remove demo and set repo to enable publishing.
+  [params.pocketStudio]
+    enabled = true
+    demo = true
+    authorName = "Pocket Hugo"
+    authorEmail = "demo@example.org"
+    categories = ["Demo", "Notes", "Writing"]
+
 [related]
   includeNewer = true
   threshold = 1

@@ -11,6 +11,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
   "use strict";
   const mount = document.getElementById("pocket-talk-composer");
   if (!mount) return;
+  const demo = mount.dataset.demo === "true";
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const lang = (mount.dataset.lang || "zh-cn").toLowerCase().startsWith("en") ? "en" : "zh-cn";
@@ -23,7 +24,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
   };
   const author = mount.dataset.author || document.title || (en ? "Author" : "作者");
   const avatar = mount.dataset.avatar || "";
-  const api = createClient({
+  const api = demo ? null : createClient({
     repo: mount.dataset.repo,
     branch: mount.dataset.branch,
     workflow: mount.dataset.workflow,
@@ -56,6 +57,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
     return [302, 401].includes(result?.status) || ["AUTH_REQUIRED", "ACCESS_TOKEN_INVALID"].includes(result?.data?.error?.code);
   }
   function call(url, options = {}) {
+    if (!api) return Promise.resolve({ ok: false, status: 0, network: true, data: { ok: false, error: { code: "DEMO_MODE", message: "演示模式：未配置后台。" } } });
     return api.request(url, options);
   }
   function requestErrorText(result) {
@@ -127,6 +129,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
         ${avatar ? `<span class="pocket-talk-avatar" aria-hidden="true"><img src="${esc(avatar)}" alt="" width="38" height="38"></span>` : ""}
         <button type="button" class="pocket-talk-close" data-compose-close aria-label="${en ? "Collapse composer" : "收起说说写作窗口"}" title="${en ? "Collapse" : "收起"}">${icon("close")}</button>
       </div>
+      ${demo ? `<div class="pocket-talk-demo" role="note"><strong>${en ? "Demo mode" : "演示模式"}</strong><span>${en ? "This demo site has no backend configured (Cloudflare Access, Worker and GitHub App), so the Talk composer is shown for preview only and cannot publish." : "演示站未配置后台（Cloudflare Access、Worker 与 GitHub App），这里只展示说说发布窗口，无法发布说说。"}</span></div>` : ""}
       <form class="pocket-talk-form" novalidate autocomplete="off">
         <input class="pocket-talk-title" id="pocket-talk-title" name="title" type="text" maxlength="90" aria-label="${en ? "Talk title" : "说说标题"}">
         <textarea class="pocket-talk-body" id="pocket-talk-body" name="body" rows="4" spellcheck="false" aria-label="${en ? "Talk body" : "说说正文"}"></textarea>
@@ -302,6 +305,12 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
     async function publish() {
       if (busy || imageWorking || successLock) return;
       message.hidden = true; title.removeAttribute("aria-invalid"); body.removeAttribute("aria-invalid");
+      if (demo) {
+        resultBox.hidden = true;
+        message.textContent = en ? "Demo mode: no backend is configured on this demo site, so this Talk cannot be published." : "演示模式：演示站没有配置后台，无法发布说说。";
+        message.hidden = false;
+        return;
+      }
       const clean = (v) => String(v).replace(/\r\n?/g, "\n");
       const titleText = clean(title.value).trim(), bodyText = clean(body.value).trim();
       let problem = "", bad = null;
@@ -360,6 +369,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
 
   // ---- Bootstrap: only render for a verified author ------------------------
   (async () => {
+    if (demo) { renderForm(); mount.hidden = false; return; }
     const session = await call(urls.session, { timeout: 15000 });
     if (!session.ok || !session.data?.ok || !session.data.studio) { mount.remove(); return; }
     sessionUser = session.data.user;

@@ -29,6 +29,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
     admin: page.dataset.adminUrl || "/admin/",
   };
   const siteTitle = page.dataset.siteTitle || document.title || "写作台";
+  const demo = page.dataset.demo === "true";
   const STUDIO_KEY = "pocket-studio-draft-v1";
   const ASSET_DB = "pocket-studio-assets";
   const MAX_IMAGES = 6;
@@ -59,7 +60,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
     return { title: "", slug: "", description: "", category: categories[0], tags: "", body: "", assets: [], cover: null };
   }
 
-  const api = createClient({
+  const api = demo ? null : createClient({
     repo: page.dataset.repo,
     branch: page.dataset.branch,
     workflow: page.dataset.workflow,
@@ -74,6 +75,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
   // Publishing/verification run in this page (see api.js); only the session
   // check and the short-lived GitHub App token come from the same-origin Worker.
   function call(url, options = {}) {
+    if (!api) return Promise.resolve({ ok: false, status: 0, network: true, data: { ok: false, error: { code: "DEMO_MODE", message: "演示模式：未配置后台。" } } });
     return api.request(url, options);
   }
   const needsLogin = (result) => [302, 401].includes(result?.status) || ["AUTH_REQUIRED", "ACCESS_TOKEN_INVALID"].includes(result?.data?.error?.code);
@@ -309,6 +311,19 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
   }
 
   async function boot() {
+    if (demo) {
+      window.__pocketStudioBooted = true;
+      const categories = String(page.dataset.categories || "").split(",").map((item) => item.trim()).filter(Boolean);
+      studio = {
+        ready: false, githubReady: false, mode: "demo", deployMode: "none", deployReady: false,
+        repo: "", branch: page.dataset.branch || "main", deployWorkflow: page.dataset.workflow || "deploy.yml",
+        categories: categories.length ? categories : ["未分类"], language: page.dataset.language || "zh-cn",
+        authorName: page.dataset.author || siteTitle, siteTitle, missing: ["repo"],
+      };
+      user = { name: studio.authorName, email: "", login: "", provider: "github" };
+      await afterAuth();
+      return;
+    }
     splash("正在验证访问权限…", { spinner: true, detail: "验证通过后才会加载文章写作台。" });
     window.__pocketStudioBooted = true;
     const session = await call(urls.session, { timeout: 15000 });
@@ -338,6 +353,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
     const categories = studio.categories;
     root.innerHTML = `
       <section aria-label="文章写作">
+        ${demo ? `<div class="pocket-studio-demo-note" role="note"><strong>演示模式</strong><span>演示站未配置 Cloudflare Access、Worker 与 GitHub App，可以查看和试用写作台界面与本地草稿，但无法发布文章。</span></div>` : ""}
         <div class="editor-card">
           <div class="editor-top">
             <div class="editor-tabs" role="tablist" aria-label="编辑方式">
@@ -711,6 +727,13 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
 
     publishBtn.addEventListener("click", async () => {
       if (busy || imageWorking || successLock) return;
+      if (demo) {
+        disarmPublish(); clearErrors(); clearResult();
+        resultBox.className = "publish-result is-demo";
+        resultBox.innerHTML = `<strong>演示模式 · 无法发布文章</strong><p>当前演示站没有配置 Cloudflare Access、Worker 与 GitHub App，写作台只展示界面与编辑体验，不会向任何仓库提交内容。</p>`;
+        resultBox.hidden = false;
+        return;
+      }
       read();
       const assets = model.assets || [];
       const { references } = checkReferences(lines(model.body), assets);

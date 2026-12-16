@@ -1,5 +1,7 @@
 {{- $cfg := .Site.Params.pocketStudio | default dict -}}
-{{- if and $cfg.enabled $cfg.repo -}}
+{{- $switch := $cfg.enabled | default false -}}
+{{- $demo := and $switch $cfg.demo -}}
+{{- if and $switch (or $cfg.repo $demo) -}}
 {{- $author := $cfg.authorName | default .Site.Params.author | default site.Title -}}
 {{- $authorEmail := $cfg.authorEmail | default "pocket-studio@users.noreply.github.com" -}}
 {{- $avatar := $cfg.avatar | default "" -}}
@@ -26,6 +28,7 @@
      data-lang="{{ .Language.Lang }}"
      data-author="{{ $author }}"
      data-author-email="{{ $authorEmail }}"
+     data-demo="{{ if $demo }}true{{ else }}false{{ end }}"
      data-avatar="{{ with $avatar }}{{ . | relURL }}{{ end }}"></div>
 {{- $js := resources.Get "pocket-studio/talk-composer.js" | js.Build (dict "targetPath" "pocket-studio/talk-composer.js" "target" "es2020" "minify" true) | fingerprint }}
 <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>

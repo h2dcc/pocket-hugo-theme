@@ -2,10 +2,18 @@
 
 {{ define "main" }}
 {{- $cfg := .Site.Params.pocketStudio | default dict -}}
-{{- $enabled := and $cfg.enabled $cfg.repo -}}
+{{- $switch := $cfg.enabled | default false -}}
+{{- $demo := and $switch $cfg.demo -}}
+{{- $active := and $switch (or $cfg.repo $demo) -}}
 {{- $author := $cfg.authorName | default .Site.Params.author | default site.Title -}}
 {{- $authorEmail := $cfg.authorEmail | default "pocket-studio@users.noreply.github.com" -}}
 {{- $categories := $cfg.categories | default (slice "未分类") -}}
+{{- if not $switch }}
+<style>.pocket-studio-disabled{width:min(calc(100% - 32px), var(--content-width));margin:24px auto 64px;padding:18px 22px;border:1px solid var(--border);border-radius:16px;background:var(--card-muted);color:var(--text-soft);font-size:1.4rem;line-height:1.8}.pocket-studio-disabled code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:1.25rem;padding:1px 5px;border-radius:5px;border:1px solid var(--border);background:var(--card);}</style>
+<div class="pocket-studio-disabled" role="status">
+  pocket-studio 写作台已在 <code>hugo.toml</code> 的 <code>[params.pocketStudio]</code> 中关闭（<code>enabled = false</code>）。在站点配置中设置 <code>enabled = true</code> 并配置 <code>repo</code> 后即可启用。
+</div>
+{{- else }}
 {{- with resources.Get "pocket-studio/studio.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
 {{- end }}
@@ -26,9 +34,10 @@
      data-site-base-url="{{ $cfg.siteBaseUrl | default .Site.BaseURL }}"
      data-categories="{{ delimit $categories "," }}"
      data-site-title="{{ site.Title }}"
+     data-demo="{{ if $demo }}true{{ else }}false{{ end }}"
      data-language="{{ .Site.Language.Lang }}">
   <noscript><div class="pocket-studio-note">写作台需要启用 JavaScript 才能使用。</div></noscript>
-  {{- if $enabled }}
+  {{- if $active }}
   <div id="pocket-studio-root" class="pocket-studio-root">
     <div class="pocket-studio-splash">
       <div class="pocket-studio-splash-card">
@@ -44,6 +53,7 @@
   </div>
   {{- end }}
 </div>
+{{- end }}
 {{ end }}
 
 {{ define "head-extra" }}
@@ -54,7 +64,9 @@
 
 {{ define "scripts" }}
 {{- $cfg := .Site.Params.pocketStudio | default dict -}}
-{{- if and $cfg.enabled $cfg.repo }}
+{{- $switch := $cfg.enabled | default false -}}
+{{- $demo := and $switch $cfg.demo -}}
+{{- if and $switch (or $cfg.repo $demo) }}
 {{- $js := resources.Get "pocket-studio/studio.js" | js.Build (dict "targetPath" "pocket-studio/studio.js" "target" "es2020" "minify" true) | fingerprint }}
 <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
 <script>

@@ -50,6 +50,10 @@ html body .pocket-studio-page [hidden] { display: none !important; }
 .pocket-studio-form { display: flex; flex-direction: column; }
 html body .pocket-studio-page .pocket-studio-note { padding: 14px 18px; border-radius: 14px; background: var(--card-muted); border: 1px solid var(--border); font-size: 1.4rem; line-height: 1.8; color: var(--text-soft); }
 html body .pocket-studio-page .pocket-studio-note code { font-family: var(--pocket-mono); font-size: 1.25rem; padding: 1px 5px; border-radius: 5px; background: var(--card); border: 1px solid var(--border); }
+html body .pocket-studio-page .pocket-studio-demo-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin: 0 0 16px; padding: 12px 16px; border: 1px dashed color-mix(in srgb, var(--accent) 42%, var(--border)); border-radius: 12px; background: color-mix(in srgb, var(--accent) 8%, var(--card)); color: var(--text-soft); font-size: 1.35rem; line-height: 1.8; }
+html body .pocket-studio-page .pocket-studio-demo-note strong { flex: none; color: var(--accent); font-weight: 700; }
+html body .pocket-studio-page .publish-result.is-demo { border-color: color-mix(in srgb, var(--accent) 38%, var(--border)); background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
+html body .pocket-studio-page .publish-result.is-demo > strong { color: var(--text); }
 
 /* Splash / verification gate */
 html body .pocket-studio-page .pocket-studio-splash { max-width: 640px; margin: 4vh auto 0; }

@@ -29,3 +29,11 @@
   [[module.mounts]]
     source = "plugins/pocket-studio/assets"
     target = "assets"
+
+# pocket-studio authoring plugin (feature switch, off by default).
+# Set enabled = true in your site's hugo.toml to turn the whole feature on:
+#   /admin/ writing studio, /talks composer mount, footer entry and their assets.
+# demo = true shows the studio and composer UI without a backend (publishing disabled).
+[params.pocketStudio]
+  enabled = false
+  demo = false

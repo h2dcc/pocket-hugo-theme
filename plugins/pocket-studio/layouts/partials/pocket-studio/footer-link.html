@@ -1,6 +1,8 @@
 {{- /* pocket-studio plugin: when enabled, turns the footer copyright text into a quiet entry to /admin/ (plain text on /admin/ itself). */ -}}
 {{- $cfg := .Site.Params.pocketStudio | default dict -}}
-{{- if and $cfg.enabled $cfg.repo (ne .Type "admin") -}}
+{{- $switch := $cfg.enabled | default false -}}
+{{- $demo := and $switch $cfg.demo -}}
+{{- if and $switch (or $cfg.repo $demo) (ne .Type "admin") -}}
 <a class="site-footer__admin-link" href="{{ "admin/" | relURL }}" title="写作台" aria-label="进入写作台">&copy; {{ now.Year }} {{ .Site.Title }}{{ with .Site.Copyright }} - {{ . }}{{ end }}</a>
 {{- else -}}
 &copy; {{ now.Year }} {{ .Site.Title }}{{ with .Site.Copyright }} - {{ . }}{{ end }}

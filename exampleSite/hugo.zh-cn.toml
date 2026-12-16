@@ -331,6 +331,19 @@ copyright = "MIT licensed demo content"
   url = "/index.xml"
   icon = "rss"
 
+  # pocket-studio 写作插件。
+  # enabled = true 才会启用 /admin/ 写作台、/talks 说说发布窗口、页脚入口
+  # 以及它们用到的资源；主题默认是 false。
+  # demo = true 只渲染写作台与说说窗口界面供预览：演示站没有配置
+  # Cloudflare Access / Worker / GitHub App 后台，因此无法在这里发布。
+  # 正式启用时去掉 demo 并填写 repo。
+  [params.pocketStudio]
+    enabled = true
+    demo = true
+    authorName = "Pocket Hugo"
+    authorEmail = "demo@example.org"
+    categories = ["Demo", "Notes", "Writing"]
+
 [related]
   includeNewer = true
   threshold = 1

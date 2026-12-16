@@ -1,4 +1,4 @@
-﻿# Pocket Hugo Theme
+# Pocket Hugo Theme
 
 A calm, content-first Hugo theme for multilingual blogs, long-form writing, talks, links, and cover-driven reading.
 
@@ -446,6 +446,49 @@ The theme includes a dedicated talks page layout and homepage widget pattern for
 - The homepage widget can reuse the first talk item.
 - This works especially well with Pocket Hugo's timeline-style quick publishing flow.
 
+## Pocket Studio Authoring Plugin
+
+Version 2.0.0 bundles `pocket-studio`, an optional authoring plugin under `plugins/pocket-studio/`. It is controlled by a single switch and is **off by default** in the theme's own `hugo.toml`, so upgrading the theme does not change an existing site until the site opts in.
+
+`[params.pocketStudio]`
+
+- `enabled`
+  - Theme default: `false`. Set `enabled = true` in your **site** configuration to turn the feature on: the `/admin/` writing studio, the Talk composer mount on `/talks/`, the footer entry linking to `/admin/`, and the plugin styles/scripts.
+- `demo`
+  - Theme default: `false`. When `enabled = true`, `demo = true` renders the studio and composer interface without any backend: drafts and previews work in the browser, publishing is blocked with a "demo mode" notice, and no GitHub or Worker request is made. This is how the bundled example site shows both pages.
+- `repo`, `branch`, `workflow`, `authorName`, `authorEmail`, `categories`, optional `avatar`, `workerBase`, `siteBaseUrl`
+  - Site-specific publishing settings. They are rendered into `data-*` attributes only and never contain secrets. Publishing for real also requires a Cloudflare Access application protecting `/admin` and `/admin/*`, a Cloudflare Worker that verifies the Access JWT and issues a short-lived GitHub App installation token, and a GitHub App installed on the site repository; see `plugins/pocket-studio/README.md` for the full deployment guide.
+
+Minimal site configuration for real publishing:
+
+```toml
+[params.pocketStudio]
+  enabled = true
+  repo = "your-name/your-site"
+  branch = "main"
+  workflow = "deploy.yml"
+  authorName = "Your Name"
+  authorEmail = "you@example.com"
+  categories = ["Notes", "Tech", "Life"]
+```
+
+Front matter for the studio page (create `content/admin/_index.md` in your site):
+
+```yaml
+---
+title: "Writing Studio"
+type: "admin"
+layout: "studio"
+url: "/admin/"
+outputs:
+  - HTML
+sitemap:
+  disable: true
+---
+```
+
+To remove the plugin completely, delete the two `plugins/pocket-studio` mounts in the theme's `hugo.toml`, the plugin hooks, the `plugins/pocket-studio/` directory and the site configuration/content listed in its README.
+
 ## Example Site Coverage
 
 The bundled `exampleSite/` demonstrates:
@@ -458,6 +501,7 @@ The bundled `exampleSite/` demonstrates:
 - image configuration reference pages
 - comment provider examples
 - palette switching and layout configuration
+- the pocket-studio plugin in `demo = true` mode: the `/admin/` studio, the `/talks/` composer and the `pocket-studio` guide article (English and Chinese)
 
 ## Repository Layout
 
