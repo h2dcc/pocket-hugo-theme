@@ -1,0 +1,12 @@
+{{- /* pocket-studio plugin: current-language UI messages for the browser modules.
+   Reads every pocketStudio.* key from the active language's i18n bundle (Hugo T),
+   so site-level i18n overrides work exactly like the rest of the theme. Keys the
+   language does not translate are omitted; the scripts fall back to English. */ -}}
+{{- $keys := slice -}}
+{{- with resources.Get "pocket-studio/locale-keys.json" -}}{{- $keys = (.Content | transform.Unmarshal).keys -}}{{- end -}}
+{{- $entries := slice -}}
+{{- range $keys -}}
+  {{- $value := T (printf "pocketStudio.%s" .) -}}
+  {{- if $value -}}{{- $entries = $entries | append (dict "key" . "value" $value) -}}{{- end -}}
+{{- end -}}
+<script id="pocket-studio-i18n" type="application/json">{{ $entries | jsonify | safeJS }}</script>

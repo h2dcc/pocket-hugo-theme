@@ -247,6 +247,22 @@ node --test tests/*.test.mjs
 - 验证记录（2 小时有效）保存在 `localStorage` 的 `pocket-studio-verify-v1`，只含 slug/标题/路径/commit sha，不含令牌或正文。
 - 校验规则（标题/摘要/标签/slug/正文长度、图片真实格式与大小、Markdown 图片引用、说说正文限制）全部在 `assets/pocket-studio/lib/` 中，浏览器与测试共用同一份代码。
 
+### 界面多语言（i18n）
+
+写作台（`/admin/`）与说说窗口（`/talks/`）的界面文案不走 `data-lang` 硬编码，而是读取当前站点语言的 Hugo i18n 词条：
+
+- 词条位于主题 `i18n/en.toml` 与 `i18n/zh-cn.toml`，键名统一为 `pocketStudio.*`（共 349 条，中英键集一致）；模板通过 `T "pocketStudio.xxx"` 取当前语言文案，再用 `partials/pocket-studio/i18n-data.html` 以 JSON 传给页面脚本。
+- 浏览器端 `assets/pocket-studio/lib/i18n.js` 的 `t(key, params)` 负责插值（如 `{max}`、`{count}`、`{time}`）；`lib/locales/en.js` 与 `zh-cn.js` 是从 TOML 生成的 JS 词表（离线测试与脚本默认值用）。修改 TOML 后请同步重新生成这两个文件，`tests/i18n.test.mjs` 会校验三者一致。
+- 站点可在自己的 `i18n/<lang>.toml` 里用同名 `pocketStudio.*` 覆盖任意词条，例如加入下面的配置即可把发布按钮改成「立即发布」；页面脚本优先使用模板注入的当前语言词条。
+
+  ```toml
+  [pocketStudio.editor.publish]
+    other = "立即发布"
+  ```
+- 目前随主题提供完整中文（`zh-cn`）与英文（`en`）两套词条；其他语言若没有提供 `pocketStudio.*` 翻译，页面会自动回退为英文界面（不会显示原始 key），可按需在 `i18n/<lang>.toml` 中补译。
+- 模板里的关闭提示、noscript、初始“正在验证访问权限…”、6 秒兜底脚本和页脚写作台入口的 `title`/`aria-label` 也全部走 i18n。
+- 校验错误、GitHub/Worker 请求错误和发布后的验证检查项（commit / workflow / page / cover / 图片）同样本地化：库层统一调用 `t()`，因此 `requestErrorText` 和验证面板直接显示当前语言。
+
 ## 七、常见问题
 
 | 现象 | 排查 |

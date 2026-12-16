@@ -7,11 +7,12 @@
 {{- $active := and $switch (or $cfg.repo $demo) -}}
 {{- $author := $cfg.authorName | default .Site.Params.author | default site.Title -}}
 {{- $authorEmail := $cfg.authorEmail | default "pocket-studio@users.noreply.github.com" -}}
-{{- $categories := $cfg.categories | default (slice "未分类") -}}
+{{- $defaultCategory := T "pocketStudio.admin.defaultCategory" | default "Uncategorized" -}}
+{{- $categories := $cfg.categories | default (slice $defaultCategory) -}}
 {{- if not $switch }}
 <style>.pocket-studio-disabled{width:min(calc(100% - 32px), var(--content-width));margin:24px auto 64px;padding:18px 22px;border:1px solid var(--border);border-radius:16px;background:var(--card-muted);color:var(--text-soft);font-size:1.4rem;line-height:1.8}.pocket-studio-disabled code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:1.25rem;padding:1px 5px;border-radius:5px;border:1px solid var(--border);background:var(--card);}</style>
 <div class="pocket-studio-disabled" role="status">
-  pocket-studio 写作台已在 <code>hugo.toml</code> 的 <code>[params.pocketStudio]</code> 中关闭（<code>enabled = false</code>）。在站点配置中设置 <code>enabled = true</code> 并配置 <code>repo</code> 后即可启用。
+  {{ T "pocketStudio.admin.disabledNote" | default "The pocket-studio writing studio is disabled in <code>hugo.toml</code>." | safeHTML }}
 </div>
 {{- else }}
 {{- with resources.Get "pocket-studio/studio.css" | minify | fingerprint }}
@@ -36,20 +37,19 @@
      data-site-title="{{ site.Title }}"
      data-demo="{{ if $demo }}true{{ else }}false{{ end }}"
      data-language="{{ .Site.Language.Lang }}">
-  <noscript><div class="pocket-studio-note">写作台需要启用 JavaScript 才能使用。</div></noscript>
+  <noscript><div class="pocket-studio-note">{{ T "pocketStudio.admin.noscript" | default "The writing studio needs JavaScript enabled." }}</div></noscript>
   {{- if $active }}
   <div id="pocket-studio-root" class="pocket-studio-root">
     <div class="pocket-studio-splash">
       <div class="pocket-studio-splash-card">
         <span class="pocket-spinner" aria-hidden="true"></span>
-        <div><h1>正在验证访问权限…</h1><p>验证通过后才会加载文章写作台。</p></div>
+        <div><h1>{{ T "pocketStudio.admin.splashTitle" | default "Verifying access…" }}</h1><p>{{ T "pocketStudio.admin.splashDetail" | default "The article writing studio loads only after verification." }}</p></div>
       </div>
     </div>
   </div>
   {{- else }}
   <div class="pocket-studio-note">
-    写作台尚未启用。请在站点 <code>hugo.toml</code> 的 <code>[params.pocketStudio]</code> 中设置
-    <code>enabled = true</code> 与 <code>repo = "owner/repo"</code>。
+    {{ T "pocketStudio.admin.notConfiguredNote" | default "The writing studio is not enabled yet." | safeHTML }}
   </div>
   {{- end }}
 </div>
@@ -67,12 +67,14 @@
 {{- $switch := $cfg.enabled | default false -}}
 {{- $demo := and $switch $cfg.demo -}}
 {{- if and $switch (or $cfg.repo $demo) }}
+{{ partial "pocket-studio/i18n-data.html" . }}
 {{- $js := resources.Get "pocket-studio/studio.js" | js.Build (dict "targetPath" "pocket-studio/studio.js" "target" "es2020" "minify" true) | fingerprint }}
 <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
 <script>
   // 兜底提示：如果写作台脚本在 6 秒内没有接管页面（脚本 404 / 校验失败 / 旧缓存），
   // 把静态占位文案换成可操作的提示，避免一直停在“正在验证访问权限…”。
   (function () {
+    var text = {{ dict "loaded" (T "pocketStudio.admin.fallbackLoaded" | default "The studio script loaded, but initialisation failed. Force-reload the page.") "notLoaded" (T "pocketStudio.admin.fallbackNotLoaded" | default "The studio script did not load. Force-reload the page or open it in a private window.") "reload" (T "pocketStudio.admin.forceReload" | default "Force reload") | jsonify | safeJS }};
     window.setTimeout(function () {
       if (window.__pocketStudioBooted) return;
       var root = document.getElementById("pocket-studio-root");
@@ -80,14 +82,14 @@
       var card = root.querySelector(".pocket-studio-splash-card p");
       if (!card) return;
       card.textContent = window.__pocketStudioLoaded
-        ? "写作台脚本已加载，但初始化失败。请强制刷新页面（Ctrl/⌘ + Shift + R）；若仍不行，请打开浏览器控制台查看报错。"
-        : "写作台脚本没有加载成功，可能是浏览器缓存了旧页面或网络中断。请点击下方按钮强制刷新，或用无痕窗口打开。";
+        ? text.loaded
+        : text.notLoaded;
       if (!window.__pocketStudioLoaded) {
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "primary-btn";
         btn.style.marginTop = "12px";
-        btn.textContent = "强制刷新页面";
+        btn.textContent = text.reload;
         btn.addEventListener("click", function () {
           location.replace(location.pathname + "?r=" + Date.now());
         });

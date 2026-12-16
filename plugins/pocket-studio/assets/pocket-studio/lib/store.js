@@ -11,6 +11,7 @@ import { StudioError } from "./errors.js";
 import { prepareArticle, buildArticleSource, DEFAULT_CATEGORIES } from "./article.js";
 import { prepareTalk } from "./talk.js";
 import { prepareImages, prepareCover, validateArticleImages, replaceImageRefs, uniqueName, MAX_IMAGES } from "./images.js";
+import { t } from "./i18n.js";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const normalizeNewlines = (text) => String(text ?? "").replace(/\r\n?/g, "\n");
@@ -29,7 +30,7 @@ function buildTalkSource(source, talk, language) {
     const remainder = source.slice(fm[0].length).replace(/^\n+/, "").replace(/\s+$/, "");
     return `${prefix}\n\n${section}${remainder ? `\n${remainder}\n` : ""}`;
   }
-  if (language === "en") throw new StudioError("TALK_PAGE_INVALID", 500, "英文说说页面缺少 front matter，无法安全插入新说说。");
+  if (language === "en") throw new StudioError("TALK_PAGE_INVALID", 500, t("lib.store.talkPageMissingFrontMatter"));
   const old = source.trim();
   return `---\nlayout: "talk"\ntitle: "说说"\nslug: "talks"\n---\n\n${section}${old ? `\n${old}\n` : ""}`;
 }
@@ -71,7 +72,7 @@ export class GitHubStore {
       triggered: true,
       mode: "actions",
       status: 202,
-      message: "已提交到 GitHub，GitHub Actions 正在构建并部署站点；部署完成后可通过下方验证确认页面已上线。",
+      message: t("lib.store.deployCommitted"),
     };
   }
 
@@ -90,7 +91,7 @@ export class GitHubStore {
     const images = prepareImages(input.assets, { prefixPath: `post/${article.dir}`, max: MAX_IMAGES });
     validateArticleImages(article.body, images);
     if (input.imageReferences != null && (!Array.isArray(input.imageReferences) || input.imageReferences.some((name) => !images.some((image) => image.name === name)))) {
-      throw new StudioError("VALIDATION_ERROR", 422, "图片列表与本次上传的文件不一致，请重新选择图片。", { field: "assets" });
+      throw new StudioError("VALIDATION_ERROR", 422, t("lib.store.imagesMismatch"), { field: "assets" });
     }
     const cover = prepareCover(input.cover);
     let coverName = "";
@@ -122,7 +123,7 @@ export class GitHubStore {
       author: this.commitAuthor(),
       compute: async ({ listDir }) => {
         const existing = await listDir(bundleRel);
-        if (existing) throw new StudioError("SLUG_EXISTS", 409, "这个链接 slug 已存在，请换一个 slug。", { field: "slug" });
+        if (existing) throw new StudioError("SLUG_EXISTS", 409, t("lib.store.slugExists"), { field: "slug" });
         return files;
       },
     });
@@ -153,7 +154,7 @@ export class GitHubStore {
         const assets = prepareImages(input.assets, { prefixPath: "page/talks", max: MAX_IMAGES });
         validateArticleImages(talk.body, assets);
         if (input.imageReferences != null && (!Array.isArray(input.imageReferences) || input.imageReferences.some((name) => !assets.some((image) => image.name === name)))) {
-          throw new StudioError("VALIDATION_ERROR", 422, "图片列表与本次上传的文件不一致，请重新选择图片。", { field: "assets" });
+          throw new StudioError("VALIDATION_ERROR", 422, t("lib.store.imagesMismatch"), { field: "assets" });
         }
         const entries = (await listDir("content/page/talks")) || [];
         const taken = new Set(entries.map((entry) => String(entry.name || "").toLowerCase()));
@@ -170,7 +171,7 @@ export class GitHubStore {
         validateArticleImages(talk.body, assets);
         const remoteSource = await getText(talk.file);
         if (remoteSource == null && talk.language === "en") {
-          throw new StudioError("TALK_PAGE_MISSING", 500, "找不到英文说说页面文件 content/page/talks/index.en.md。");
+          throw new StudioError("TALK_PAGE_MISSING", 500, t("lib.store.talkPageMissing"));
         }
         const nextSource = buildTalkSource(normalizeNewlines(remoteSource || ""), talk, talk.language);
         final = { talk, assets };
@@ -196,14 +197,14 @@ export class GitHubStore {
 
   async triggerDeploy() {
     await this.github.dispatchWorkflow(this.deployWorkflow, this.branch);
-    return { triggered: true, mode: "actions", message: "已手动触发 GitHub Actions 构建部署。" };
+    return { triggered: true, mode: "actions", message: t("lib.store.deployDispatched") };
   }
 
   // ---- Verification -------------------------------------------------------
 
   async verify(record) {
-    if (!record || !["post", "talk"].includes(record.kind)) throw new StudioError("VALIDATION_ERROR", 422, "缺少需要验证的发布记录。");
-    if (!record.commitSha) throw new StudioError("VERIFY_NOT_FOUND", 409, "这条发布记录没有 GitHub 提交信息，无法验证。");
+    if (!record || !["post", "talk"].includes(record.kind)) throw new StudioError("VALIDATION_ERROR", 422, t("lib.store.verifyMissingRecord"));
+    if (!record.commitSha) throw new StudioError("VERIFY_NOT_FOUND", 409, t("lib.store.verifyMissingSha"));
     return record.kind === "post" ? this.verifyPost(record) : this.verifyTalk(record);
   }
 
@@ -230,30 +231,30 @@ export class GitHubStore {
     try {
       commit = await this.github.getCommit(record.commitSha);
     } catch { commit = null; }
-    push("commit", "已提交到 GitHub 仓库", Boolean(commit), commit ? `${this.branch}@${record.commitSha.slice(0, 7)} · ${record.path || ""}`.trim() : "在仓库中找不到本次提交，可能已被改写或删除");
+    push("commit", t("lib.check.commit.label"), Boolean(commit), commit ? `${this.branch}@${record.commitSha.slice(0, 7)} · ${record.path || ""}`.trim() : t("lib.check.commit.missing"));
     if (!commit) return { pending: false, deployed: false };
 
     const workflow = await this.workflowState(record);
     const run = workflow.run;
-    const runLabel = run ? `工作流「${run.name || this.deployWorkflow}」#${run.run_number ?? ""}`.trim() : "";
+    const runLabel = run ? t("lib.store.runLabel", { name: run.name || this.deployWorkflow, number: run.run_number ?? "" }).trim() : "";
     if (workflow.state === "success") {
-      push("workflow", "GitHub Actions 构建并部署成功", true, `${runLabel}${run.html_url ? ` · ${run.html_url}` : ""}`);
+      push("workflow", t("lib.check.workflow.success"), true, `${runLabel}${run.html_url ? ` · ${run.html_url}` : ""}`);
       return { pending: false, deployed: true, run };
     }
     if (workflow.state === "pending") {
-      push("workflow", "GitHub Actions 正在构建并部署", false, `${runLabel} 当前状态：${run.status}，完成后会自动继续验证`, { pending: true });
+      push("workflow", t("lib.check.workflow.pending"), false, t("lib.check.workflow.running", { runLabel, status: run.status }), { pending: true });
       return { pending: true, deployed: false, run };
     }
     if (workflow.state === "missing") {
       const created = Date.parse(commit.committer?.date || commit.author?.date || 0);
       if (created && this.now() - created < this.runGraceMs) {
-        push("workflow", "等待 GitHub Actions 触发", false, "提交已入库，正在等待构建工作流开始…", { pending: true });
+        push("workflow", t("lib.check.workflow.waiting"), false, t("lib.check.workflow.waitingDetail"), { pending: true });
         return { pending: true, deployed: false };
       }
-      push("workflow", "GitHub Actions 构建并部署", false, `没有找到提交 ${record.commitSha.slice(0, 7)} 对应的构建记录，请确认工作流已启用且监听 ${this.branch} 分支`);
+      push("workflow", t("lib.check.workflow.failed"), false, t("lib.check.workflow.missingDetail", { sha: record.commitSha.slice(0, 7), branch: this.branch }));
       return { pending: false, deployed: false };
     }
-    push("workflow", "GitHub Actions 构建并部署", false, `${runLabel} 结束状态为 ${workflow.conclusion}${run.html_url ? `，请打开 ${run.html_url} 查看日志` : ""}`);
+    push("workflow", t("lib.check.workflow.failed"), false, t("lib.check.workflow.failedDetail", { runLabel, conclusion: workflow.conclusion, logHint: run.html_url ? t("lib.check.workflow.logHint", { url: run.html_url }) : "" }));
     return { pending: false, deployed: false, run };
   }
 
@@ -292,13 +293,13 @@ export class GitHubStore {
 
   async coverCheck(record, page, push) {
     if (!record.coverName) {
-      push("cover-page", "文章页封面图（可选）", true, "未设置封面，跳过封面图检查");
+      push("cover-page", t("lib.check.cover.optional"), true, t("lib.check.cover.skipped"));
       return;
     }
     const pattern = new RegExp(`src="([^"]*${record.coverName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[^"]*)"`);
     const match = page.text.match(pattern);
     if (!match) {
-      push("cover-page", "文章页封面图正常显示", false, `页面中未找到封面图引用（${record.coverName}）`);
+      push("cover-page", t("lib.check.cover.label"), false, t("lib.check.cover.notFound", { name: record.coverName }));
       return;
     }
     try {
@@ -307,9 +308,9 @@ export class GitHubStore {
       const contentType = (response.headers.get("content-type") || "").toLowerCase();
       const bytes = (await response.arrayBuffer()).byteLength;
       const ok = response.ok && contentType.startsWith("image/") && bytes > 0;
-      push("cover-page", "文章页封面图正常显示", ok, ok ? `封面图可访问（${contentType}，${bytes} 字节）` : `封面图地址返回异常（HTTP ${response.status}）`);
+      push("cover-page", t("lib.check.cover.label"), ok, ok ? t("lib.check.cover.accessible", { type: contentType, bytes }) : t("lib.check.cover.badStatus", { status: response.status }));
     } catch {
-      push("cover-page", "文章页封面图正常显示", false, "封面图地址无法访问");
+      push("cover-page", t("lib.check.cover.label"), false, t("lib.check.cover.unreachable"));
     }
   }
 
@@ -320,13 +321,13 @@ export class GitHubStore {
     const pending = stage.pending;
     if (stage.deployed) {
       if (!this.canReadSite()) {
-        push("page", this.siteBaseUrl ? "线上页面检查（当前环境无法读取站点 HTML）" : "文章页面上线检查（未配置站点地址）", true, this.siteBaseUrl ? "写作台与站点不同源（本地预览等），跳过线上页面与封面图核对；以 GitHub Actions 构建部署成功为准" : "未配置站点地址，跳过线上页面检查");
+        push("page", this.siteBaseUrl ? t("lib.check.page.onlineNoHtml") : t("lib.check.page.postNoSite"), true, this.siteBaseUrl ? t("lib.check.page.crossOriginPost") : t("lib.check.page.noSitePost"));
       } else {
         const url = this.pageUrl(record.url);
         const polled = await this.pollPage(url, (page) => page.ok && htmlHasText(page.text, record.title));
         const page = polled.page;
         const pageOk = Boolean(polled.ok && page?.ok);
-        push("page", "文章页已上线且可访问", pageOk, pageOk ? `HTTP ${page.status} · ${url}` : page ? `页面尚未包含文章标题或返回异常（HTTP ${page.status}），部署可能刚刚完成，请稍后重新验证` : "暂时无法访问线上站点");
+        push("page", t("lib.check.page.postLabel"), pageOk, pageOk ? `HTTP ${page.status} · ${url}` : page ? t("lib.check.page.postDetailFail", { status: page.status }) : t("lib.check.page.unreachable"));
         if (pageOk) await this.coverCheck(record, page, push);
       }
     }
@@ -347,16 +348,16 @@ export class GitHubStore {
     const pending = stage.pending;
     if (stage.deployed) {
       if (!this.canReadSite()) {
-        push("page", this.siteBaseUrl ? "说说页面检查（当前环境无法读取站点 HTML）" : "说说页面更新检查（未配置站点地址）", true, this.siteBaseUrl ? "写作台与站点不同源（本地预览等），跳过线上页面核对；以 GitHub Actions 构建部署成功为准" : "未配置站点地址，跳过线上页面检查");
+        push("page", this.siteBaseUrl ? t("lib.check.page.talkNoHtml") : t("lib.check.page.talkNoSite"), true, this.siteBaseUrl ? t("lib.check.page.crossOriginTalk") : t("lib.check.page.noSiteTalk"));
       } else {
         const url = this.pageUrl(record.url);
         const polled = await this.pollPage(url, (page) => page.ok && htmlHasText(page.text, record.title));
         const page = polled.page;
         const pageOk = Boolean(polled.ok && page?.ok);
-        push("page", "说说页面已更新且可访问", pageOk, pageOk ? `HTTP ${page.status} · ${url}` : page ? `页面尚未包含新说说（HTTP ${page.status}），部署可能刚刚完成，请稍后重新验证` : "暂时无法访问线上站点");
+        push("page", t("lib.check.page.talkLabel"), pageOk, pageOk ? `HTTP ${page.status} · ${url}` : page ? t("lib.check.page.talkDetailFail", { status: page.status }) : t("lib.check.page.unreachable"));
         if (pageOk && record.imageNames?.length) {
           const missingInPage = record.imageNames.filter((name) => !page.text.includes(name));
-          push("page-images", "页面中显示了说说图片", missingInPage.length === 0, missingInPage.length === 0 ? `已显示 ${record.imageNames.length} 张图片` : `页面中未找到图片：${missingInPage.join("、")}`);
+          push("page-images", t("lib.check.pageImages.label"), missingInPage.length === 0, missingInPage.length === 0 ? t("lib.check.pageImages.ok", { count: record.imageNames.length }) : t("lib.check.pageImages.missing", { names: missingInPage.join(", ") }));
         }
       }
     }

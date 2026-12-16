@@ -30,6 +30,7 @@
      data-author-email="{{ $authorEmail }}"
      data-demo="{{ if $demo }}true{{ else }}false{{ end }}"
      data-avatar="{{ with $avatar }}{{ . | relURL }}{{ end }}"></div>
+{{ partial "pocket-studio/i18n-data.html" . }}
 {{- $js := resources.Get "pocket-studio/talk-composer.js" | js.Build (dict "targetPath" "pocket-studio/talk-composer.js" "target" "es2020" "minify" true) | fingerprint }}
 <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
 {{- end -}}

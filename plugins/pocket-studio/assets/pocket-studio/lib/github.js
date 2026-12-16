@@ -9,6 +9,7 @@
  * - Actions: list workflow runs for a commit, dispatch a workflow
  */
 import { bytesToBase64, utf8Bytes } from "./images.js";
+import { t } from "./i18n.js";
 
 const API_VERSION = "2022-11-28";
 const DEFAULT_API_BASE = "https://api.github.com";
@@ -90,7 +91,7 @@ export class GitHubRepo {
     try {
       return await this.fetchImpl(url, init);
     } catch (error) {
-      throw new GitHubError(`无法连接 GitHub API：${error?.message || error}`, { status: 0, code: "GITHUB_UNREACHABLE" });
+      throw new GitHubError(t("lib.github.unreachable", { reason: error?.message || error }), { status: 0, code: "GITHUB_UNREACHABLE" });
     }
   }
 
@@ -120,7 +121,7 @@ export class GitHubRepo {
   async getBranchHead(branch = this.branch) {
     const data = await this.request(this.repoPath(`/git/ref/heads/${encodePath(branch)}`));
     const sha = data?.object?.sha;
-    if (!sha) throw new GitHubError("无法读取分支 HEAD。", { status: 502, code: "GITHUB_REF_MISSING" });
+    if (!sha) throw new GitHubError(t("lib.github.headMissing"), { status: 502, code: "GITHUB_REF_MISSING" });
     return sha;
   }
 
@@ -130,7 +131,7 @@ export class GitHubRepo {
 
   async getCommitTreeSha(sha) {
     const commit = await this.getCommit(sha);
-    if (!commit?.tree?.sha) throw new GitHubError("无法读取提交的 tree。", { status: 502, code: "GITHUB_TREE_MISSING" });
+    if (!commit?.tree?.sha) throw new GitHubError(t("lib.github.treeMissing"), { status: 502, code: "GITHUB_TREE_MISSING" });
     return commit.tree.sha;
   }
 
@@ -214,7 +215,7 @@ export class GitHubRepo {
         getText: (filePath) => this.getFileText(filePath, headSha),
         listDir: (dirPath) => this.listDir(dirPath, headSha),
       });
-      if (!Array.isArray(files) || files.length === 0) throw new GitHubError("没有需要提交的文件。", { status: 500, code: "EMPTY_COMMIT" });
+      if (!Array.isArray(files) || files.length === 0) throw new GitHubError(t("lib.github.emptyCommit"), { status: 500, code: "EMPTY_COMMIT" });
       const entries = [];
       for (const file of files) {
         const content = file.content !== undefined ? file.content : file.bytes;
@@ -239,7 +240,7 @@ export class GitHubRepo {
         paths: files.map((file) => file.path),
       };
     }
-    throw lastError || new GitHubError("提交失败：分支在提交期间持续更新，请稍后重试。", { status: 409, code: "GITHUB_COMMIT_CONFLICT" });
+    throw lastError || new GitHubError(t("lib.github.commitConflict"), { status: 409, code: "GITHUB_COMMIT_CONFLICT" });
   }
 
   // ---- Actions ------------------------------------------------------------

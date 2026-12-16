@@ -16,7 +16,7 @@
 import { StudioError } from "./lib/errors.js";
 import { GitHubRepo, GitHubError } from "./lib/github.js";
 import { GitHubStore } from "./lib/store.js";
-import { DEFAULT_CATEGORIES } from "./lib/article.js";
+import { t } from "./lib/i18n.js";
 
 const VERIFY_KEY = "pocket-studio-verify-v1";
 const AUTH_MODE = { mode: "access", provider: "github" };
@@ -35,14 +35,14 @@ export function createClient(config = {}) {
   const [owner, repo] = repoSlug.split("/");
   const branch = String(config.branch || "main").trim();
   const workflow = String(config.workflow || "deploy.yml").trim();
-  const categories = Array.isArray(config.categories) && config.categories.length ? config.categories : [...DEFAULT_CATEGORIES];
+  const categories = Array.isArray(config.categories) && config.categories.length ? config.categories : [t("admin.defaultCategory")];
   const authorName = String(config.authorName || "").trim();
   const authorEmail = String(config.authorEmail || "pocket-studio@users.noreply.github.com").trim();
   const siteTitle = String(config.siteTitle || "").trim();
   const siteBaseUrl = String(config.siteBaseUrl || "").trim();
   const workerBase = String(config.workerBase || "").trim().replace(/\/+$/, "");
 
-  if (!owner || !repo) throw new Error("pocket-studio: repo 必须为 owner/repo 格式");
+  if (!owner || !repo) throw new Error(t("api.repoFormat"));
 
   const github = new GitHubRepo({
     owner, repo, branch,
@@ -104,29 +104,29 @@ export function createClient(config = {}) {
     data: { ok: false, error: { code, message, ...(field ? { field } : {}) }, ...extra },
   });
 
-  const authRequired = (message) => failure(401, "AUTH_REQUIRED", message || "请通过 Cloudflare Access 使用 GitHub 账号登录。", "", { auth: AUTH_MODE });
+  const authRequired = (message) => failure(401, "AUTH_REQUIRED", message || t("api.authRequiredDefault"), "", { auth: AUTH_MODE });
 
   function mapError(error) {
     if (error instanceof StudioError) return failure(error.status || 500, error.code || "ERROR", error.message, error.extra?.field);
     if (error instanceof GitHubError) {
       if (error.status === 401 || error.code === "TOKEN_INVALID") {
-        return failure(401, "AUTH_REQUIRED", "访问 GitHub 的临时令牌已失效，请刷新页面后重试。", "", { auth: AUTH_MODE });
+        return failure(401, "AUTH_REQUIRED", t("api.tokenExpired"), "", { auth: AUTH_MODE });
       }
       if (error.status === 0 || error.code === "GITHUB_UNREACHABLE") {
-        return { ok: false, status: 0, network: true, data: { ok: false, error: { code: "NETWORK_ERROR", message: "无法连接 GitHub，请检查网络后再试。" } } };
+        return { ok: false, status: 0, network: true, data: { ok: false, error: { code: "NETWORK_ERROR", message: t("api.githubUnreachable") } } };
       }
       if (error.status === 403) {
-        return failure(403, "GITHUB_FORBIDDEN", `GitHub 拒绝了本次操作：${error.message}。请确认 GitHub App 已安装到本仓库，并授予 Contents 读写与 Actions 只读权限。`);
+        return failure(403, "GITHUB_FORBIDDEN", t("api.githubForbidden", { reason: error.message }));
       }
       if (error.status === 404) {
-        return failure(404, "GITHUB_NOT_FOUND", `GitHub 找不到资源：${error.message}。请确认仓库名、分支名以及 GitHub App 的仓库权限。`);
+        return failure(404, "GITHUB_NOT_FOUND", t("api.githubNotFound", { reason: error.message }));
       }
       if (error.status === 409 || error.status === 422) {
-        return failure(error.status, "GITHUB_CONFLICT", `提交没有完成：${error.message}。可能分支刚刚被其他提交更新，请重试。`);
+        return failure(error.status, "GITHUB_CONFLICT", t("api.githubConflict", { reason: error.message }));
       }
-      return failure(502, error.code || "GITHUB_API_ERROR", `GitHub 请求失败：${error.message}`);
+      return failure(502, error.code || "GITHUB_API_ERROR", t("api.githubApiError", { reason: error.message }));
     }
-    return failure(500, "INTERNAL_ERROR", "写作台暂时无法完成请求，请稍后再试。");
+    return failure(500, "INTERNAL_ERROR", t("api.internalError"));
   }
 
   function studioStatus() {
@@ -139,7 +139,7 @@ export function createClient(config = {}) {
 
   function profile(user) {
     return {
-      name: user?.name || user?.email || "作者",
+      name: user?.name || user?.email || t("composer.authorFallback"),
       email: user?.email || "",
       login: user?.login || "",
       id: user?.id,
@@ -171,12 +171,12 @@ export function createClient(config = {}) {
     } catch (error) {
       return {
         ok: false, status: 0, network: true, timedOut: error?.name === "TimeoutError" || error?.name === "AbortError",
-        data: { ok: false, error: { code: "NETWORK_ERROR", message: "无法连接写作台服务，请检查网络后重试。" } },
+        data: { ok: false, error: { code: "NETWORK_ERROR", message: t("api.networkError") } },
       };
     }
     // An Access redirect (unauthenticated session) comes back as an opaque
     // redirect when redirect: "manual" is used in a browser.
-    if (response.type === "opaqueredirect") return authRequired("需要通过 Cloudflare Access 登录后访问写作台。");
+    if (response.type === "opaqueredirect") return authRequired(t("api.accessRequired"));
 
     let text = "";
     try { text = await response.text(); } catch { text = ""; }
@@ -184,14 +184,14 @@ export function createClient(config = {}) {
     try { payload = text ? JSON.parse(text) : null; } catch { payload = null; }
     if (!payload || typeof payload !== "object") {
       if (response.status === 401 || response.status === 403 || response.ok) {
-        return authRequired("Cloudflare Access 登录状态已失效，请重新登录。");
+        return authRequired(t("api.authExpired"));
       }
-      return failure(502, "BAD_RESPONSE", "写作台服务返回了无法识别的内容。");
+      return failure(502, "BAD_RESPONSE", t("api.badResponse"));
     }
     if (!response.ok || payload.ok === false) {
       const error = payload.error && typeof payload.error === "object"
         ? payload.error
-        : { code: response.status === 401 ? "AUTH_REQUIRED" : "WORKER_ERROR", message: "写作台请求没有完成，请稍后重试。" };
+        : { code: response.status === 401 ? "AUTH_REQUIRED" : "WORKER_ERROR", message: t("api.workerError") };
       return {
         ok: false,
         status: response.status,
@@ -202,7 +202,7 @@ export function createClient(config = {}) {
   }
 
   async function handleSession(method) {
-    if (method !== "GET") return failure(405, "METHOD_NOT_ALLOWED", "不支持这个请求方法。");
+    if (method !== "GET") return failure(405, "METHOD_NOT_ALLOWED", t("api.methodNotAllowed"));
     const result = await requestWorker("/admin/api/session", { method: "GET", timeout: 15000 });
     if (!result.ok) return result;
     return {
@@ -225,7 +225,7 @@ export function createClient(config = {}) {
     });
     if (!result.ok) return result;
     const token = typeof result.data.token === "string" ? result.data.token.trim() : "";
-    if (!token) return failure(502, "TOKEN_MISSING", "写作台服务没有返回 GitHub 令牌，请稍后重试。");
+    if (!token) return failure(502, "TOKEN_MISSING", t("api.tokenMissing"));
     const parsedExpiry = Date.parse(result.data.expiresAt || "");
     const maxExpiry = Date.now() + 55 * 60 * 1000;
     const expiresAt = Number.isFinite(parsedExpiry) ? Math.min(parsedExpiry, maxExpiry) : maxExpiry;
@@ -250,14 +250,14 @@ export function createClient(config = {}) {
         throw error;
       }
     }
-    return authRequired("访问 GitHub 的临时令牌已失效，请刷新页面后重试。");
+    return authRequired(t("api.tokenExpired"));
   }
 
   // ---- endpoints ----------------------------------------------------------
 
   async function handlePublish(body) {
     if (body?.mode != null && body.mode !== "post") {
-      return failure(422, "VALIDATION_ERROR", "文章写作台只能发布完整文章，说说请到 /talks 页面发布。", "mode");
+      return failure(422, "VALIDATION_ERROR", t("api.publishOnlyPost"), "mode");
     }
     return withToken(async () => {
       const { post, record } = await store.savePost(body);
@@ -272,7 +272,7 @@ export function createClient(config = {}) {
 
   async function handleTalk(body) {
     if (body?.mode != null && body.mode !== "talk") {
-      return failure(422, "VALIDATION_ERROR", "这里发布的是说说，完整文章请到 /admin/ 写作台。", "mode");
+      return failure(422, "VALIDATION_ERROR", t("api.publishOnlyTalk"), "mode");
     }
     return withToken(async () => {
       const { post, record } = await store.saveTalk(body);
@@ -288,7 +288,7 @@ export function createClient(config = {}) {
   async function handleVerify(body) {
     const id = typeof body?.id === "string" ? body.id : "";
     const entry = id ? readVerifyRecord(id) : null;
-    if (!entry) return failure(404, "VERIFY_NOT_FOUND", "这次发布的验证记录已过期，请重新发布或刷新页面后再验证。");
+    if (!entry) return failure(404, "VERIFY_NOT_FOUND", t("api.verifyNotFound"));
     return withToken(async () => {
       const result = await store.verify(entry.record);
       return { ok: true, status: 200, data: { ok: true, ...result } };
@@ -308,12 +308,12 @@ export function createClient(config = {}) {
     try { pathname = new URL(url, "https://pocket-studio.local").pathname.replace(/\/+$/, ""); } catch { pathname = String(url || ""); }
     try {
       if (pathname.endsWith("/admin/api/session")) return await handleSession(verb, body);
-      if (pathname.endsWith("/admin/api/publish")) return verb === "POST" ? await handlePublish(body) : failure(405, "METHOD_NOT_ALLOWED", "不支持这个请求方法。");
-      if (pathname.endsWith("/admin/api/talks")) return verb === "POST" ? await handleTalk(body) : failure(405, "METHOD_NOT_ALLOWED", "不支持这个请求方法。");
-      if (pathname.endsWith("/admin/api/verify")) return verb === "POST" ? await handleVerify(body) : failure(405, "METHOD_NOT_ALLOWED", "不支持这个请求方法。");
-      if (pathname.endsWith("/admin/api/deploy")) return verb === "POST" ? await handleDeploy() : failure(405, "METHOD_NOT_ALLOWED", "不支持这个请求方法。");
+      if (pathname.endsWith("/admin/api/publish")) return verb === "POST" ? await handlePublish(body) : failure(405, "METHOD_NOT_ALLOWED", t("api.methodNotAllowed"));
+      if (pathname.endsWith("/admin/api/talks")) return verb === "POST" ? await handleTalk(body) : failure(405, "METHOD_NOT_ALLOWED", t("api.methodNotAllowed"));
+      if (pathname.endsWith("/admin/api/verify")) return verb === "POST" ? await handleVerify(body) : failure(405, "METHOD_NOT_ALLOWED", t("api.methodNotAllowed"));
+      if (pathname.endsWith("/admin/api/deploy")) return verb === "POST" ? await handleDeploy() : failure(405, "METHOD_NOT_ALLOWED", t("api.methodNotAllowed"));
       if (pathname.endsWith("/admin/api/health")) return { ok: true, status: 200, data: { ok: true, mode: "github", auth: "access" } };
-      return failure(404, "NOT_FOUND", "接口不存在。");
+      return failure(404, "NOT_FOUND", t("api.endpointNotFound"));
     } catch (error) {
       return mapError(error);
     }

@@ -3,7 +3,7 @@
 {{- $switch := $cfg.enabled | default false -}}
 {{- $demo := and $switch $cfg.demo -}}
 {{- if and $switch (or $cfg.repo $demo) (ne .Type "admin") -}}
-<a class="site-footer__admin-link" href="{{ "admin/" | relURL }}" title="写作台" aria-label="进入写作台">&copy; {{ now.Year }} {{ .Site.Title }}{{ with .Site.Copyright }} - {{ . }}{{ end }}</a>
+<a class="site-footer__admin-link" href="{{ "admin/" | relURL }}" title="{{ T "pocketStudio.footer.title" | default "Writing studio" }}" aria-label="{{ T "pocketStudio.footer.aria" | default "Open the writing studio" }}">&copy; {{ now.Year }} {{ .Site.Title }}{{ with .Site.Copyright }} - {{ . }}{{ end }}</a>
 {{- else -}}
 &copy; {{ now.Year }} {{ .Site.Title }}{{ with .Site.Copyright }} - {{ . }}{{ end }}
 {{- end -}}

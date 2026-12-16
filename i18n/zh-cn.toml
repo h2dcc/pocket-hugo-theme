@@ -111,3 +111,1051 @@ other = "标签"
 
 [error.404.message]
 other = "你访问的页面不存在，或者已经移动到别处。"
+
+# pocket-studio authoring plugin · 写作台与说说窗口界面文案
+[pocketStudio.admin.title]
+  other = "写作台"
+
+[pocketStudio.admin.defaultCategory]
+  other = "未分类"
+
+[pocketStudio.admin.enterStudio]
+  other = "进入写作台"
+
+[pocketStudio.admin.disabledNote]
+  other = "pocket-studio 写作台已在 <code>hugo.toml</code> 的 <code>[params.pocketStudio]</code> 中关闭（<code>enabled = false</code>）。在站点配置中设置 <code>enabled = true</code> 并配置 <code>repo</code> 后即可启用。"
+
+[pocketStudio.admin.notConfiguredNote]
+  other = "写作台尚未启用。请在站点 <code>hugo.toml</code> 的 <code>[params.pocketStudio]</code> 中设置 <code>enabled = true</code> 与 <code>repo = \"owner/repo\"</code>。"
+
+[pocketStudio.admin.noscript]
+  other = "写作台需要启用 JavaScript 才能使用。"
+
+[pocketStudio.admin.splashTitle]
+  other = "正在验证访问权限…"
+
+[pocketStudio.admin.splashDetail]
+  other = "验证通过后才会加载文章写作台。"
+
+[pocketStudio.admin.fallbackLoaded]
+  other = "写作台脚本已加载，但初始化失败。请强制刷新页面（Ctrl/⌘ + Shift + R）；若仍不行，请打开浏览器控制台查看报错。"
+
+[pocketStudio.admin.fallbackNotLoaded]
+  other = "写作台脚本没有加载成功，可能是浏览器缓存了旧页面或网络中断。请点击下方按钮强制刷新，或用无痕窗口打开。"
+
+[pocketStudio.admin.forceReload]
+  other = "强制刷新页面"
+
+[pocketStudio.common.retry]
+  other = "再试一次"
+
+[pocketStudio.common.unknownError]
+  other = "未知错误"
+
+[pocketStudio.login.forbiddenTitle]
+  other = "当前账号没有写作台权限。"
+
+[pocketStudio.login.expiredTitle]
+  other = "需要重新验证访问权限。"
+
+[pocketStudio.login.forbiddenDetail]
+  other = "请退出当前 Cloudflare Access 会话，换用作者 GitHub 账号重新登录后再打开写作台。"
+
+[pocketStudio.login.expiredDetail]
+  other = "写作台由 Cloudflare Access 保护，并使用 GitHub 账号登录。若长时间未操作，访问会话可能已经过期；重新验证后草稿会恢复。"
+
+[pocketStudio.login.cta]
+  other = "重新验证并进入写作台"
+
+[pocketStudio.login.hint]
+  other = "登录由 Cloudflare Access 托管，并通过 GitHub 完成；本站不接触你的 GitHub 密码。"
+
+[pocketStudio.boot.connectionTitle]
+  other = "写作台暂时连接不上。"
+
+[pocketStudio.boot.connectionDetail]
+  other = "文章不会在这个状态下被提交。请检查网络后重试，草稿仍保存在浏览器中。"
+
+[pocketStudio.request.tooLarge]
+  other = "提交的内容过大，请减少图片或正文后重试。"
+
+[pocketStudio.request.tooMany]
+  other = "操作有些频繁，请稍后再试。"
+
+[pocketStudio.request.cannotConnect]
+  other = "无法连接写作台服务，请检查网络后再试。"
+
+[pocketStudio.request.notCompleted]
+  other = "提交没有完成，请稍后再试。"
+
+[pocketStudio.request.demoNoBackend]
+  other = "演示模式：未配置后台。"
+
+[pocketStudio.demo.noteTitle]
+  other = "演示模式"
+
+[pocketStudio.demo.noteAdmin]
+  other = "演示站未配置 Cloudflare Access、Worker 与 GitHub App，可以查看和试用写作台界面与本地草稿，但无法发布文章。"
+
+[pocketStudio.demo.publishTitle]
+  other = "演示模式 · 无法发布文章"
+
+[pocketStudio.demo.publishBody]
+  other = "当前演示站没有配置 Cloudflare Access、Worker 与 GitHub App，写作台只展示界面与编辑体验，不会向任何仓库提交内容。"
+
+[pocketStudio.editor.sectionAria]
+  other = "文章写作"
+
+[pocketStudio.editor.tabsAria]
+  other = "编辑方式"
+
+[pocketStudio.editor.writeTab]
+  other = "写文章"
+
+[pocketStudio.editor.previewTab]
+  other = "预览效果"
+
+[pocketStudio.editor.titleLabel]
+  other = "文章标题"
+
+[pocketStudio.editor.category]
+  other = "栏目"
+
+[pocketStudio.editor.slug]
+  other = "链接 slug"
+
+[pocketStudio.editor.description]
+  other = "摘要"
+
+[pocketStudio.editor.tags]
+  other = "话题标签"
+
+[pocketStudio.editor.cover]
+  other = "封面图"
+
+[pocketStudio.editor.coverPreviewAlt]
+  other = "封面图预览"
+
+[pocketStudio.editor.chooseCover]
+  other = "选择封面图"
+
+[pocketStudio.editor.removeCover]
+  other = "移除封面"
+
+[pocketStudio.editor.toolbarAria]
+  other = "Markdown 格式与图片工具"
+
+[pocketStudio.editor.headingTitle]
+  other = "二级小标题"
+
+[pocketStudio.editor.headingAria]
+  other = "插入小标题"
+
+[pocketStudio.editor.bold]
+  other = "加粗"
+
+[pocketStudio.editor.italic]
+  other = "斜体"
+
+[pocketStudio.editor.quote]
+  other = "引用"
+
+[pocketStudio.editor.quoteAria]
+  other = "插入引用"
+
+[pocketStudio.editor.list]
+  other = "列表"
+
+[pocketStudio.editor.listAria]
+  other = "插入列表"
+
+[pocketStudio.editor.link]
+  other = "链接"
+
+[pocketStudio.editor.linkAria]
+  other = "插入链接"
+
+[pocketStudio.editor.divider]
+  other = "分隔线"
+
+[pocketStudio.editor.dividerAria]
+  other = "插入分隔线"
+
+[pocketStudio.editor.addImage]
+  other = "添加图片"
+
+[pocketStudio.editor.addBodyImage]
+  other = "添加正文图片"
+
+[pocketStudio.editor.publish]
+  other = "发布文章"
+
+[pocketStudio.editor.saveDraft]
+  other = "存储为草稿"
+
+[pocketStudio.editor.saved]
+  other = "草稿已保存"
+
+[pocketStudio.editor.saveFailed]
+  other = "存储失败"
+
+[pocketStudio.editor.armed]
+  other = "再次点击确认发布"
+
+[pocketStudio.editor.publishing]
+  other = "正在发布…"
+
+[pocketStudio.editor.published]
+  other = "已发布"
+
+[pocketStudio.editor.publishBarAria]
+  other = "发布操作"
+
+[pocketStudio.preview.empty]
+  other = "还没有正文。先在左边慢慢写，效果会出现在这里。"
+
+[pocketStudio.preview.noTitle]
+  other = "（还没有标题）"
+
+[pocketStudio.cover.alt]
+  other = "封面图：{name}"
+
+[pocketStudio.cover.current]
+  other = "当前封面：{name} · {size}"
+
+[pocketStudio.cover.fromAsset]
+  other = "（使用正文图片）"
+
+[pocketStudio.cover.previewAlt]
+  other = "封面图"
+
+[pocketStudio.body.count]
+  other = "正文 {count} 字符"
+
+[pocketStudio.tray.heading]
+  other = "正文图片 · {count} / {max}"
+
+[pocketStudio.tray.insert]
+  other = "插入正文"
+
+[pocketStudio.tray.currentCover]
+  other = "当前封面"
+
+[pocketStudio.tray.setCover]
+  other = "设为封面"
+
+[pocketStudio.tray.remove]
+  other = "移除"
+
+[pocketStudio.image.maxPerPost]
+  other = "每篇文章最多 {max} 张正文图片；请先移除一些，或只选择前 {available} 张。"
+
+[pocketStudio.image.reading]
+  other = "正在读取并优化图片…"
+
+[pocketStudio.image.unsupported]
+  other = "{name} 不是支持的 PNG / JPG / WebP / GIF，已跳过。"
+
+[pocketStudio.image.empty]
+  other = "{name} 是空文件，已跳过。"
+
+[pocketStudio.image.sourceTooLarge]
+  other = "{name} 原始文件超过 20 MB，已跳过。"
+
+[pocketStudio.image.readFailed]
+  other = "{name}：{reason}"
+
+[pocketStudio.image.readFallback]
+  other = "无法读取图片。"
+
+[pocketStudio.image.tooLargeAfter]
+  other = "{name} 优化后仍超过单张 2 MB 的限制，已跳过。"
+
+[pocketStudio.image.totalTooLarge]
+  other = "图片合计超过 8 MB，后面的图片已跳过。"
+
+[pocketStudio.image.processError]
+  other = "处理图片时出现错误，请重试。"
+
+[pocketStudio.image.acceptedOne]
+  other = "图片已加入草稿并插入正文引用"
+
+[pocketStudio.image.acceptedMany]
+  other = "已加入 {count} 张图片，并在正文中插入引用"
+
+[pocketStudio.image.messageDone]
+  other = "{message}。"
+
+[pocketStudio.image.messageWithError]
+  other = "{message}；{error}"
+
+[pocketStudio.cover.imageUnsupported]
+  other = "封面图需要是 PNG / JPG / WebP / GIF 格式。"
+
+[pocketStudio.cover.imageEmpty]
+  other = "封面图文件为空。"
+
+[pocketStudio.cover.sourceTooLarge]
+  other = "封面图原始文件不能超过 20 MB。"
+
+[pocketStudio.cover.optimizing]
+  other = "正在优化封面图…"
+
+[pocketStudio.cover.readFailed]
+  other = "无法读取封面图：{reason}"
+
+[pocketStudio.cover.tooLargeAfter]
+  other = "封面图优化后仍超过 2 MB 的限制，请换一张更小的图片。"
+
+[pocketStudio.cover.added]
+  other = "封面图已加入草稿：{name} · {size}。"
+
+[pocketStudio.cover.removed]
+  other = "已移除封面图。"
+
+[pocketStudio.tray.inserted]
+  other = "已插入 {name}，正文现在引用了这张图片。"
+
+[pocketStudio.tray.coverSet]
+  other = "已把 {name} 设为封面图。"
+
+[pocketStudio.tray.removedReferenced]
+  other = "已从正文图片中移除 {name}，但正文里还留有引用。请删除那一行，或重新上传同名图片，否则无法发布。"
+
+[pocketStudio.tray.removed]
+  other = "已移除正文图片 {name}，未发布的图片不会提交。"
+
+[pocketStudio.image.restoredDraft]
+  other = "已恢复上次未发布的草稿（含封面与图片）。"
+
+[pocketStudio.toolbar.defaultHeading]
+  other = "小标题"
+
+[pocketStudio.toolbar.defaultQuote]
+  other = "记下一句喜欢的话"
+
+[pocketStudio.toolbar.defaultEmphasis]
+  other = "强调这一句"
+
+[pocketStudio.toolbar.defaultFirstItem]
+  other = "- 第一件小事"
+
+[pocketStudio.toolbar.defaultSecondItem]
+  other = "- 第二件小事"
+
+[pocketStudio.toolbar.defaultLinkText]
+  other = "文字"
+
+[pocketStudio.validate.title]
+  other = "请写一个标题，2–90 个字符。"
+
+[pocketStudio.validate.description]
+  other = "摘要应为 2–200 个字符；也可以留空，让正文自动生成。"
+
+[pocketStudio.validate.category]
+  other = "请选择一个有效的栏目。"
+
+[pocketStudio.validate.slug]
+  other = "链接 slug 只能包含小写字母、数字和连字符；或留空自动生成。"
+
+[pocketStudio.validate.tagsMax]
+  other = "最多添加 5 个话题标签。"
+
+[pocketStudio.validate.tagsFormat]
+  other = "标签为 1–20 个汉字、字母或数字，可含空格和连字符。"
+
+[pocketStudio.validate.bodyMin]
+  other = "文章正文至少需要 20 个字符。"
+
+[pocketStudio.validate.bodyMax]
+  other = "正文最多 30000 个字符，请精简后再发布。"
+
+[pocketStudio.validate.bodyShortcodes]
+  other = "新文章暂不支持 Hugo 短代码，请使用普通 Markdown。"
+
+[pocketStudio.validate.bodyImageRefs]
+  other = "正文里有图片引用尚未对应当前上传的图片，请从下方图片列表重新插入，或删除引用。"
+
+[pocketStudio.verify.verifying]
+  other = "正在验证…"
+
+[pocketStudio.verify.again]
+  other = "重新验证"
+
+[pocketStudio.verify.waitingRemote]
+  other = "正在等待 GitHub Actions 构建部署并核对…"
+
+[pocketStudio.verify.waitingHugo]
+  other = "正在等待 Hugo 重建并核对…"
+
+[pocketStudio.verify.waitingPage]
+  other = "正在等待页面重建并核对…"
+
+[pocketStudio.verify.incomplete]
+  other = "验证未完成"
+
+[pocketStudio.verify.sessionExpiredAccess]
+  other = "Access 登录已过期，请重新登录后再试。"
+
+[pocketStudio.verify.sessionExpiredLocal]
+  other = "验证会话已过期，请重新验证后再试。"
+
+[pocketStudio.verify.checkedAt]
+  other = "核对时间 {time}"
+
+[pocketStudio.verify.buildingDeploying]
+  other = "构建部署中…"
+
+[pocketStudio.verify.rebuilding]
+  other = "等待重建…"
+
+[pocketStudio.verify.phaseRemote]
+  other = " GitHub Actions 构建部署"
+
+[pocketStudio.verify.phaseLocal]
+  other = "页面重建"
+
+[pocketStudio.verify.progress]
+  other = "正在等待{phase} · 第 {n} 次检查 · {time}"
+
+[pocketStudio.verify.timedOut]
+  other = "等待超时"
+
+[pocketStudio.verify.timedOutDetail]
+  other = "已等待较长时间，可点击「重新验证」继续检查 · {time}"
+
+[pocketStudio.verify.allPassed]
+  other = "✓ 全部通过"
+
+[pocketStudio.verify.needsAttention]
+  other = "有待确认项"
+
+[pocketStudio.verify.checkedSummary]
+  other = "核对时间 {time} · 共 {count} 项"
+
+[pocketStudio.verify.title]
+  other = "发布验证"
+
+[pocketStudio.publish.failedTitle]
+  other = "文章没有发布。"
+
+[pocketStudio.publish.failedKeep]
+  other = "正文、封面与图片仍保存在当前页面和浏览器草稿中，不会丢失。"
+
+[pocketStudio.publish.reopen]
+  other = "重新打开写作台"
+
+[pocketStudio.publish.sessionExpiredFlash]
+  other = "访问权限已过期，请重新通过 Cloudflare Access 验证。草稿仍保存在当前浏览器中，重新登录后会恢复。"
+
+[pocketStudio.success.title]
+  other = "文章已发布。"
+
+[pocketStudio.success.deployMessage]
+  other = "已提交到 GitHub，GitHub Actions 正在构建并部署站点；部署完成后可通过下方验证确认页面已上线。"
+
+[pocketStudio.success.location]
+  other = "位置"
+
+[pocketStudio.success.cover]
+  other = "封面"
+
+[pocketStudio.success.bodyImages]
+  other = "正文图片 {count} 张"
+
+[pocketStudio.success.commit]
+  other = "提交"
+
+[pocketStudio.success.viewPost]
+  other = "查看文章"
+
+[pocketStudio.success.refresh]
+  other = "刷新写作台"
+
+[pocketStudio.success.noVerifyId]
+  other = "本次发布没有返回验证编号。"
+
+[pocketStudio.composer.authorFallback]
+  other = "作者"
+
+[pocketStudio.composer.waitRemote]
+  other = "正在等待 GitHub Actions 构建部署…"
+
+[pocketStudio.composer.waitLocal]
+  other = "正在等待 /talks 页面重建…"
+
+[pocketStudio.composer.requestTooLarge]
+  other = "提交的内容过大，请减少图片或正文后重试。"
+
+[pocketStudio.composer.requestTooMany]
+  other = "操作有些频繁，请稍后再试。"
+
+[pocketStudio.composer.cannotConnect]
+  other = "无法连接写作台服务，请检查网络后再试。"
+
+[pocketStudio.composer.notCompleted]
+  other = "发布没有完成，请稍后再试。"
+
+[pocketStudio.composer.demoNoBackend]
+  other = "演示模式：未配置后台。"
+
+[pocketStudio.composer.imageUnsupported]
+  other = "{name} 不是支持的图片格式。"
+
+[pocketStudio.composer.imageEmpty]
+  other = "{name} 为空文件。"
+
+[pocketStudio.composer.imageSourceTooLarge]
+  other = "{name} 原始文件超过 20 MB。"
+
+[pocketStudio.composer.imageReadFailed]
+  other = "{name}：{reason}"
+
+[pocketStudio.composer.imageReadFallback]
+  other = "无法读取图片。"
+
+[pocketStudio.composer.imageTooLargeAfter]
+  other = "{name} 优化后仍超过单张 2 MB。"
+
+[pocketStudio.composer.sectionAria]
+  other = "说说发布窗口"
+
+[pocketStudio.composer.collapseAria]
+  other = "收起说说写作窗口"
+
+[pocketStudio.composer.collapseTitle]
+  other = "收起"
+
+[pocketStudio.composer.demoTitle]
+  other = "演示模式"
+
+[pocketStudio.composer.demoNote]
+  other = "演示站未配置后台（Cloudflare Access、Worker 与 GitHub App），这里只展示说说发布窗口，无法发布说说。"
+
+[pocketStudio.composer.titleAria]
+  other = "说说标题"
+
+[pocketStudio.composer.bodyAria]
+  other = "说说正文"
+
+[pocketStudio.composer.addImages]
+  other = "添加图片"
+
+[pocketStudio.composer.publish]
+  other = "发布说说"
+
+[pocketStudio.composer.savedAt]
+  other = "草稿已保存在此浏览器 · {time}"
+
+[pocketStudio.composer.saveFailed]
+  other = "未能保存草稿，请手动备份文字。"
+
+[pocketStudio.composer.saving]
+  other = "正在保存草稿…"
+
+[pocketStudio.composer.attachedAlt]
+  other = "随说说附带的图片 {index}"
+
+[pocketStudio.composer.removeImageAria]
+  other = "移除图片 {name}"
+
+[pocketStudio.composer.removeImageTitle]
+  other = "移除图片"
+
+[pocketStudio.composer.maxImages]
+  other = "每条说说最多 {max} 张图片，请先移除一些。"
+
+[pocketStudio.composer.readingImages]
+  other = "正在读取并校验图片…"
+
+[pocketStudio.composer.totalTooLarge]
+  other = "图片合计超过 8 MB。"
+
+[pocketStudio.composer.addedImages]
+  other = "已添加 {count} 张图片{note}。"
+
+[pocketStudio.composer.noteWebp]
+  other = "（已转为 WebP · 80% 质量 · 宽度 ≤ 1280px）"
+
+[pocketStudio.composer.noteGif]
+  other = "（GIF 保持原样）"
+
+[pocketStudio.composer.removedStillReferenced]
+  other = "已移除 {name}，请同时删除正文中的对应引用，发布时会检查。"
+
+[pocketStudio.composer.imageRemovedRefLeft]
+  other = "已移除图片，但正文里还留有对应的 Markdown 引用。"
+
+[pocketStudio.composer.writeTalk]
+  other = "写一条说说"
+
+[pocketStudio.composer.verifyTitle]
+  other = "发布验证"
+
+[pocketStudio.composer.verifying]
+  other = "正在验证…"
+
+[pocketStudio.composer.verifyAgain]
+  other = "重新验证"
+
+[pocketStudio.composer.verifyIncomplete]
+  other = "验证未完成"
+
+[pocketStudio.composer.sessionExpired]
+  other = "登录会话已过期，请重新登录后再试。"
+
+[pocketStudio.composer.checkedAt]
+  other = "核对时间 {time}"
+
+[pocketStudio.composer.buildingDeploying]
+  other = "构建部署中…"
+
+[pocketStudio.composer.rebuilding]
+  other = "等待重建…"
+
+[pocketStudio.composer.progress]
+  other = "{wait} · 第 {n} 次检查 · {time}"
+
+[pocketStudio.composer.timedOut]
+  other = "等待超时"
+
+[pocketStudio.composer.timedOutDetail]
+  other = "已等待较长时间，可点击「重新验证」继续检查 · {time}"
+
+[pocketStudio.composer.allPassed]
+  other = "✓ 全部通过"
+
+[pocketStudio.composer.needsAttention]
+  other = "有待确认项"
+
+[pocketStudio.composer.checkedSummary]
+  other = "核对时间 {time} · 共 {count} 项"
+
+[pocketStudio.composer.demoBlocked]
+  other = "演示模式：演示站没有配置后台，无法发布说说。"
+
+[pocketStudio.composer.titleInvalid]
+  other = "给说说写一个 2–90 个字的标题（不要换行）。"
+
+[pocketStudio.composer.bodyInvalid]
+  other = "说说正文应为 2–5000 个字符。"
+
+[pocketStudio.composer.bodyMarkdownInvalid]
+  other = "说说正文不支持短代码或以 # 开头的标题。"
+
+[pocketStudio.composer.imageRefMissing]
+  other = "正文引用的图片「{name}」不在本条说说的图片里；请移除引用或重新添加这张图片。"
+
+[pocketStudio.composer.bodyEmpty]
+  other = "请在说说正文里写下一点文字。"
+
+[pocketStudio.composer.publishing]
+  other = "正在发布说说…"
+
+[pocketStudio.composer.submitting]
+  other = "正在提交到 GitHub…"
+
+[pocketStudio.composer.sessionExpiredSaved]
+  other = "登录状态已过期，文字和图片仍保存在这个浏览器里。"
+
+[pocketStudio.composer.goLogin]
+  other = "去写作台登录"
+
+[pocketStudio.composer.notPublished]
+  other = "未发布"
+
+[pocketStudio.composer.notPublishedDraft]
+  other = "未发布 · 草稿仍在此浏览器"
+
+[pocketStudio.composer.deployRemote]
+  other = "已提交到 GitHub，GitHub Actions 正在构建并部署站点；部署完成后新说说会显示在最上方。"
+
+[pocketStudio.composer.deployLocal]
+  other = "已写入 content/page/talks，Hugo 正在重建 /talks 页面；新说说会显示在最上方。"
+
+[pocketStudio.composer.publishedTitle]
+  other = "说说已发布。"
+
+[pocketStudio.composer.commitLabel]
+  other = "提交"
+
+[pocketStudio.composer.reload]
+  other = "刷新 /talks 页面查看这条说说"
+
+[pocketStudio.composer.publishedButton]
+  other = "已发布"
+
+[pocketStudio.composer.publishedCleared]
+  other = "已发布 · 本地草稿已清空"
+
+[pocketStudio.composer.noVerifyId]
+  other = "本次发布没有返回验证编号。"
+
+[pocketStudio.footer.title]
+  other = "写作台"
+
+[pocketStudio.footer.aria]
+  other = "进入写作台"
+
+[pocketStudio.api.repoFormat]
+  other = "pocket-studio: repo 必须为 owner/repo 格式"
+
+[pocketStudio.api.authRequiredDefault]
+  other = "请通过 Cloudflare Access 使用 GitHub 账号登录。"
+
+[pocketStudio.api.tokenExpired]
+  other = "访问 GitHub 的临时令牌已失效，请刷新页面后重试。"
+
+[pocketStudio.api.githubUnreachable]
+  other = "无法连接 GitHub，请检查网络后再试。"
+
+[pocketStudio.api.githubForbidden]
+  other = "GitHub 拒绝了本次操作：{reason}。请确认 GitHub App 已安装到本仓库，并授予 Contents 读写与 Actions 只读权限。"
+
+[pocketStudio.api.githubNotFound]
+  other = "GitHub 找不到资源：{reason}。请确认仓库名、分支名以及 GitHub App 的仓库权限。"
+
+[pocketStudio.api.githubConflict]
+  other = "提交没有完成：{reason}。可能分支刚刚被其他提交更新，请重试。"
+
+[pocketStudio.api.githubApiError]
+  other = "GitHub 请求失败：{reason}"
+
+[pocketStudio.api.internalError]
+  other = "写作台暂时无法完成请求，请稍后再试。"
+
+[pocketStudio.api.networkError]
+  other = "无法连接写作台服务，请检查网络后重试。"
+
+[pocketStudio.api.accessRequired]
+  other = "需要通过 Cloudflare Access 登录后访问写作台。"
+
+[pocketStudio.api.authExpired]
+  other = "Cloudflare Access 登录状态已失效，请重新登录。"
+
+[pocketStudio.api.badResponse]
+  other = "写作台服务返回了无法识别的内容。"
+
+[pocketStudio.api.workerError]
+  other = "写作台请求没有完成，请稍后重试。"
+
+[pocketStudio.api.methodNotAllowed]
+  other = "不支持这个请求方法。"
+
+[pocketStudio.api.tokenMissing]
+  other = "写作台服务没有返回 GitHub 令牌，请稍后重试。"
+
+[pocketStudio.api.endpointNotFound]
+  other = "接口不存在。"
+
+[pocketStudio.api.verifyNotFound]
+  other = "这次发布的验证记录已过期，请重新发布或刷新页面后再验证。"
+
+[pocketStudio.api.publishOnlyPost]
+  other = "文章写作台只能发布完整文章，说说请到 /talks 页面发布。"
+
+[pocketStudio.api.publishOnlyTalk]
+  other = "这里发布的是说说，完整文章请到 /admin/ 写作台。"
+
+[pocketStudio.api.workerAuthRequired]
+  other = "请通过 Cloudflare Access 使用 GitHub 账号登录。"
+
+[pocketStudio.api.workerForbidden]
+  other = "当前登录账号不在写作台允许名单中。"
+
+[pocketStudio.api.workerMisconfigured]
+  other = "Worker 缺少配置，请检查 Worker 设置。"
+
+[pocketStudio.api.workerCertsFailed]
+  other = "无法获取 Cloudflare Access 公钥，请稍后重试。"
+
+[pocketStudio.api.workerGithubFailed]
+  other = "无法连接 GitHub 签发安装令牌，请稍后重试。"
+
+[pocketStudio.api.workerInternal]
+  other = "写作台服务暂时不可用，请稍后重试。"
+
+[pocketStudio.api.workerOrigin]
+  other = "请求来源不被允许。"
+
+[pocketStudio.api.workerBadRequest]
+  other = "缺少写作台请求标识。"
+
+[pocketStudio.lib.label.title]
+  other = "标题"
+
+[pocketStudio.lib.field.format]
+  other = "{label}格式不正确。"
+
+[pocketStudio.lib.field.range]
+  other = "{label}应为 {min}–{max} 个字符，且不能包含换行或控制字符。"
+
+[pocketStudio.lib.article.provideInput]
+  other = "请提供文章内容。"
+
+[pocketStudio.lib.article.descriptionFormat]
+  other = "摘要格式不正确。"
+
+[pocketStudio.lib.article.descriptionRange]
+  other = "摘要应为 2–200 个字符，且不能包含换行或控制字符。"
+
+[pocketStudio.lib.article.category]
+  other = "请选择一个有效的栏目。"
+
+[pocketStudio.lib.article.tagsFormat]
+  other = "标签格式不正确。"
+
+[pocketStudio.lib.article.tagsMax]
+  other = "最多添加 5 个标签。"
+
+[pocketStudio.lib.article.tagRule]
+  other = "标签应为 1–20 个汉字、字母或数字，可含空格和连字符。"
+
+[pocketStudio.lib.article.slugRule]
+  other = "链接 slug 只能使用小写字母、数字和单个连字符，最长 64 个字符；不能使用 page 或 admin。"
+
+[pocketStudio.lib.article.bodyRequired]
+  other = "请输入文章正文。"
+
+[pocketStudio.lib.article.bodyMin]
+  other = "正文至少需要 20 个字符，才能成为一篇完整的文章。"
+
+[pocketStudio.lib.article.bodyMax]
+  other = "正文最多 30000 个字符，请精简后再发布。"
+
+[pocketStudio.lib.article.bodyText]
+  other = "正文需要包含实际的文字内容。"
+
+[pocketStudio.lib.article.bodyShortcodes]
+  other = "正文暂不支持 Hugo 短代码或模板语法，请直接使用普通 Markdown 写作。"
+
+[pocketStudio.lib.article.bodyImg]
+  other = "正文图片请使用 Markdown 的 ![说明](文件名) 语法，并先通过「添加图片」上传。"
+
+[pocketStudio.lib.article.bodyHtml]
+  other = "新文章暂不支持原始 HTML；请使用普通 Markdown（代码可以放在反引号或代码块中）。"
+
+[pocketStudio.lib.article.excerptEmpty]
+  other = "无法从正文生成摘要，请填写摘要。"
+
+[pocketStudio.lib.article.bodyNull]
+  other = "正文包含不支持的字符。"
+
+[pocketStudio.lib.talk.provideInput]
+  other = "请提供说说内容。"
+
+[pocketStudio.lib.talk.language]
+  other = "说说只支持中文或英文页面。"
+
+[pocketStudio.lib.talk.bodyRequired]
+  other = "请输入说说正文。"
+
+[pocketStudio.lib.talk.bodyRange]
+  other = "说说正文应为 2–5000 个字符。"
+
+[pocketStudio.lib.talk.shortcodes]
+  other = "说说正文不支持短代码或空字符，请使用普通 Markdown。"
+
+[pocketStudio.lib.talk.html]
+  other = "说说正文不支持原始 HTML，请使用普通 Markdown。"
+
+[pocketStudio.lib.talk.heading]
+  other = "说说标题请填在标题框，正文里不要使用 # 小标题。"
+
+[pocketStudio.lib.talk.bodyText]
+  other = "说说正文需要包含实际的文字内容。"
+
+[pocketStudio.lib.images.nameRule]
+  other = "图片文件名只能包含小写字母、数字、点、下划线或连字符，且不能是隐藏文件。"
+
+[pocketStudio.lib.images.format]
+  other = "{label}格式不正确。"
+
+[pocketStudio.lib.images.missingContent]
+  other = "{label} {name} 缺少内容。"
+
+[pocketStudio.lib.images.tooLarge]
+  other = "{label} {name} 超过单张 2 MB 的限制。"
+
+[pocketStudio.lib.images.invalidBase64]
+  other = "{label} {name} 不是有效的 Base64 图片数据。"
+
+[pocketStudio.lib.images.kindMismatch]
+  other = "{label} {name} 必须是真实的 PNG、JPEG、WebP 或 GIF，且扩展名与内容相符。"
+
+[pocketStudio.lib.images.listFormat]
+  other = "图片列表格式不正确。"
+
+[pocketStudio.lib.images.maxPerArticle]
+  other = "每篇文章最多上传 {max} 张图片。"
+
+[pocketStudio.lib.images.duplicateName]
+  other = "图片文件名重复：{name}"
+
+[pocketStudio.lib.images.totalTooLarge]
+  other = "本次上传的图片合计超过 {mb} MB，请减少图片或缩小尺寸。"
+
+[pocketStudio.lib.images.referenceMissing]
+  other = "正文引用的图片「{name}」不在本次上传的图片中。请重新上传它，或删除这一处图片引用后再试。"
+
+[pocketStudio.lib.images.labelImage]
+  other = "图片"
+
+[pocketStudio.lib.images.labelCover]
+  other = "封面图"
+
+[pocketStudio.lib.article.labelTitle]
+  other = "标题"
+
+[pocketStudio.lib.store.talkPageMissingFrontMatter]
+  other = "英文说说页面缺少 front matter，无法安全插入新说说。"
+
+[pocketStudio.lib.store.deployCommitted]
+  other = "已提交到 GitHub，GitHub Actions 正在构建并部署站点；部署完成后可通过下方验证确认页面已上线。"
+
+[pocketStudio.lib.store.imagesMismatch]
+  other = "图片列表与本次上传的文件不一致，请重新选择图片。"
+
+[pocketStudio.lib.store.slugExists]
+  other = "这个链接 slug 已存在，请换一个 slug。"
+
+[pocketStudio.lib.store.talkPageMissing]
+  other = "找不到英文说说页面文件 content/page/talks/index.en.md。"
+
+[pocketStudio.lib.store.deployDispatched]
+  other = "已手动触发 GitHub Actions 构建部署。"
+
+[pocketStudio.lib.store.verifyMissingRecord]
+  other = "缺少需要验证的发布记录。"
+
+[pocketStudio.lib.store.verifyMissingSha]
+  other = "这条发布记录没有 GitHub 提交信息，无法验证。"
+
+[pocketStudio.lib.store.runLabel]
+  other = "工作流「{name}」#{number}"
+
+[pocketStudio.lib.check.commit.label]
+  other = "已提交到 GitHub 仓库"
+
+[pocketStudio.lib.check.commit.missing]
+  other = "在仓库中找不到本次提交，可能已被改写或删除"
+
+[pocketStudio.lib.check.workflow.success]
+  other = "GitHub Actions 构建并部署成功"
+
+[pocketStudio.lib.check.workflow.pending]
+  other = "GitHub Actions 正在构建并部署"
+
+[pocketStudio.lib.check.workflow.running]
+  other = "{runLabel} 当前状态：{status}，完成后会自动继续验证"
+
+[pocketStudio.lib.check.workflow.waiting]
+  other = "等待 GitHub Actions 触发"
+
+[pocketStudio.lib.check.workflow.waitingDetail]
+  other = "提交已入库，正在等待构建工作流开始…"
+
+[pocketStudio.lib.check.workflow.failed]
+  other = "GitHub Actions 构建并部署"
+
+[pocketStudio.lib.check.workflow.missingDetail]
+  other = "没有找到提交 {sha} 对应的构建记录，请确认工作流已启用且监听 {branch} 分支"
+
+[pocketStudio.lib.check.workflow.failedDetail]
+  other = "{runLabel} 结束状态为 {conclusion}{logHint}。"
+
+[pocketStudio.lib.check.workflow.logHint]
+  other = "，请打开 {url} 查看日志"
+
+[pocketStudio.lib.check.cover.optional]
+  other = "文章页封面图（可选）"
+
+[pocketStudio.lib.check.cover.skipped]
+  other = "未设置封面，跳过封面图检查"
+
+[pocketStudio.lib.check.cover.label]
+  other = "文章页封面图正常显示"
+
+[pocketStudio.lib.check.cover.notFound]
+  other = "页面中未找到封面图引用（{name}）"
+
+[pocketStudio.lib.check.cover.accessible]
+  other = "封面图可访问（{type}，{bytes} 字节）"
+
+[pocketStudio.lib.check.cover.badStatus]
+  other = "封面图地址返回异常（HTTP {status}）"
+
+[pocketStudio.lib.check.cover.unreachable]
+  other = "封面图地址无法访问"
+
+[pocketStudio.lib.check.page.onlineNoHtml]
+  other = "线上页面检查（当前环境无法读取站点 HTML）"
+
+[pocketStudio.lib.check.page.postNoSite]
+  other = "文章页面上线检查（未配置站点地址）"
+
+[pocketStudio.lib.check.page.crossOriginPost]
+  other = "写作台与站点不同源（本地预览等），跳过线上页面与封面图核对；以 GitHub Actions 构建部署成功为准"
+
+[pocketStudio.lib.check.page.noSitePost]
+  other = "未配置站点地址，跳过线上页面检查"
+
+[pocketStudio.lib.check.page.postLabel]
+  other = "文章页已上线且可访问"
+
+[pocketStudio.lib.check.page.postDetailFail]
+  other = "页面尚未包含文章标题或返回异常（HTTP {status}），部署可能刚刚完成，请稍后重新验证"
+
+[pocketStudio.lib.check.page.unreachable]
+  other = "暂时无法访问线上站点"
+
+[pocketStudio.lib.check.page.talkNoHtml]
+  other = "说说页面检查（当前环境无法读取站点 HTML）"
+
+[pocketStudio.lib.check.page.talkNoSite]
+  other = "说说页面更新检查（未配置站点地址）"
+
+[pocketStudio.lib.check.page.crossOriginTalk]
+  other = "写作台与站点不同源（本地预览等），跳过线上页面核对；以 GitHub Actions 构建部署成功为准"
+
+[pocketStudio.lib.check.page.noSiteTalk]
+  other = "未配置站点地址，跳过线上页面检查"
+
+[pocketStudio.lib.check.page.talkLabel]
+  other = "说说页面已更新且可访问"
+
+[pocketStudio.lib.check.page.talkDetailFail]
+  other = "页面尚未包含新说说（HTTP {status}），部署可能刚刚完成，请稍后重新验证"
+
+[pocketStudio.lib.check.pageImages.label]
+  other = "页面中显示了说说图片"
+
+[pocketStudio.lib.check.pageImages.ok]
+  other = "已显示 {count} 张图片"
+
+[pocketStudio.lib.check.pageImages.missing]
+  other = "页面中未找到图片：{names}"
+
+[pocketStudio.lib.github.unreachable]
+  other = "无法连接 GitHub API：{reason}"
+
+[pocketStudio.lib.github.headMissing]
+  other = "无法读取分支 HEAD。"
+
+[pocketStudio.lib.github.treeMissing]
+  other = "无法读取提交的 tree。"
+
+[pocketStudio.lib.github.emptyCommit]
+  other = "没有需要提交的文件。"
+
+[pocketStudio.lib.github.commitConflict]
+  other = "提交失败：分支在提交期间持续更新，请稍后重试。"
+
+[pocketStudio.lib.image.notReal]
+  other = "不是真实的 PNG、JPEG、WebP 或 GIF 图片。"
+
+[pocketStudio.lib.image.decodeFailed]
+  other = "无法解码这张图片，请确认文件没有损坏。"
+
+[pocketStudio.lib.image.noDimensions]
+  other = "无法读取图片尺寸。"

@@ -111,3 +111,1051 @@ other = "Tags"
 
 [error.404.message]
 other = "The page you requested does not exist or may have moved."
+
+# pocket-studio authoring plugin · writing studio and Talk composer UI
+[pocketStudio.admin.title]
+  other = "Studio"
+
+[pocketStudio.admin.defaultCategory]
+  other = "Uncategorized"
+
+[pocketStudio.admin.enterStudio]
+  other = "Open the writing studio"
+
+[pocketStudio.admin.disabledNote]
+  other = "The pocket-studio authoring studio is turned off in <code>hugo.toml</code> (<code>[params.pocketStudio]</code> has <code>enabled = false</code>). Set <code>enabled = true</code> and configure <code>repo</code> in your site configuration to turn it on."
+
+[pocketStudio.admin.notConfiguredNote]
+  other = "The writing studio is not enabled yet. Set <code>enabled = true</code> and <code>repo = \"owner/repo\"</code> under <code>[params.pocketStudio]</code> in your site's <code>hugo.toml</code>."
+
+[pocketStudio.admin.noscript]
+  other = "The writing studio needs JavaScript enabled."
+
+[pocketStudio.admin.splashTitle]
+  other = "Verifying access…"
+
+[pocketStudio.admin.splashDetail]
+  other = "The article writing studio loads only after verification."
+
+[pocketStudio.admin.fallbackLoaded]
+  other = "The studio script loaded, but initialisation failed. Force-reload the page (Ctrl/⌘ + Shift + R); if it still fails, open the browser console for errors."
+
+[pocketStudio.admin.fallbackNotLoaded]
+  other = "The studio script did not load. Your browser may be caching an old page or the network was interrupted. Use the button below to force a reload, or open the page in a private window."
+
+[pocketStudio.admin.forceReload]
+  other = "Force reload"
+
+[pocketStudio.common.retry]
+  other = "Try again"
+
+[pocketStudio.common.unknownError]
+  other = "Unknown error"
+
+[pocketStudio.login.forbiddenTitle]
+  other = "This account cannot use the writing studio."
+
+[pocketStudio.login.expiredTitle]
+  other = "Access verification is required again."
+
+[pocketStudio.login.forbiddenDetail]
+  other = "Sign out of the current Cloudflare Access session, then sign in again with the author's GitHub account and reopen the studio."
+
+[pocketStudio.login.expiredDetail]
+  other = "The studio is protected by Cloudflare Access and signs in with GitHub. If you have been inactive, the session may have expired; your draft is restored after verifying again."
+
+[pocketStudio.login.cta]
+  other = "Verify again and open the studio"
+
+[pocketStudio.login.hint]
+  other = "Sign-in is hosted by Cloudflare Access and completed through GitHub; this site never sees your GitHub password."
+
+[pocketStudio.boot.connectionTitle]
+  other = "The studio is unreachable right now."
+
+[pocketStudio.boot.connectionDetail]
+  other = "Articles will not be submitted in this state. Check your connection and try again; your draft stays in this browser."
+
+[pocketStudio.request.tooLarge]
+  other = "The content is too large. Remove some images or text and try again."
+
+[pocketStudio.request.tooMany]
+  other = "That was a little too frequent. Please wait a moment."
+
+[pocketStudio.request.cannotConnect]
+  other = "Could not reach the studio service. Check your connection and try again."
+
+[pocketStudio.request.notCompleted]
+  other = "The submission did not complete. Please try again."
+
+[pocketStudio.request.demoNoBackend]
+  other = "Demo mode: no publishing backend is configured."
+
+[pocketStudio.demo.noteTitle]
+  other = "Demo mode"
+
+[pocketStudio.demo.noteAdmin]
+  other = "This demo site has no Cloudflare Access, Worker or GitHub App configured. You can explore the studio interface and keep local drafts, but articles cannot be published."
+
+[pocketStudio.demo.publishTitle]
+  other = "Demo mode · Publishing is disabled"
+
+[pocketStudio.demo.publishBody]
+  other = "This demo site has no Cloudflare Access, Worker or GitHub App configured. The studio shows the interface and editing experience only, and will not submit anything to any repository."
+
+[pocketStudio.editor.sectionAria]
+  other = "Article writing"
+
+[pocketStudio.editor.tabsAria]
+  other = "Editing mode"
+
+[pocketStudio.editor.writeTab]
+  other = "Write"
+
+[pocketStudio.editor.previewTab]
+  other = "Preview"
+
+[pocketStudio.editor.titleLabel]
+  other = "Article title"
+
+[pocketStudio.editor.category]
+  other = "Category"
+
+[pocketStudio.editor.slug]
+  other = "Link slug"
+
+[pocketStudio.editor.description]
+  other = "Summary"
+
+[pocketStudio.editor.tags]
+  other = "Topic tags"
+
+[pocketStudio.editor.cover]
+  other = "Cover image"
+
+[pocketStudio.editor.coverPreviewAlt]
+  other = "Cover image preview"
+
+[pocketStudio.editor.chooseCover]
+  other = "Choose cover image"
+
+[pocketStudio.editor.removeCover]
+  other = "Remove cover"
+
+[pocketStudio.editor.toolbarAria]
+  other = "Markdown formatting and image tools"
+
+[pocketStudio.editor.headingTitle]
+  other = "Level-2 heading"
+
+[pocketStudio.editor.headingAria]
+  other = "Insert subheading"
+
+[pocketStudio.editor.bold]
+  other = "Bold"
+
+[pocketStudio.editor.italic]
+  other = "Italic"
+
+[pocketStudio.editor.quote]
+  other = "Quote"
+
+[pocketStudio.editor.quoteAria]
+  other = "Insert quote"
+
+[pocketStudio.editor.list]
+  other = "List"
+
+[pocketStudio.editor.listAria]
+  other = "Insert list"
+
+[pocketStudio.editor.link]
+  other = "Link"
+
+[pocketStudio.editor.linkAria]
+  other = "Insert link"
+
+[pocketStudio.editor.divider]
+  other = "Divider"
+
+[pocketStudio.editor.dividerAria]
+  other = "Insert divider"
+
+[pocketStudio.editor.addImage]
+  other = "Add image"
+
+[pocketStudio.editor.addBodyImage]
+  other = "Add body image"
+
+[pocketStudio.editor.publish]
+  other = "Publish article"
+
+[pocketStudio.editor.saveDraft]
+  other = "Save as draft"
+
+[pocketStudio.editor.saved]
+  other = "Draft saved"
+
+[pocketStudio.editor.saveFailed]
+  other = "Save failed"
+
+[pocketStudio.editor.armed]
+  other = "Click again to confirm publish"
+
+[pocketStudio.editor.publishing]
+  other = "Publishing…"
+
+[pocketStudio.editor.published]
+  other = "Published"
+
+[pocketStudio.editor.publishBarAria]
+  other = "Publishing actions"
+
+[pocketStudio.preview.empty]
+  other = "There is no body text yet. Start writing on the left and the preview will appear here."
+
+[pocketStudio.preview.noTitle]
+  other = "(Untitled)"
+
+[pocketStudio.cover.alt]
+  other = "Cover image: {name}"
+
+[pocketStudio.cover.current]
+  other = "Current cover: {name} · {size}"
+
+[pocketStudio.cover.fromAsset]
+  other = " (uses a body image)"
+
+[pocketStudio.cover.previewAlt]
+  other = "Cover image"
+
+[pocketStudio.body.count]
+  other = "Body: {count} characters"
+
+[pocketStudio.tray.heading]
+  other = "Body images · {count} / {max}"
+
+[pocketStudio.tray.insert]
+  other = "Insert into body"
+
+[pocketStudio.tray.currentCover]
+  other = "Current cover"
+
+[pocketStudio.tray.setCover]
+  other = "Set as cover"
+
+[pocketStudio.tray.remove]
+  other = "Remove"
+
+[pocketStudio.image.maxPerPost]
+  other = "At most {max} body images per article. Remove some first, or select only the first {available}."
+
+[pocketStudio.image.reading]
+  other = "Reading and optimizing images…"
+
+[pocketStudio.image.unsupported]
+  other = "{name} is not a supported PNG / JPG / WebP / GIF and was skipped."
+
+[pocketStudio.image.empty]
+  other = "{name} is an empty file and was skipped."
+
+[pocketStudio.image.sourceTooLarge]
+  other = "{name} is over the 20 MB source limit and was skipped."
+
+[pocketStudio.image.readFailed]
+  other = "{name}: {reason}"
+
+[pocketStudio.image.readFallback]
+  other = "could not be read."
+
+[pocketStudio.image.tooLargeAfter]
+  other = "{name} is still over the 2 MB per-image limit after optimization and was skipped."
+
+[pocketStudio.image.totalTooLarge]
+  other = "Images total over 8 MB; the remaining images were skipped."
+
+[pocketStudio.image.processError]
+  other = "Something went wrong while processing images. Please try again."
+
+[pocketStudio.image.acceptedOne]
+  other = "Image added to the draft and inserted into the body"
+
+[pocketStudio.image.acceptedMany]
+  other = "Added {count} images and inserted references into the body"
+
+[pocketStudio.image.messageDone]
+  other = "{message}."
+
+[pocketStudio.image.messageWithError]
+  other = "{message}; {error}"
+
+[pocketStudio.cover.imageUnsupported]
+  other = "The cover image must be PNG / JPG / WebP / GIF."
+
+[pocketStudio.cover.imageEmpty]
+  other = "The cover image file is empty."
+
+[pocketStudio.cover.sourceTooLarge]
+  other = "The original cover image cannot exceed 20 MB."
+
+[pocketStudio.cover.optimizing]
+  other = "Optimizing the cover image…"
+
+[pocketStudio.cover.readFailed]
+  other = "Could not read the cover image: {reason}"
+
+[pocketStudio.cover.tooLargeAfter]
+  other = "The cover image is still over the 2 MB limit after optimization. Choose a smaller image."
+
+[pocketStudio.cover.added]
+  other = "Cover image added to the draft: {name} · {size}."
+
+[pocketStudio.cover.removed]
+  other = "Cover image removed."
+
+[pocketStudio.tray.inserted]
+  other = "Inserted {name}; the body now references this image."
+
+[pocketStudio.tray.coverSet]
+  other = "Set {name} as the cover image."
+
+[pocketStudio.tray.removedReferenced]
+  other = "Removed {name} from the body images, but the body still references it. Delete that line or upload an image with the same name again, otherwise publishing will fail."
+
+[pocketStudio.tray.removed]
+  other = "Removed body image {name}; unpublished images will not be committed."
+
+[pocketStudio.image.restoredDraft]
+  other = "Restored the unpublished draft, including its cover and images."
+
+[pocketStudio.toolbar.defaultHeading]
+  other = "Subheading"
+
+[pocketStudio.toolbar.defaultQuote]
+  other = "Note a sentence you like"
+
+[pocketStudio.toolbar.defaultEmphasis]
+  other = "Emphasize this sentence"
+
+[pocketStudio.toolbar.defaultFirstItem]
+  other = "- First little thing"
+
+[pocketStudio.toolbar.defaultSecondItem]
+  other = "- Second little thing"
+
+[pocketStudio.toolbar.defaultLinkText]
+  other = "text"
+
+[pocketStudio.validate.title]
+  other = "Write a title of 2–90 characters."
+
+[pocketStudio.validate.description]
+  other = "The summary should be 2–200 characters, or leave it empty to generate one from the body."
+
+[pocketStudio.validate.category]
+  other = "Choose a valid category."
+
+[pocketStudio.validate.slug]
+  other = "A link slug may only contain lowercase letters, digits and hyphens, or leave it empty to generate one."
+
+[pocketStudio.validate.tagsMax]
+  other = "Add at most 5 topic tags."
+
+[pocketStudio.validate.tagsFormat]
+  other = "Tags must be 1–20 characters (CJK, letters or digits), and may include spaces and hyphens."
+
+[pocketStudio.validate.bodyMin]
+  other = "The article body needs at least 20 characters."
+
+[pocketStudio.validate.bodyMax]
+  other = "The body may have at most 30000 characters. Trim it before publishing."
+
+[pocketStudio.validate.bodyShortcodes]
+  other = "New articles do not support Hugo shortcodes yet; please use plain Markdown."
+
+[pocketStudio.validate.bodyImageRefs]
+  other = "The body references images that are not among the uploaded images. Re-insert them from the image list below, or delete those references."
+
+[pocketStudio.verify.verifying]
+  other = "Verifying…"
+
+[pocketStudio.verify.again]
+  other = "Verify again"
+
+[pocketStudio.verify.waitingRemote]
+  other = "Waiting for GitHub Actions to build, deploy and verify…"
+
+[pocketStudio.verify.waitingHugo]
+  other = "Waiting for Hugo to rebuild and verify…"
+
+[pocketStudio.verify.waitingPage]
+  other = "Waiting for the page to rebuild and verify…"
+
+[pocketStudio.verify.incomplete]
+  other = "Verification incomplete"
+
+[pocketStudio.verify.sessionExpiredAccess]
+  other = "The Access session has expired. Sign in again and retry."
+
+[pocketStudio.verify.sessionExpiredLocal]
+  other = "The verification session has expired. Verify again and retry."
+
+[pocketStudio.verify.checkedAt]
+  other = "Checked at {time}"
+
+[pocketStudio.verify.buildingDeploying]
+  other = "Building & deploying…"
+
+[pocketStudio.verify.rebuilding]
+  other = "Waiting for rebuild…"
+
+[pocketStudio.verify.phaseRemote]
+  other = " GitHub Actions build & deploy"
+
+[pocketStudio.verify.phaseLocal]
+  other = "page rebuild"
+
+[pocketStudio.verify.progress]
+  other = "Waiting for {phase} · check {n} · {time}"
+
+[pocketStudio.verify.timedOut]
+  other = "Timed out"
+
+[pocketStudio.verify.timedOutDetail]
+  other = "This is taking a while. Click “Verify again” to keep checking · {time}"
+
+[pocketStudio.verify.allPassed]
+  other = "✓ All checks passed"
+
+[pocketStudio.verify.needsAttention]
+  other = "Needs attention"
+
+[pocketStudio.verify.checkedSummary]
+  other = "Checked at {time} · {count} checks"
+
+[pocketStudio.verify.title]
+  other = "Publish verification"
+
+[pocketStudio.publish.failedTitle]
+  other = "The article was not published."
+
+[pocketStudio.publish.failedKeep]
+  other = "The body, cover and images are still saved on this page and in the browser draft and will not be lost."
+
+[pocketStudio.publish.reopen]
+  other = "Reopen the studio"
+
+[pocketStudio.publish.sessionExpiredFlash]
+  other = "Access has expired. Verify again through Cloudflare Access. Your draft stays in this browser and resumes after signing in again."
+
+[pocketStudio.success.title]
+  other = "Article published."
+
+[pocketStudio.success.deployMessage]
+  other = "Committed to GitHub. GitHub Actions is building and deploying the site; once deployed, use the verification below to confirm the page is live."
+
+[pocketStudio.success.location]
+  other = "Path"
+
+[pocketStudio.success.cover]
+  other = "Cover"
+
+[pocketStudio.success.bodyImages]
+  other = "Body images: {count}"
+
+[pocketStudio.success.commit]
+  other = "Commit"
+
+[pocketStudio.success.viewPost]
+  other = "View article"
+
+[pocketStudio.success.refresh]
+  other = "Refresh studio"
+
+[pocketStudio.success.noVerifyId]
+  other = "This publish returned no verification id."
+
+[pocketStudio.composer.authorFallback]
+  other = "Author"
+
+[pocketStudio.composer.waitRemote]
+  other = "Waiting for GitHub Actions to build & deploy…"
+
+[pocketStudio.composer.waitLocal]
+  other = "Rebuilding the /talks page…"
+
+[pocketStudio.composer.requestTooLarge]
+  other = "The content is too large. Reduce images or text."
+
+[pocketStudio.composer.requestTooMany]
+  other = "Too many requests. Please wait a moment."
+
+[pocketStudio.composer.cannotConnect]
+  other = "Could not reach the publishing service. Check your connection and try again."
+
+[pocketStudio.composer.notCompleted]
+  other = "The Talk was not published. Please try again."
+
+[pocketStudio.composer.demoNoBackend]
+  other = "Demo mode: no publishing backend is configured."
+
+[pocketStudio.composer.imageUnsupported]
+  other = "{name} is not a supported image."
+
+[pocketStudio.composer.imageEmpty]
+  other = "{name} is empty."
+
+[pocketStudio.composer.imageSourceTooLarge]
+  other = "{name} is over 20 MB."
+
+[pocketStudio.composer.imageReadFailed]
+  other = "{name}: {reason}"
+
+[pocketStudio.composer.imageReadFallback]
+  other = "could not be read."
+
+[pocketStudio.composer.imageTooLargeAfter]
+  other = "{name} is still over 2 MB after optimisation."
+
+[pocketStudio.composer.sectionAria]
+  other = "Talk composer"
+
+[pocketStudio.composer.collapseAria]
+  other = "Collapse composer"
+
+[pocketStudio.composer.collapseTitle]
+  other = "Collapse"
+
+[pocketStudio.composer.demoTitle]
+  other = "Demo mode"
+
+[pocketStudio.composer.demoNote]
+  other = "This demo site has no backend configured (Cloudflare Access, Worker and GitHub App), so the Talk composer is shown for preview only and cannot publish."
+
+[pocketStudio.composer.titleAria]
+  other = "Talk title"
+
+[pocketStudio.composer.bodyAria]
+  other = "Talk body"
+
+[pocketStudio.composer.addImages]
+  other = "Add images"
+
+[pocketStudio.composer.publish]
+  other = "Publish Talk"
+
+[pocketStudio.composer.savedAt]
+  other = "Saved only on this device · {time}"
+
+[pocketStudio.composer.saveFailed]
+  other = "Could not save the draft. Copy your text to be safe."
+
+[pocketStudio.composer.saving]
+  other = "Saving draft…"
+
+[pocketStudio.composer.attachedAlt]
+  other = "Attached picture {index}"
+
+[pocketStudio.composer.removeImageAria]
+  other = "Remove {name}"
+
+[pocketStudio.composer.removeImageTitle]
+  other = "Remove image"
+
+[pocketStudio.composer.maxImages]
+  other = "At most {max} images per Talk. Remove one first."
+
+[pocketStudio.composer.readingImages]
+  other = "Reading and checking images…"
+
+[pocketStudio.composer.totalTooLarge]
+  other = "Images total over 8 MB."
+
+[pocketStudio.composer.addedImages]
+  other = "Added {count} image(s){note}."
+
+[pocketStudio.composer.noteWebp]
+  other = " (converted to WebP · 80% quality · width ≤ 1280px)"
+
+[pocketStudio.composer.noteGif]
+  other = " (GIF kept as-is)"
+
+[pocketStudio.composer.removedStillReferenced]
+  other = "Removed {name}. Delete the matching image reference in the body; publishing checks for it."
+
+[pocketStudio.composer.imageRemovedRefLeft]
+  other = "The image was removed, but its Markdown reference is still in the text."
+
+[pocketStudio.composer.writeTalk]
+  other = "Write a Talk"
+
+[pocketStudio.composer.verifyTitle]
+  other = "Publish verification"
+
+[pocketStudio.composer.verifying]
+  other = "Verifying…"
+
+[pocketStudio.composer.verifyAgain]
+  other = "Verify again"
+
+[pocketStudio.composer.verifyIncomplete]
+  other = "Verification incomplete"
+
+[pocketStudio.composer.sessionExpired]
+  other = "The session has expired. Sign in again and retry."
+
+[pocketStudio.composer.checkedAt]
+  other = "Checked at {time}"
+
+[pocketStudio.composer.buildingDeploying]
+  other = "Building & deploying…"
+
+[pocketStudio.composer.rebuilding]
+  other = "Rebuilding…"
+
+[pocketStudio.composer.progress]
+  other = "{wait} · {n} · {time}"
+
+[pocketStudio.composer.timedOut]
+  other = "Timed out"
+
+[pocketStudio.composer.timedOutDetail]
+  other = "Still waiting. Click “Verify again” to keep checking · {time}"
+
+[pocketStudio.composer.allPassed]
+  other = "✓ All checks passed"
+
+[pocketStudio.composer.needsAttention]
+  other = "Needs attention"
+
+[pocketStudio.composer.checkedSummary]
+  other = "Checked at {time} · {count} checks"
+
+[pocketStudio.composer.demoBlocked]
+  other = "Demo mode: this demo site has no backend configured, so this Talk cannot be published."
+
+[pocketStudio.composer.titleInvalid]
+  other = "Write a title of 2–90 characters, on one line."
+
+[pocketStudio.composer.bodyInvalid]
+  other = "A Talk should be 2–5000 characters."
+
+[pocketStudio.composer.bodyMarkdownInvalid]
+  other = "No shortcodes or Markdown headings in a Talk."
+
+[pocketStudio.composer.imageRefMissing]
+  other = "The Talk references {name}, but that image is not attached. Remove the reference or add the image again."
+
+[pocketStudio.composer.bodyEmpty]
+  other = "Add some words to this Talk."
+
+[pocketStudio.composer.publishing]
+  other = "Publishing…"
+
+[pocketStudio.composer.submitting]
+  other = "Submitting to GitHub…"
+
+[pocketStudio.composer.sessionExpiredSaved]
+  other = "The session has expired. Text and images are still saved in this browser."
+
+[pocketStudio.composer.goLogin]
+  other = "Verify again"
+
+[pocketStudio.composer.notPublished]
+  other = "Not published"
+
+[pocketStudio.composer.notPublishedDraft]
+  other = "Not published · draft still here"
+
+[pocketStudio.composer.deployRemote]
+  other = "Committed to GitHub. GitHub Actions is building and deploying the site; the new Talk will appear at the top once deployed."
+
+[pocketStudio.composer.deployLocal]
+  other = "It has been written into the Content page for Talks. Hugo is rebuilding /talks now; the new Talk will appear at the top."
+
+[pocketStudio.composer.publishedTitle]
+  other = "Talk published."
+
+[pocketStudio.composer.commitLabel]
+  other = "Commit"
+
+[pocketStudio.composer.reload]
+  other = "Reload /talks to see it"
+
+[pocketStudio.composer.publishedButton]
+  other = "Published"
+
+[pocketStudio.composer.publishedCleared]
+  other = "Published · local draft cleared"
+
+[pocketStudio.composer.noVerifyId]
+  other = "This publish returned no verification id."
+
+[pocketStudio.footer.title]
+  other = "Writing studio"
+
+[pocketStudio.footer.aria]
+  other = "Open the writing studio"
+
+[pocketStudio.api.repoFormat]
+  other = "pocket-studio: repo must be in owner/repo format"
+
+[pocketStudio.api.authRequiredDefault]
+  other = "Sign in with your GitHub account through Cloudflare Access."
+
+[pocketStudio.api.tokenExpired]
+  other = "The temporary GitHub token has expired. Refresh the page and try again."
+
+[pocketStudio.api.githubUnreachable]
+  other = "Could not reach GitHub. Check your connection and try again."
+
+[pocketStudio.api.githubForbidden]
+  other = "GitHub rejected this operation: {reason}. Confirm the GitHub App is installed on this repository with Contents read/write and Actions read-only permissions."
+
+[pocketStudio.api.githubNotFound]
+  other = "GitHub could not find the resource: {reason}. Check the repository name, branch name and the GitHub App's repository access."
+
+[pocketStudio.api.githubConflict]
+  other = "The commit did not complete: {reason}. The branch may have just been updated by another commit; please try again."
+
+[pocketStudio.api.githubApiError]
+  other = "GitHub request failed: {reason}"
+
+[pocketStudio.api.internalError]
+  other = "The studio could not complete the request right now. Please try again later."
+
+[pocketStudio.api.networkError]
+  other = "Could not reach the studio service. Check your connection and try again."
+
+[pocketStudio.api.accessRequired]
+  other = "Sign in through Cloudflare Access to use the studio."
+
+[pocketStudio.api.authExpired]
+  other = "Your Cloudflare Access session has expired. Please sign in again."
+
+[pocketStudio.api.badResponse]
+  other = "The studio service returned an unrecognised response."
+
+[pocketStudio.api.workerError]
+  other = "The studio request did not complete. Please try again later."
+
+[pocketStudio.api.methodNotAllowed]
+  other = "This request method is not supported."
+
+[pocketStudio.api.tokenMissing]
+  other = "The studio service did not return a GitHub token. Please try again later."
+
+[pocketStudio.api.endpointNotFound]
+  other = "This endpoint does not exist."
+
+[pocketStudio.api.verifyNotFound]
+  other = "The verification record for this publish has expired. Republish or refresh the page and verify again."
+
+[pocketStudio.api.publishOnlyPost]
+  other = "The article studio can only publish full articles. Publish Talks on the /talks page."
+
+[pocketStudio.api.publishOnlyTalk]
+  other = "This endpoint publishes Talks. Publish full articles in the /admin/ studio."
+
+[pocketStudio.api.workerAuthRequired]
+  other = "Sign in with your GitHub account through Cloudflare Access."
+
+[pocketStudio.api.workerForbidden]
+  other = "This account is not allowed to use the studio."
+
+[pocketStudio.api.workerMisconfigured]
+  other = "The studio Worker is missing configuration. Check the Worker settings."
+
+[pocketStudio.api.workerCertsFailed]
+  other = "Could not load Cloudflare Access keys. Please try again later."
+
+[pocketStudio.api.workerGithubFailed]
+  other = "GitHub failed to issue an installation token. Please try again later."
+
+[pocketStudio.api.workerInternal]
+  other = "The studio service is temporarily unavailable. Please try again later."
+
+[pocketStudio.api.workerOrigin]
+  other = "This request origin is not allowed."
+
+[pocketStudio.api.workerBadRequest]
+  other = "The studio request header is missing."
+
+[pocketStudio.lib.label.title]
+  other = "Title"
+
+[pocketStudio.lib.field.format]
+  other = "{label} has an invalid format."
+
+[pocketStudio.lib.field.range]
+  other = "{label} must be {min}–{max} characters and cannot contain line breaks or control characters."
+
+[pocketStudio.lib.article.provideInput]
+  other = "Provide the article content."
+
+[pocketStudio.lib.article.descriptionFormat]
+  other = "The summary format is invalid."
+
+[pocketStudio.lib.article.descriptionRange]
+  other = "The summary must be 2–200 characters and cannot contain line breaks or control characters."
+
+[pocketStudio.lib.article.category]
+  other = "Choose a valid category."
+
+[pocketStudio.lib.article.tagsFormat]
+  other = "The tags format is invalid."
+
+[pocketStudio.lib.article.tagsMax]
+  other = "Add at most 5 tags."
+
+[pocketStudio.lib.article.tagRule]
+  other = "Tags must be 1–20 characters (CJK, letters or digits) and may include spaces and hyphens."
+
+[pocketStudio.lib.article.slugRule]
+  other = "A link slug may only contain lowercase letters, digits and single hyphens, up to 64 characters; “page” and “admin” cannot be used."
+
+[pocketStudio.lib.article.bodyRequired]
+  other = "Enter the article body."
+
+[pocketStudio.lib.article.bodyMin]
+  other = "The body needs at least 20 characters to become a complete article."
+
+[pocketStudio.lib.article.bodyMax]
+  other = "The body may have at most 30000 characters. Trim it before publishing."
+
+[pocketStudio.lib.article.bodyText]
+  other = "The body needs to contain actual text."
+
+[pocketStudio.lib.article.bodyShortcodes]
+  other = "Hugo shortcodes or template syntax are not supported in new articles; write plain Markdown instead."
+
+[pocketStudio.lib.article.bodyImg]
+  other = "Use Markdown ![alt](filename) syntax for body images and upload them first with “Add image”."
+
+[pocketStudio.lib.article.bodyHtml]
+  other = "Raw HTML is not supported in new articles; use plain Markdown (code can stay in backticks or code blocks)."
+
+[pocketStudio.lib.article.excerptEmpty]
+  other = "Could not generate a summary from the body. Please fill in the summary."
+
+[pocketStudio.lib.article.bodyNull]
+  other = "The body contains an unsupported character."
+
+[pocketStudio.lib.talk.provideInput]
+  other = "Provide the Talk content."
+
+[pocketStudio.lib.talk.language]
+  other = "Talks only support Chinese or English pages."
+
+[pocketStudio.lib.talk.bodyRequired]
+  other = "Enter the Talk body."
+
+[pocketStudio.lib.talk.bodyRange]
+  other = "A Talk body must be 2–5000 characters."
+
+[pocketStudio.lib.talk.shortcodes]
+  other = "A Talk body does not support shortcodes or null characters; use plain Markdown."
+
+[pocketStudio.lib.talk.html]
+  other = "A Talk body does not support raw HTML; use plain Markdown."
+
+[pocketStudio.lib.talk.heading]
+  other = "Put the Talk title in the title field; do not use # headings in the body."
+
+[pocketStudio.lib.talk.bodyText]
+  other = "A Talk body needs to contain actual text."
+
+[pocketStudio.lib.images.nameRule]
+  other = "Image file names may only contain lowercase letters, digits, dots, underscores or hyphens, and cannot be hidden files."
+
+[pocketStudio.lib.images.format]
+  other = "{label} has an invalid format."
+
+[pocketStudio.lib.images.missingContent]
+  other = "{label} {name} is missing its content."
+
+[pocketStudio.lib.images.tooLarge]
+  other = "{label} {name} exceeds the 2 MB per-image limit."
+
+[pocketStudio.lib.images.invalidBase64]
+  other = "{label} {name} is not valid Base64 image data."
+
+[pocketStudio.lib.images.kindMismatch]
+  other = "{label} {name} must be a real PNG, JPEG, WebP or GIF whose extension matches its content."
+
+[pocketStudio.lib.images.listFormat]
+  other = "The image list format is invalid."
+
+[pocketStudio.lib.images.maxPerArticle]
+  other = "At most {max} images can be uploaded per article."
+
+[pocketStudio.lib.images.duplicateName]
+  other = "Duplicate image file name: {name}"
+
+[pocketStudio.lib.images.totalTooLarge]
+  other = "The uploaded images total over {mb} MB. Remove some images or reduce their size."
+
+[pocketStudio.lib.images.referenceMissing]
+  other = "The body references image “{name}”, which was not uploaded. Upload it again or remove that image reference."
+
+[pocketStudio.lib.images.labelImage]
+  other = "image"
+
+[pocketStudio.lib.images.labelCover]
+  other = "cover image"
+
+[pocketStudio.lib.article.labelTitle]
+  other = "Title"
+
+[pocketStudio.lib.store.talkPageMissingFrontMatter]
+  other = "The English Talks page is missing its front matter, so the new Talk cannot be inserted safely."
+
+[pocketStudio.lib.store.deployCommitted]
+  other = "Committed to GitHub. GitHub Actions is building and deploying the site; once deployed, use the verification below to confirm the page is live."
+
+[pocketStudio.lib.store.imagesMismatch]
+  other = "The image list does not match the files uploaded this time. Please select the images again."
+
+[pocketStudio.lib.store.slugExists]
+  other = "This link slug already exists. Choose another slug."
+
+[pocketStudio.lib.store.talkPageMissing]
+  other = "Could not find the English Talks page content/page/talks/index.en.md."
+
+[pocketStudio.lib.store.deployDispatched]
+  other = "GitHub Actions build & deploy was triggered manually."
+
+[pocketStudio.lib.store.verifyMissingRecord]
+  other = "The publish record to verify is missing."
+
+[pocketStudio.lib.store.verifyMissingSha]
+  other = "This publish record has no GitHub commit information and cannot be verified."
+
+[pocketStudio.lib.store.runLabel]
+  other = "Workflow “{name}” #{number}"
+
+[pocketStudio.lib.check.commit.label]
+  other = "Committed to the GitHub repository"
+
+[pocketStudio.lib.check.commit.missing]
+  other = "This commit could not be found in the repository; it may have been rewritten or deleted."
+
+[pocketStudio.lib.check.workflow.success]
+  other = "GitHub Actions built and deployed successfully"
+
+[pocketStudio.lib.check.workflow.pending]
+  other = "GitHub Actions is building and deploying"
+
+[pocketStudio.lib.check.workflow.running]
+  other = "{runLabel} is currently {status}; verification continues automatically when it finishes."
+
+[pocketStudio.lib.check.workflow.waiting]
+  other = "Waiting for GitHub Actions to start"
+
+[pocketStudio.lib.check.workflow.waitingDetail]
+  other = "The commit is in the repository; waiting for the build workflow to start…"
+
+[pocketStudio.lib.check.workflow.failed]
+  other = "GitHub Actions build & deploy"
+
+[pocketStudio.lib.check.workflow.missingDetail]
+  other = "No build run was found for commit {sha}. Make sure the workflow is enabled and listens on the {branch} branch."
+
+[pocketStudio.lib.check.workflow.failedDetail]
+  other = "{runLabel} finished with status {conclusion}{logHint}."
+
+[pocketStudio.lib.check.workflow.logHint]
+  other = " Open {url} to view the logs"
+
+[pocketStudio.lib.check.cover.optional]
+  other = "Article page cover image (optional)"
+
+[pocketStudio.lib.check.cover.skipped]
+  other = "No cover set; skipped the cover image check"
+
+[pocketStudio.lib.check.cover.label]
+  other = "Article page cover image displays correctly"
+
+[pocketStudio.lib.check.cover.notFound]
+  other = "No cover image reference found on the page ({name})"
+
+[pocketStudio.lib.check.cover.accessible]
+  other = "Cover image is reachable ({type}, {bytes} bytes)"
+
+[pocketStudio.lib.check.cover.badStatus]
+  other = "Cover image URL returned an error (HTTP {status})"
+
+[pocketStudio.lib.check.cover.unreachable]
+  other = "Cover image URL is unreachable"
+
+[pocketStudio.lib.check.page.onlineNoHtml]
+  other = "Live page check (this environment cannot read the site HTML)"
+
+[pocketStudio.lib.check.page.postNoSite]
+  other = "Article page live check (site URL not configured)"
+
+[pocketStudio.lib.check.page.crossOriginPost]
+  other = "Studio and site are on different origins (local preview, etc.); skipped the live page and cover check. GitHub Actions build & deploy success is authoritative."
+
+[pocketStudio.lib.check.page.noSitePost]
+  other = "Site URL not configured; skipped the live page check"
+
+[pocketStudio.lib.check.page.postLabel]
+  other = "Article page is live and reachable"
+
+[pocketStudio.lib.check.page.postDetailFail]
+  other = "The page does not contain the article title yet or returned an error (HTTP {status}); deployment may have just finished—verify again shortly."
+
+[pocketStudio.lib.check.page.unreachable]
+  other = "The live site is temporarily unreachable"
+
+[pocketStudio.lib.check.page.talkNoHtml]
+  other = "Talks page check (this environment cannot read the site HTML)"
+
+[pocketStudio.lib.check.page.talkNoSite]
+  other = "Talks page update check (site URL not configured)"
+
+[pocketStudio.lib.check.page.crossOriginTalk]
+  other = "Studio and site are on different origins (local preview, etc.); skipped the live page check. GitHub Actions build & deploy success is authoritative."
+
+[pocketStudio.lib.check.page.noSiteTalk]
+  other = "Site URL not configured; skipped the live page check"
+
+[pocketStudio.lib.check.page.talkLabel]
+  other = "Talks page is updated and reachable"
+
+[pocketStudio.lib.check.page.talkDetailFail]
+  other = "The page does not contain the new Talk yet (HTTP {status}); deployment may have just finished—verify again shortly."
+
+[pocketStudio.lib.check.pageImages.label]
+  other = "Talk images are displayed on the page"
+
+[pocketStudio.lib.check.pageImages.ok]
+  other = "{count} image(s) are displayed"
+
+[pocketStudio.lib.check.pageImages.missing]
+  other = "Images not found on the page: {names}"
+
+[pocketStudio.lib.github.unreachable]
+  other = "Could not reach the GitHub API: {reason}"
+
+[pocketStudio.lib.github.headMissing]
+  other = "Could not read the branch HEAD."
+
+[pocketStudio.lib.github.treeMissing]
+  other = "Could not read the commit tree."
+
+[pocketStudio.lib.github.emptyCommit]
+  other = "There are no files to commit."
+
+[pocketStudio.lib.github.commitConflict]
+  other = "Commit failed: the branch kept updating during the commit. Please try again later."
+
+[pocketStudio.lib.image.notReal]
+  other = "Not a real PNG, JPEG, WebP or GIF image."
+
+[pocketStudio.lib.image.decodeFailed]
+  other = "Could not decode this image. Check that the file is not damaged."
+
+[pocketStudio.lib.image.noDimensions]
+  other = "Could not read the image dimensions."

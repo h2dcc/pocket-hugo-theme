@@ -499,6 +499,8 @@ sitemap:
 
 要彻底移除插件，请删除主题 `hugo.toml` 中两段 `plugins/pocket-studio` 的 `module.mounts`、对应的钩子、`plugins/pocket-studio/` 目录，以及插件 README 里列出的站点配置与内容。
 
+写作台与说说窗口的界面文案通过主题常规的 Hugo i18n 词条本地化：所有 `pocketStudio.*` 键都在 `i18n/en.toml` 与 `i18n/zh-cn.toml` 中（模板文案、校验错误、发布/验证检查项与无障碍标签）。站点可在自己的 `i18n/<lang>.toml` 中覆盖任意词条；没有对应翻译的语言会自动回退为英文。详见 `plugins/pocket-studio/README.md` 的「界面多语言（i18n）」一节。
+
 ## 示例站覆盖内容
 
 `exampleSite/` 目前展示了：

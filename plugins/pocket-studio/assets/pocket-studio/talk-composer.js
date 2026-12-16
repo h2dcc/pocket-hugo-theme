@@ -6,6 +6,7 @@
    GitHub API which triggers GitHub Actions. */
 import { createClient } from "./api.js";
 import { optimizeImageFile } from "./lib/optimize-image.js";
+import { configureMessages, t } from "./lib/i18n.js";
 
 (() => {
   "use strict";
@@ -15,14 +16,19 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const lang = (mount.dataset.lang || "zh-cn").toLowerCase().startsWith("en") ? "en" : "zh-cn";
-  const en = lang === "en";
+  try {
+    const payload = JSON.parse(document.getElementById("pocket-studio-i18n")?.textContent || "{}");
+    const messages = {};
+    if (Array.isArray(payload)) for (const item of payload) if (item && typeof item.key === "string") messages[item.key] = item.value;
+    configureMessages({ lang: mount.dataset.lang || lang, messages });
+  } catch { /* keep built-in messages */ }
   const urls = {
     session: mount.dataset.sessionUrl || "/admin/api/session",
     talk: mount.dataset.talkUrl || "/admin/api/talks",
     verify: mount.dataset.verifyUrl || "/admin/api/verify",
     admin: mount.dataset.adminUrl || "/admin/",
   };
-  const author = mount.dataset.author || document.title || (en ? "Author" : "作者");
+  const author = mount.dataset.author || document.title || t("composer.authorFallback");
   const avatar = mount.dataset.avatar || "";
   const api = demo ? null : createClient({
     repo: mount.dataset.repo,
@@ -51,22 +57,22 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
   let dirty = false, busy = false, successLock = false, imageWorking = false, timer = null;
   let sessionUser = null;
   let remoteMode = false;
-  const waitText = () => remoteMode ? (en ? "Waiting for GitHub Actions to build & deploy…" : "正在等待 GitHub Actions 构建部署…") : (en ? "Rebuilding the /talks page…" : "正在等待 /talks 页面重建…");
+  const waitText = () => remoteMode ? t("composer.waitRemote") : t("composer.waitLocal");
 
   function needsLogin(result) {
     return [302, 401].includes(result?.status) || ["AUTH_REQUIRED", "ACCESS_TOKEN_INVALID"].includes(result?.data?.error?.code);
   }
   function call(url, options = {}) {
-    if (!api) return Promise.resolve({ ok: false, status: 0, network: true, data: { ok: false, error: { code: "DEMO_MODE", message: "演示模式：未配置后台。" } } });
+    if (!api) return Promise.resolve({ ok: false, status: 0, network: true, data: { ok: false, error: { code: "DEMO_MODE", message: t("composer.demoNoBackend") } } });
     return api.request(url, options);
   }
   function requestErrorText(result) {
     const message = result?.data?.error?.message;
     if (message) return message;
-    if (result?.status === 413) return en ? "The content is too large. Reduce images or text." : "提交的内容过大，请减少图片或正文后重试。";
-    if (result?.status === 429) return en ? "Too many requests. Please wait a moment." : "操作有些频繁，请稍后再试。";
-    if (result?.status === 0) return en ? "Could not reach the publishing service. Check your connection and try again." : "无法连接写作台服务，请检查网络后再试。";
-    return en ? "The Talk was not published. Please try again." : "发布没有完成，请稍后再试。";
+    if (result?.status === 413) return t("composer.requestTooLarge");
+    if (result?.status === 429) return t("composer.requestTooMany");
+    if (result?.status === 0) return t("composer.cannotConnect");
+    return t("composer.notCompleted");
   }
   function safeUrl(value) {
     try { const url = new URL(value, location.origin); return ["http:", "https:"].includes(url.protocol) ? url.href : `${location.origin}/talks/`; } catch { return `${location.origin}/talks/`; }
@@ -108,35 +114,35 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
 
   // ---- Image helpers -------------------------------------------------------
   async function readImage(file) {
-    if (file.type && !/^image\/(png|jpeg|webp|gif)$/i.test(file.type || "")) throw new Error(en ? `${file.name} is not a supported image.` : `${file.name} 不是支持的图片格式。`);
-    if (!file.size) throw new Error(en ? `${file.name} is empty.` : `${file.name} 为空文件。`);
-    if (file.size > MAX_SOURCE) throw new Error(en ? `${file.name} is over 20 MB.` : `${file.name} 原始文件超过 20 MB。`);
+    if (file.type && !/^image\/(png|jpeg|webp|gif)$/i.test(file.type || "")) throw new Error(t("composer.imageUnsupported", { name: file.name }));
+    if (!file.size) throw new Error(t("composer.imageEmpty", { name: file.name }));
+    if (file.size > MAX_SOURCE) throw new Error(t("composer.imageSourceTooLarge", { name: file.name }));
     let optimized;
     try {
       optimized = await optimizeImageFile(file);
     } catch (error) {
-      throw new Error(en ? `${file.name}: ${error?.message || "could not be read."}` : `${file.name}：${error?.message || "无法读取图片。"}`);
+      throw new Error(t("composer.imageReadFailed", { name: file.name, reason: error?.message || t("composer.imageReadFallback") }));
     }
-    if (optimized.bytes.length > MAX_ONE) throw new Error(en ? `${file.name} is still over 2 MB after optimisation.` : `${file.name} 优化后仍超过单张 2 MB。`);
+    if (optimized.bytes.length > MAX_ONE) throw new Error(t("composer.imageTooLargeAfter", { name: file.name }));
     return { mimeType: optimized.mimeType, ext: optimized.ext, base64: optimized.base64, size: optimized.bytes.length, optimized: optimized.optimized };
   }
   function galleryEntries() { const entries = []; for (let i = 0; i < model.assets.length; i++) entries.push(model.assets[i]); return entries; }
 
   // ---- Render --------------------------------------------------------------
   function renderForm() {
-    mount.innerHTML = `<section class="pocket-talk-card" aria-label="${en ? "Talk composer" : "说说发布窗口"}">
+    mount.innerHTML = `<section class="pocket-talk-card" aria-label="${esc(t("composer.sectionAria"))}">
       <div class="pocket-talk-head">
         ${avatar ? `<span class="pocket-talk-avatar" aria-hidden="true"><img src="${esc(avatar)}" alt="" width="38" height="38"></span>` : ""}
-        <button type="button" class="pocket-talk-close" data-compose-close aria-label="${en ? "Collapse composer" : "收起说说写作窗口"}" title="${en ? "Collapse" : "收起"}">${icon("close")}</button>
+        <button type="button" class="pocket-talk-close" data-compose-close aria-label="${esc(t("composer.collapseAria"))}" title="${esc(t("composer.collapseTitle"))}">${icon("close")}</button>
       </div>
-      ${demo ? `<div class="pocket-talk-demo" role="note"><strong>${en ? "Demo mode" : "演示模式"}</strong><span>${en ? "This demo site has no backend configured (Cloudflare Access, Worker and GitHub App), so the Talk composer is shown for preview only and cannot publish." : "演示站未配置后台（Cloudflare Access、Worker 与 GitHub App），这里只展示说说发布窗口，无法发布说说。"}</span></div>` : ""}
+      ${demo ? `<div class="pocket-talk-demo" role="note"><strong>${esc(t("composer.demoTitle"))}</strong><span>${esc(t("composer.demoNote"))}</span></div>` : ""}
       <form class="pocket-talk-form" novalidate autocomplete="off">
-        <input class="pocket-talk-title" id="pocket-talk-title" name="title" type="text" maxlength="90" aria-label="${en ? "Talk title" : "说说标题"}">
-        <textarea class="pocket-talk-body" id="pocket-talk-body" name="body" rows="4" spellcheck="false" aria-label="${en ? "Talk body" : "说说正文"}"></textarea>
+        <input class="pocket-talk-title" id="pocket-talk-title" name="title" type="text" maxlength="90" aria-label="${esc(t("composer.titleAria"))}">
+        <textarea class="pocket-talk-body" id="pocket-talk-body" name="body" rows="4" spellcheck="false" aria-label="${esc(t("composer.bodyAria"))}"></textarea>
         <div class="pocket-talk-images">
           <div class="pocket-talk-image-list" data-talk-image-list hidden></div>
           <div class="pocket-talk-image-bar">
-            <label class="pocket-talk-pick" for="pocket-talk-images">${icon("image")}<span>${en ? "Add images" : "添加图片"}</span></label>
+            <label class="pocket-talk-pick" for="pocket-talk-images">${icon("image")}<span>${esc(t("composer.addImages"))}</span></label>
             <input class="pocket-talk-file" id="pocket-talk-images" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple tabindex="-1">
           </div>
         </div>
@@ -144,7 +150,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
         <div class="pocket-talk-message" role="alert" hidden></div>
         <div class="pocket-talk-bottom">
           <span class="pocket-talk-save" role="status"></span>
-          <button type="submit" class="pocket-talk-submit">${en ? "Publish Talk" : "发布说说"} ${icon("arrow")}</button>
+          <button type="submit" class="pocket-talk-submit">${esc(t("composer.publish"))} ${icon("arrow")}</button>
         </div>
         <div class="pocket-talk-result" role="status" aria-live="polite" hidden></div>
       </form>
@@ -169,12 +175,12 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
     const save = () => {
       clearTimeout(timer); timer = null; dirty = true;
       const okay = persist();
-      setSave(okay ? `${en ? "Saved only on this device" : "草稿已保存在此浏览器"} · ${new Date().toLocaleTimeString("zh-CN", { hour12: false, hour: "2-digit", minute: "2-digit" })}` : (en ? "Could not save the draft. Copy your text to be safe." : "未能保存草稿，请手动备份文字。"));
+      setSave(okay ? t("composer.savedAt", { time: new Date().toLocaleTimeString(undefined, { hour12: false, hour: "2-digit", minute: "2-digit" }) }) : t("composer.saveFailed"));
       return okay;
     };
     const queueSave = () => {
       if (busy) return; dirty = true; message.hidden = true; title.removeAttribute("aria-invalid"); body.removeAttribute("aria-invalid");
-      setSave(en ? "Saving draft…" : "正在保存草稿…"); clearTimeout(timer); timer = setTimeout(save, 650);
+      setSave(t("composer.saving")); clearTimeout(timer); timer = setTimeout(save, 650);
     };
     const onUnload = (event) => { if (busy || dirty) { event.preventDefault(); event.returnValue = ""; } };
     window.addEventListener("beforeunload", onUnload);
@@ -195,8 +201,8 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
       imageList.innerHTML = "";
       model.assets.forEach((asset, index) => {
         const item = document.createElement("div"); item.className = "pocket-talk-image-item"; item.dataset.talkAsset = asset.name;
-        const img = document.createElement("img"); img.src = `data:${asset.mimeType};base64,${asset.base64}`; img.alt = en ? `Attached picture ${index + 1}` : `随说说附带的图片 ${index + 1}`; img.width = 62; img.height = 62; img.draggable = false;
-        const remove = document.createElement("button"); remove.type = "button"; remove.className = "pocket-talk-image-remove"; remove.dataset.removeTalkImage = asset.name; remove.setAttribute("aria-label", en ? `Remove ${asset.name}` : `移除图片 ${asset.name}`); remove.title = en ? "Remove image" : "移除图片"; remove.innerHTML = icon("close");
+        const img = document.createElement("img"); img.src = `data:${asset.mimeType};base64,${asset.base64}`; img.alt = t("composer.attachedAlt", { index: index + 1 }); img.width = 62; img.height = 62; img.draggable = false;
+        const remove = document.createElement("button"); remove.type = "button"; remove.className = "pocket-talk-image-remove"; remove.dataset.removeTalkImage = asset.name; remove.setAttribute("aria-label", t("composer.removeImageAria", { name: asset.name })); remove.title = t("composer.removeImageTitle"); remove.innerHTML = icon("close");
         item.append(img, remove); imageList.append(item);
       });
       imageList.hidden = model.assets.length === 0;
@@ -204,13 +210,13 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
     const addImages = async (files) => {
       if (busy || imageWorking || successLock) return;
       const list = Array.from(files || []); if (!list.length) return;
-      if (list.length + model.assets.length > MAX_N) { setImageMsg(en ? `At most ${MAX_N} images per Talk. Remove one first.` : `每条说说最多 ${MAX_N} 张图片，请先移除一些。`, "error"); fileInput.value = ""; return; }
-      setImageBusy(true); setImageMsg(en ? "Reading and checking images…" : "正在读取并校验图片…", "busy");
+      if (list.length + model.assets.length > MAX_N) { setImageMsg(t("composer.maxImages", { max: MAX_N }), "error"); fileInput.value = ""; return; }
+      setImageBusy(true); setImageMsg(t("composer.readingImages"), "busy");
       let total = model.assets.reduce((n, a) => n + a.size, 0), added = 0, optimizedCount = 0, error = "";
       for (const file of list) {
         try {
           const parsed = await readImage(file);
-          if (total + parsed.size > MAX_ALL) throw new Error(en ? "Images total over 8 MB." : "图片合计超过 8 MB。");
+          if (total + parsed.size > MAX_ALL) throw new Error(t("composer.totalTooLarge"));
           const stem = String(file.name || "image").replace(/\.[^.]+$/, "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9_-]+/g, "-").replace(/-+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48) || "image";
           let name = `${stem}.${parsed.ext}`, n = 2;
           while (model.assets.some((a) => a.name === name)) { name = `${stem}-${n}.${parsed.ext}`; n++; }
@@ -220,7 +226,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
       }
       fileInput.value = ""; setImageBusy(false); renderImages();
       if (added) queueSave();
-      const doneText = added ? (en ? `Added ${added} image${added === 1 ? "" : "s"}${optimizedCount ? " (converted to WebP)" : ""}.` : `已添加 ${added} 张图片${optimizedCount ? "（已转为 WebP · 80% 质量 · 宽度 ≤ 1280px）" : "（GIF 保持原样）"}。`) : "";
+      const doneText = added ? t("composer.addedImages", { count: added, note: optimizedCount ? t("composer.noteWebp") : t("composer.noteGif") }) : "";
       setImageMsg(error || doneText, error ? "error" : added ? "ok" : "");
     };
 
@@ -237,39 +243,39 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
       const button = event.target.closest("[data-remove-talk-image]"); if (!button || busy || imageWorking) return;
       const name = button.dataset.removeTalkImage; model.assets = model.assets.filter((a) => a.name !== name); renderImages(); setImageMsg(""); save();
       const still = body.value.includes("](" + name + ")") || body.value.includes("](./" + name + ")") || body.value.includes("](" + name + " ") || body.value.includes("](./" + name + " ");
-      if (still) setImageMsg(en ? "The image was removed, but its Markdown reference is still in the text." : `已移除 ${name}，请同时删除正文中的对应引用，发布时会检查。`, "error");
+      if (still) setImageMsg(t("composer.removedStillReferenced", { name }), "error");
       const pick = $(".pocket-talk-pick", mount); if (pick) pick.focus(); else submit.focus();
     });
     $("[data-compose-close]", mount).addEventListener("click", () => {
       if (busy) return; if (dirty) save(); window.removeEventListener("beforeunload", onUnload);
-      mount.innerHTML = `<div class="pocket-talk-reopen"><button type="button">${en ? "Write a Talk" : "写一条说说"}</button></div>`;
+      mount.innerHTML = `<div class="pocket-talk-reopen"><button type="button">${esc(t("composer.writeTalk"))}</button></div>`;
       const reopen = $(".pocket-talk-reopen button", mount);
       if (reopen) reopen.addEventListener("click", () => { renderForm(); });
     });
 
     // ---- verification panel (same behaviour as /admin) ----
-    const fmtTime = (date = new Date()) => date.toLocaleTimeString("zh-CN", { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    const fmtTime = (date = new Date()) => date.toLocaleTimeString(undefined, { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
     function createVerifyPanel() {
       const wrap = document.createElement("div");
       wrap.className = "pocket-verify";
-      wrap.innerHTML = `<div class="pocket-verify-head"><strong>${en ? "Publish verification" : "发布验证"}</strong><span class="pocket-verify-state is-pending" data-verify-state><span class="pocket-talk-spinner" aria-hidden="true"></span>${en ? "Verifying…" : "正在验证…"}</span></div><ul class="pocket-verify-list" data-verify-list></ul><div class="pocket-verify-foot"><span data-verify-time>${waitText()}</span><button type="button" data-verify-again>${icon("refresh")}${en ? "Verify again" : "重新验证"}</button></div>`;
+      wrap.innerHTML = `<div class="pocket-verify-head"><strong>${esc(t("composer.verifyTitle"))}</strong><span class="pocket-verify-state is-pending" data-verify-state><span class="pocket-talk-spinner" aria-hidden="true"></span>${esc(t("composer.verifying"))}</span></div><ul class="pocket-verify-list" data-verify-list></ul><div class="pocket-verify-foot"><span data-verify-time>${esc(waitText())}</span><button type="button" data-verify-again>${icon("refresh")}${esc(t("composer.verifyAgain"))}</button></div>`;
       return wrap;
     }
     const VERIFY_MAX_TRIES = 45;
     async function runVerify(panel, verifyId) {
       if (panel._running) return; panel._running = true;
       const state = $("[data-verify-state]", panel), list = $("[data-verify-list]", panel), time = $("[data-verify-time]", panel), again = $("[data-verify-again]", panel);
-      state.className = "pocket-verify-state is-pending"; state.innerHTML = `<span class="pocket-talk-spinner" aria-hidden="true"></span>${en ? "Verifying…" : "正在验证…"}`;
+      state.className = "pocket-verify-state is-pending"; state.innerHTML = `<span class="pocket-talk-spinner" aria-hidden="true"></span>${esc(t("composer.verifying"))}`;
       again.disabled = true; time.textContent = waitText();
       let result;
       try { result = await call(urls.verify, { method: "POST", body: { id: verifyId }, timeout: 45000 }); }
       finally { panel._running = false; again.disabled = false; }
       if (!result.ok || result.data?.ok === false) {
         panel._tries = 0;
-        state.className = "pocket-verify-state is-failed"; state.textContent = en ? "Verification incomplete" : "验证未完成";
-        const msg = needsLogin(result) ? (en ? "The session has expired. Sign in again and retry." : "登录会话已过期，请重新登录后再试。") : requestErrorText(result);
+        state.className = "pocket-verify-state is-failed"; state.textContent = t("composer.verifyIncomplete");
+        const msg = needsLogin(result) ? t("composer.sessionExpired") : requestErrorText(result);
         list.innerHTML = `<li class="pocket-verify-item is-fail"><span class="pocket-verify-mark">!</span><span><span class="pocket-verify-label">${esc(msg)}</span></span></li>`;
-        time.textContent = `${en ? "Checked at" : "核对时间"} ${fmtTime()}`; return;
+        time.textContent = t("composer.checkedAt", { time: fmtTime() }); return;
       }
       const data = result.data; const checks = Array.isArray(data.checks) ? data.checks : [];
       list.innerHTML = checks.map((check) => {
@@ -281,20 +287,20 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
         clearTimeout(panel._timer);
         panel._tries = (panel._tries || 0) + 1;
         if (panel._tries <= VERIFY_MAX_TRIES) {
-          state.className = "pocket-verify-state is-pending"; state.innerHTML = `<span class="pocket-talk-spinner" aria-hidden="true"></span>${remoteMode ? (en ? "Building & deploying…" : "构建部署中…") : (en ? "Rebuilding…" : "等待重建…")}`;
-          time.textContent = `${waitText()} · ${en ? "check" : "第"} ${panel._tries} ${en ? "" : "次检查"} · ${fmtTime()}`.replace(/\s+/g, " ");
+          state.className = "pocket-verify-state is-pending"; state.innerHTML = `<span class="pocket-talk-spinner" aria-hidden="true"></span>${esc(remoteMode ? t("composer.buildingDeploying") : t("composer.rebuilding"))}`;
+          time.textContent = t("composer.progress", { wait: waitText(), n: panel._tries, time: fmtTime() });
           panel._timer = setTimeout(() => { if (panel.isConnected) runVerify(panel, verifyId); }, 4000);
         } else {
-          state.className = "pocket-verify-state is-failed"; state.textContent = en ? "Timed out" : "等待超时";
-          time.textContent = `${en ? "Still waiting. Click Verify again to keep checking." : "已等待较长时间，可点击「重新验证」继续检查"} · ${fmtTime()}`;
+          state.className = "pocket-verify-state is-failed"; state.textContent = t("composer.timedOut");
+          time.textContent = t("composer.timedOutDetail", { time: fmtTime() });
         }
         return;
       }
       clearTimeout(panel._timer);
       panel._tries = 0;
-      if (data.verified) { state.className = "pocket-verify-state is-passed"; state.textContent = `✓ ${en ? "All checks passed" : "全部通过"}`; }
-      else { state.className = "pocket-verify-state is-failed"; state.textContent = en ? "Needs attention" : "有待确认项"; }
-      time.textContent = `${en ? "Checked at" : "核对时间"} ${fmtTime()} · ${checks.length} ${en ? "checks" : "项"}`;
+      if (data.verified) { state.className = "pocket-verify-state is-passed"; state.textContent = t("composer.allPassed"); }
+      else { state.className = "pocket-verify-state is-failed"; state.textContent = t("composer.needsAttention"); }
+      time.textContent = t("composer.checkedSummary", { time: fmtTime(), count: checks.length });
     }
     function attachVerify(slot, verifyId) {
       const panel = createVerifyPanel(); slot.append(panel);
@@ -307,7 +313,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
       message.hidden = true; title.removeAttribute("aria-invalid"); body.removeAttribute("aria-invalid");
       if (demo) {
         resultBox.hidden = true;
-        message.textContent = en ? "Demo mode: no backend is configured on this demo site, so this Talk cannot be published." : "演示模式：演示站没有配置后台，无法发布说说。";
+        message.textContent = t("composer.demoBlocked");
         message.hidden = false;
         return;
       }
@@ -315,36 +321,36 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
       const titleText = clean(title.value).trim(), bodyText = clean(body.value).trim();
       let problem = "", bad = null;
       const refs = new Set();
-      if (Array.from(titleText).length < 2 || Array.from(titleText).length > 90 || /[\u0000-\u001f\u007f]/.test(titleText)) { problem = en ? "Write a title of 2–90 characters, on one line." : "给说说写一个 2–90 个字的标题（不要换行）。"; bad = title; }
-      else if (Array.from(bodyText).length < 2 || Array.from(bodyText).length > 5000) { problem = en ? "A Talk should be 2–5000 characters." : "说说正文应为 2–5000 个字符。"; bad = body; }
-      else if (/\{\{[<%]/.test(bodyText) || bodyText.includes("\u0000") || /^\s{0,3}#{1,6}\s/m.test(bodyText)) { problem = en ? "No shortcodes or Markdown headings in a Talk." : "说说正文不支持短代码或以 # 开头的标题。"; bad = body; }
+      if (Array.from(titleText).length < 2 || Array.from(titleText).length > 90 || /[\u0000-\u001f\u007f]/.test(titleText)) { problem = t("composer.titleInvalid"); bad = title; }
+      else if (Array.from(bodyText).length < 2 || Array.from(bodyText).length > 5000) { problem = t("composer.bodyInvalid"); bad = body; }
+      else if (/\{\{[<%]/.test(bodyText) || bodyText.includes("\u0000") || /^\s{0,3}#{1,6}\s/m.test(bodyText)) { problem = t("composer.bodyMarkdownInvalid"); bad = body; }
       else {
         for (const m of bodyText.matchAll(/!\[[^\]\n]*\]\(\s*(<[^>\n]+>|[^\s)\n]+)(?:\s+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?\s*\)/g)) {
           const dest = m[1].replace(/^<|>$/g, "");
           if (/^https?:\/\//i.test(dest)) continue;
           const name = dest.replace(/^\.\//, "");
-          if (!model.assets.some((a) => a.name === name)) { problem = en ? `The Talk references ${dest}, but that image is not attached.` : `正文引用的图片「${dest}」不在本条说说的图片里；请移除引用或重新添加这张图片。`; bad = body; break; }
+          if (!model.assets.some((a) => a.name === name)) { problem = t("composer.imageRefMissing", { name: dest }); bad = body; break; }
           refs.add(name);
         }
-        if (!problem && !refs.size && bodyText.replace(/[\s#>*_`.!?~\-—\[\]()]/g, "").length === 0) { problem = en ? "Add some words to this Talk." : "请在说说正文里写下一点文字。"; bad = body; }
+        if (!problem && !refs.size && bodyText.replace(/[\s#>*_`.!?~\-—\[\]()]/g, "").length === 0) { problem = t("composer.bodyEmpty"); bad = body; }
       }
       if (problem) { message.textContent = problem; message.hidden = false; bad.setAttribute("aria-invalid", "true"); bad.focus(); return; }
       model.title = titleText; model.body = bodyText;
       const payload = { mode: "talk", title: titleText, body: bodyText, language: lang, assets: model.assets.map((a) => ({ name: a.name, contentBase64: a.base64 })), imageReferences: [...refs] };
       save(); busy = true; setImageBusy(true); submit.disabled = true;
-      submit.innerHTML = `<span class="pocket-talk-spinner" aria-hidden="true"></span>${en ? "Publishing…" : "正在发布说说…"}`; setSave(en ? "Submitting to GitHub…" : "正在提交到 GitHub…"); resultBox.hidden = true;
+      submit.innerHTML = `<span class="pocket-talk-spinner" aria-hidden="true"></span>${esc(t("composer.publishing"))}`; setSave(t("composer.submitting")); resultBox.hidden = true;
       let result;
       try { result = await call(urls.talk, { method: "POST", body: payload, timeout: 90000 }); } finally {
         busy = false; setImageBusy(false); submit.disabled = false;
-        submit.innerHTML = `${en ? "Publish Talk" : "发布说说"} ${icon("arrow")}`;
+        submit.innerHTML = `${esc(t("composer.publish"))} ${icon("arrow")}`;
       }
       if (needsLogin(result)) {
-        message.innerHTML = `${en ? "The session has expired. Text and images are still saved in this browser." : "登录状态已过期，文字和图片仍保存在这个浏览器里。"} <a href="${esc(urls.admin)}">${en ? "Verify again" : "去写作台登录"}</a>`;
-        message.hidden = false; setSave(en ? "Not published" : "未发布 · 草稿仍在此浏览器"); return;
+        message.innerHTML = `${esc(t("composer.sessionExpiredSaved"))} <a href="${esc(urls.admin)}">${esc(t("composer.goLogin"))}</a>`;
+        message.hidden = false; setSave(t("composer.notPublishedDraft")); return;
       }
       if (result.ok && result.data?.ok && result.data.post) { success(result.data); return; }
       const reason = requestErrorText(result);
-      message.textContent = reason; message.hidden = false; setSave(en ? "Not published · draft still here" : "未发布 · 草稿仍在此浏览器");
+      message.textContent = reason; message.hidden = false; setSave(t("composer.notPublishedDraft"));
     }
 
     function persistCleared() { model = { title: "", body: "", language: lang, assets: [] }; try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ } storeImages("clear"); }
@@ -353,17 +359,16 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
       title.value = ""; body.value = ""; model = { title: "", body: "", language: lang, assets: [] }; renderImages();
       message.hidden = true; setImageMsg("");
       const link = safeUrl(post.url);
-      const deployText = data.deployment?.message || (remoteMode
-        ? (en ? "Committed to GitHub. GitHub Actions is building and deploying the site; the new Talk will appear at the top once deployed." : "已提交到 GitHub，GitHub Actions 正在构建并部署站点；部署完成后新说说会显示在最上方。")
-        : (en ? "It has been written into the Talks page. Hugo is rebuilding /talks now; the new Talk will appear at the top." : "已写入 content/page/talks，Hugo 正在重建 /talks 页面；新说说会显示在最上方。"));
+      const deployText = data.deployment?.message || (remoteMode ? t("composer.deployRemote") : t("composer.deployLocal"));
+
       resultBox.className = "pocket-talk-result";
-      resultBox.innerHTML = `<strong>${icon("check")} ${en ? "Talk published." : "说说已发布。"}</strong><p>${esc(deployText)}${post.commitSha ? ` <span class="pocket-talk-commit">${en ? "Commit" : "提交"} ${esc(String(post.commitSha).slice(0, 7))}</span>` : ""}</p><p class="pocket-talk-result-link"><a href="${esc(link)}">${en ? "Reload /talks to see it" : "刷新 /talks 页面查看这条说说"} ${icon("arrow")}</a></p><div data-verify-slot></div>`;
-      resultBox.hidden = false; submit.textContent = en ? "Published" : "已发布"; submit.disabled = true;
-      setSave(en ? "Published · local draft cleared" : "已发布 · 本地草稿已清空");
+      resultBox.innerHTML = `<strong>${icon("check")} ${esc(t("composer.publishedTitle"))}</strong><p>${esc(deployText)}${post.commitSha ? ` <span class="pocket-talk-commit">${esc(t("composer.commitLabel"))} ${esc(String(post.commitSha).slice(0, 7))}</span>` : ""}</p><p class="pocket-talk-result-link"><a href="${esc(link)}">${esc(t("composer.reload"))} ${icon("arrow")}</a></p><div data-verify-slot></div>`;
+      resultBox.hidden = false; submit.textContent = t("composer.publishedButton"); submit.disabled = true;
+      setSave(t("composer.publishedCleared"));
       window.removeEventListener("beforeunload", onUnload);
       const slot = $("[data-verify-slot]", resultBox);
       if (data.verifyId) attachVerify(slot, data.verifyId);
-      else slot.innerHTML = `<p>${en ? "No verification id was returned." : "本次发布没有返回验证编号。"}</p>`;
+      else slot.innerHTML = `<p>${esc(t("composer.noVerifyId"))}</p>`;
     }
   }
 

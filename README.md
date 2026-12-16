@@ -489,6 +489,8 @@ sitemap:
 
 To remove the plugin completely, delete the two `plugins/pocket-studio` mounts in the theme's `hugo.toml`, the plugin hooks, the `plugins/pocket-studio/` directory and the site configuration/content listed in its README.
 
+The studio and Talk composer interface is localised through the theme's normal Hugo i18n files: all `pocketStudio.*` keys live in `i18n/en.toml` and `i18n/zh-cn.toml` (template output, validation messages, publish/verify checks and accessibility labels). Sites can override any key in their own `i18n/<lang>.toml`; languages without a translation fall back to English. See "Interface i18n" in `plugins/pocket-studio/README.md` for details.
+
 ## Example Site Coverage
 
 The bundled `exampleSite/` demonstrates:

@@ -77,6 +77,6 @@ There is no database and no server to maintain, so the published site stays full
 
 ## What changed in 2.0.0
 
-Version 1.0.4 was tagged at the last commit before the plugin was added. Version 2.0.0 is the release that introduces pocket-studio as a whole, gated by the `[params.pocketStudio]` switch described above. The plugin is deliberately removable: uninstall instructions are in `plugins/pocket-studio/README.md`, covering the module mounts, the small hooks and the plugin folder.
+Version 1.0.4 was tagged at the last commit before the plugin was added. Version 2.0.0 is the release that introduces pocket-studio as a whole, gated by the `[params.pocketStudio]` switch described above. The studio and Talk composer follow the site language through the theme's i18n files: English and Simplified Chinese are bundled, other languages fall back to English, and any `pocketStudio.*` key can be overridden in a site's own `i18n/<lang>.toml`. The plugin is deliberately removable: uninstall instructions are in `plugins/pocket-studio/README.md`, covering the module mounts, the small hooks and the plugin folder.
 
 If you write in a browser and want short updates beside long essays, turn the switch on and give it a backend. If you only want the theme's reading experience, leave it at the default and nothing changes.

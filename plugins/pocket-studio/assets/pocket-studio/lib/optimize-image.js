@@ -7,6 +7,7 @@
  * animation frames; validation still accepts GIF as before.
  */
 import { sniff, bytesToBase64 } from "./images.js";
+import { t } from "./i18n.js";
 
 export const MAX_IMAGE_WIDTH = 1280;
 export const WEBP_QUALITY = 0.8;
@@ -93,18 +94,18 @@ function originalResult(raw, kind) {
 export async function optimizeImageFile(file, { maxWidth = MAX_IMAGE_WIDTH, quality = WEBP_QUALITY } = {}) {
   const raw = new Uint8Array(await file.arrayBuffer());
   const kind = sniff(raw);
-  if (!kind) throw new Error("不是真实的 PNG、JPEG、WebP 或 GIF 图片。");
+  if (!kind) throw new Error(t("lib.image.notReal"));
 
   // Preserve animated GIFs; canvas would flatten them to a single frame.
   if (kind.mime === "image/gif") return originalResult(raw, kind);
 
   const decoded = await decodeImage(file).catch(() => null);
-  if (!decoded) throw new Error("无法解码这张图片，请确认文件没有损坏。");
+  if (!decoded) throw new Error(t("lib.image.decodeFailed"));
   try {
     const source = decoded.source;
     const sourceWidth = Number(source.width || source.naturalWidth || 0);
     const sourceHeight = Number(source.height || source.naturalHeight || 0);
-    if (!sourceWidth || !sourceHeight) throw new Error("无法读取图片尺寸。");
+    if (!sourceWidth || !sourceHeight) throw new Error(t("lib.image.noDimensions"));
     const target = computeTargetSize(sourceWidth, sourceHeight, maxWidth);
     const canvas = createCanvas(target.width, target.height);
     if (!canvas) return originalResult(raw, kind);

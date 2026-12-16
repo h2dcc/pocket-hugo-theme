@@ -1,15 +1,16 @@
 import { StudioError } from "./errors.js";
 import { stripMarkdownCode } from "./images.js";
+import { t } from "./i18n.js";
 
 export const DEFAULT_CATEGORIES = Object.freeze(["未分类"]);
 
 const charLength = (value) => Array.from(value).length;
 
 const oneLine = (value, max, label, min = 1) => {
-  if (typeof value !== "string") throw new StudioError("VALIDATION_ERROR", 422, `${label}格式不正确。`, { field: "title" });
+  if (typeof value !== "string") throw new StudioError("VALIDATION_ERROR", 422, t("lib.field.format", { label }), { field: "title" });
   const text = value.replace(/\r\n?/g, "\n").trim();
   if (charLength(text) < min || charLength(text) > max || /[\u0000-\u001f\u007f]/.test(text)) {
-    throw new StudioError("VALIDATION_ERROR", 422, `${label}应为 ${min}–${max} 个字符，且不能包含换行或控制字符。`, { field: "title" });
+    throw new StudioError("VALIDATION_ERROR", 422, t("lib.field.range", { label, min, max }), { field: "title" });
   }
   return text;
 };
@@ -74,29 +75,29 @@ export function formatPostFrontMatter(article, { coverName = "" } = {}) {
   return `${lines.join("\n")}\n`;
 }
 
-export function prepareArticle(input, { categories = DEFAULT_CATEGORIES, now = new Date() } = {}) {
+export function prepareArticle(input, { categories = [t("admin.defaultCategory")], now = new Date() } = {}) {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
-    throw new StudioError("VALIDATION_ERROR", 422, "请提供文章内容。");
+    throw new StudioError("VALIDATION_ERROR", 422, t("lib.article.provideInput"));
   }
-  const title = oneLine(input.title, 90, "标题", 2);
+  const title = oneLine(input.title, 90, t("lib.article.labelTitle"), 2);
   let description = "";
   if (input.description != null && String(input.description).trim() !== "") {
-    if (typeof input.description !== "string") throw new StudioError("VALIDATION_ERROR", 422, "摘要格式不正确。", { field: "description" });
+    if (typeof input.description !== "string") throw new StudioError("VALIDATION_ERROR", 422, t("lib.article.descriptionFormat"), { field: "description" });
     const text = input.description.replace(/\r\n?/g, "\n").trim();
     if (charLength(text) < 2 || charLength(text) > 200 || /[\u0000-\u001f\u007f]/.test(text)) {
-      throw new StudioError("VALIDATION_ERROR", 422, "摘要应为 2–200 个字符，且不能包含换行或控制字符。", { field: "description" });
+      throw new StudioError("VALIDATION_ERROR", 422, t("lib.article.descriptionRange"), { field: "description" });
     }
     description = text;
   }
-  if (!categories.includes(input.category)) throw new StudioError("VALIDATION_ERROR", 422, "请选择一个有效的栏目。", { field: "category" });
-  if (input.tags != null && !Array.isArray(input.tags)) throw new StudioError("VALIDATION_ERROR", 422, "标签格式不正确。", { field: "tags" });
+  if (!categories.includes(input.category)) throw new StudioError("VALIDATION_ERROR", 422, t("lib.article.category"), { field: "category" });
+  if (input.tags != null && !Array.isArray(input.tags)) throw new StudioError("VALIDATION_ERROR", 422, t("lib.article.tagsFormat"), { field: "tags" });
   const rawTags = input.tags || [];
-  if (rawTags.length > 5) throw new StudioError("VALIDATION_ERROR", 422, "最多添加 5 个标签。", { field: "tags" });
+  if (rawTags.length > 5) throw new StudioError("VALIDATION_ERROR", 422, t("lib.article.tagsMax"), { field: "tags" });
   const tags = [];
   const seen = new Set();
   for (const raw of rawTags) {
     const tag = typeof raw === "string" ? raw.trim() : "";
-    if (!validTag(tag)) throw new StudioError("VALIDATION_ERROR", 422, "标签应为 1–20 个汉字、字母或数字，可含空格和连字符。", { field: "tags" });
+    if (!validTag(tag)) throw new StudioError("VALIDATION_ERROR", 422, t("lib.article.tagRule"), { field: "tags" });
     const key = tag.toLocaleLowerCase("zh-CN");
     if (!seen.has(key)) { seen.add(key); tags.push(tag); }
   }
@@ -104,26 +105,26 @@ export function prepareArticle(input, { categories = DEFAULT_CATEGORIES, now = n
   if (input.slug != null && String(input.slug).trim() !== "") {
     slug = String(input.slug).trim().toLowerCase();
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 64 || slug === "page" || slug === "admin") {
-      throw new StudioError("VALIDATION_ERROR", 422, "链接 slug 只能使用小写字母、数字和单个连字符，最长 64 个字符；不能使用 page 或 admin。", { field: "slug" });
+      throw new StudioError("VALIDATION_ERROR", 422, t("lib.article.slugRule"), { field: "slug" });
     }
   } else {
     slug = generateSlug(now);
   }
-  if (typeof input.body !== "string") throw new StudioError("VALIDATION_ERROR", 422, "请输入文章正文。", { field: "body" });
+  if (typeof input.body !== "string") throw new StudioError("VALIDATION_ERROR", 422, t("lib.article.bodyRequired"), { field: "body" });
   const body = input.body.replace(/\r\n?/g, "\n").trim();
   const bodyLength = charLength(body);
-  if (bodyLength < 20) throw new StudioError("VALIDATION_ERROR", 422, "正文至少需要 20 个字符，才能成为一篇完整的文章。", { field: "body" });
-  if (bodyLength > 30000) throw new StudioError("VALIDATION_ERROR", 422, "正文最多 30000 个字符，请精简后再发布。", { field: "body" });
-  if (!body.replace(/[\s#>*_`\-]/g, "")) throw new StudioError("VALIDATION_ERROR", 422, "正文需要包含实际的文字内容。", { field: "body" });
-  if (/\{\{[<%]/.test(body)) throw new StudioError("VALIDATION_ERROR", 422, "正文暂不支持 Hugo 短代码或模板语法，请直接使用普通 Markdown 写作。", { field: "body" });
+  if (bodyLength < 20) throw new StudioError("VALIDATION_ERROR", 422, t("lib.article.bodyMin"), { field: "body" });
+  if (bodyLength > 30000) throw new StudioError("VALIDATION_ERROR", 422, t("lib.article.bodyMax"), { field: "body" });
+  if (!body.replace(/[\s#>*_`\-]/g, "")) throw new StudioError("VALIDATION_ERROR", 422, t("lib.article.bodyText"), { field: "body" });
+  if (/\{\{[<%]/.test(body)) throw new StudioError("VALIDATION_ERROR", 422, t("lib.article.bodyShortcodes"), { field: "body" });
   const withoutCode = stripMarkdownCode(body);
-  if (/<img\b/i.test(withoutCode)) throw new StudioError("VALIDATION_ERROR", 422, "正文图片请使用 Markdown 的 ![说明](文件名) 语法，并先通过「添加图片」上传。", { field: "body" });
-  if (/<\/?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?\/?>/.test(withoutCode)) throw new StudioError("VALIDATION_ERROR", 422, "新文章暂不支持原始 HTML；请使用普通 Markdown（代码可以放在反引号或代码块中）。", { field: "body" });
+  if (/<img\b/i.test(withoutCode)) throw new StudioError("VALIDATION_ERROR", 422, t("lib.article.bodyImg"), { field: "body" });
+  if (/<\/?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?\/?>/.test(withoutCode)) throw new StudioError("VALIDATION_ERROR", 422, t("lib.article.bodyHtml"), { field: "body" });
   if (!description) {
     description = plainExcerpt(body);
-    if (!description) throw new StudioError("VALIDATION_ERROR", 422, "无法从正文生成摘要，请填写摘要。", { field: "description" });
+    if (!description) throw new StudioError("VALIDATION_ERROR", 422, t("lib.article.excerptEmpty"), { field: "description" });
   }
-  if (body.includes("\u0000")) throw new StudioError("VALIDATION_ERROR", 422, "正文包含不支持的字符。", { field: "body" });
+  if (body.includes("\u0000")) throw new StudioError("VALIDATION_ERROR", 422, t("lib.article.bodyNull"), { field: "body" });
   const date = chinaIso(now);
   const dir = `${chinaDate(now)}-${slug}`;
   const wordCount = body.replace(/[#>*_`~\[\]()!-]/g, "").replace(/\s+/g, "").length;

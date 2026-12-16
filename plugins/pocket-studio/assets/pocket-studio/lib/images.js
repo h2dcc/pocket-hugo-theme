@@ -4,6 +4,7 @@
  * (PNG / JPEG / WebP / GIF), strict lowercase file names, size limits.
  */
 import { StudioError } from "./errors.js";
+import { t } from "./i18n.js";
 
 export const MAX_IMAGES = 6;
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
@@ -66,37 +67,37 @@ export function uniqueName(name, takenLowerSet) {
 
 function validateName(name, field) {
   if (!/^[a-z0-9][a-z0-9._-]{0,79}$/.test(name) || name.includes("..") || name.endsWith(".")) {
-    throw invalid("图片文件名只能包含小写字母、数字、点、下划线或连字符，且不能是隐藏文件。", field);
+    throw invalid(t("lib.images.nameRule"), field);
   }
 }
 
-function parseOne(raw, { field = "assets", label = "图片" } = {}) {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw invalid(`${label}格式不正确。`, field);
+function parseOne(raw, { field = "assets", label = t("lib.images.labelImage") } = {}) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw invalid(t("lib.images.format", { label }), field);
   const name = typeof raw.name === "string" ? raw.name.trim() : "";
   validateName(name, field);
-  if (typeof raw.contentBase64 !== "string") throw invalid(`${label} ${name} 缺少内容。`, field);
-  if (raw.contentBase64.length > Math.ceil(MAX_IMAGE_BYTES / 3) * 4 + 4) throw invalid(`${label} ${name} 超过单张 2 MB 的限制。`, field);
+  if (typeof raw.contentBase64 !== "string") throw invalid(t("lib.images.missingContent", { label, name }), field);
+  if (raw.contentBase64.length > Math.ceil(MAX_IMAGE_BYTES / 3) * 4 + 4) throw invalid(t("lib.images.tooLarge", { label, name }), field);
   const decoded = decodeBase64(raw.contentBase64);
-  if (!decoded || decoded.bytes.length === 0) throw invalid(`${label} ${name} 不是有效的 Base64 图片数据。`, field);
-  if (decoded.bytes.length > MAX_IMAGE_BYTES) throw invalid(`${label} ${name} 超过单张 2 MB 的限制。`, field);
+  if (!decoded || decoded.bytes.length === 0) throw invalid(t("lib.images.invalidBase64", { label, name }), field);
+  if (decoded.bytes.length > MAX_IMAGE_BYTES) throw invalid(t("lib.images.tooLarge", { label, name }), field);
   const kind = sniff(decoded.bytes);
-  if (!kind || !kind.exts.some((ext) => name.endsWith(ext))) throw invalid(`${label} ${name} 必须是真实的 PNG、JPEG、WebP 或 GIF，且扩展名与内容相符。`, field);
+  if (!kind || !kind.exts.some((ext) => name.endsWith(ext))) throw invalid(t("lib.images.kindMismatch", { label, name }), field);
   return { name, mimeType: kind.mime, byteLength: decoded.bytes.length, contentBase64: decoded.canonical, bytes: decoded.bytes };
 }
 
 export function prepareImages(rawAssets, { prefixPath, max = MAX_IMAGES } = {}) {
   if (rawAssets == null) return [];
-  if (!Array.isArray(rawAssets)) throw invalid("图片列表格式不正确。");
-  if (rawAssets.length > max) throw invalid(`每篇文章最多上传 ${max} 张图片。`);
+  if (!Array.isArray(rawAssets)) throw invalid(t("lib.images.listFormat"));
+  if (rawAssets.length > max) throw invalid(t("lib.images.maxPerArticle", { max }));
   const output = [];
   const seen = new Set();
   let total = 0;
   for (const raw of rawAssets) {
-    const image = parseOne(raw, { field: "assets", label: "图片" });
+    const image = parseOne(raw, { field: "assets", label: t("lib.images.labelImage") });
     const key = image.name.toLowerCase();
-    if (seen.has(key)) throw invalid(`图片文件名重复：${image.name}`);
+    if (seen.has(key)) throw invalid(t("lib.images.duplicateName", { name: image.name }));
     total += image.byteLength;
-    if (total > MAX_TOTAL_IMAGE_BYTES) throw invalid(`本次上传的图片合计超过 ${MAX_TOTAL_IMAGE_BYTES / 1024 / 1024} MB，请减少图片或缩小尺寸。`);
+    if (total > MAX_TOTAL_IMAGE_BYTES) throw invalid(t("lib.images.totalTooLarge", { mb: MAX_TOTAL_IMAGE_BYTES / 1024 / 1024 }));
     seen.add(key);
     output.push({ ...image, path: `${prefixPath}/${image.name}` });
   }
@@ -105,7 +106,7 @@ export function prepareImages(rawAssets, { prefixPath, max = MAX_IMAGES } = {}) 
 
 export function prepareCover(rawCover) {
   if (rawCover == null) return null;
-  const cover = parseOne(rawCover, { field: "cover", label: "封面图" });
+  const cover = parseOne(rawCover, { field: "cover", label: t("lib.images.labelCover") });
   return { ...cover };
 }
 
@@ -132,7 +133,7 @@ export function validateArticleImages(body, images) {
   const names = new Set(images.map((image) => image.name));
   for (const local of imageReferences(body)) {
     if (!names.has(local)) {
-      throw new StudioError("IMAGE_REFERENCE_MISSING", 422, "正文引用的图片「" + local + "」不在本次上传的图片中。请重新上传它，或删除这一处图片引用后再试。", { field: "body" });
+      throw new StudioError("IMAGE_REFERENCE_MISSING", 422, t("lib.images.referenceMissing", { name: local }), { field: "body" });
     }
   }
 }

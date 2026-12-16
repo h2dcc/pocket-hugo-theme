@@ -6,6 +6,7 @@
    atomic commit through the GitHub API which triggers GitHub Actions. */
 import { createClient } from "./api.js";
 import { optimizeImageFile } from "./lib/optimize-image.js";
+import { configureMessages, t } from "./lib/i18n.js";
 
 (() => {
   "use strict";
@@ -14,6 +15,12 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
   if (!root) return;
   const page = root.closest("[data-pocket-studio]");
   if (!page) return;
+  try {
+    const payload = JSON.parse(document.getElementById("pocket-studio-i18n")?.textContent || "{}");
+    const messages = {};
+    if (Array.isArray(payload)) for (const item of payload) if (item && typeof item.key === "string") messages[item.key] = item.value;
+    configureMessages({ lang: page.dataset.language || "zh-cn", messages });
+  } catch { /* keep built-in messages */ }
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -28,7 +35,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
     talks: page.dataset.talksUrl || "/talks/",
     admin: page.dataset.adminUrl || "/admin/",
   };
-  const siteTitle = page.dataset.siteTitle || document.title || "写作台";
+  const siteTitle = page.dataset.siteTitle || document.title || t("admin.title");
   const demo = page.dataset.demo === "true";
   const STUDIO_KEY = "pocket-studio-draft-v1";
   const ASSET_DB = "pocket-studio-assets";
@@ -56,7 +63,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
   let successLock = false;
 
   function fresh() {
-    const categories = studio?.categories?.length ? studio.categories : ["未分类"];
+    const categories = studio?.categories?.length ? studio.categories : [t("admin.defaultCategory")];
     return { title: "", slug: "", description: "", category: categories[0], tags: "", body: "", assets: [], cover: null };
   }
 
@@ -75,7 +82,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
   // Publishing/verification run in this page (see api.js); only the session
   // check and the short-lived GitHub App token come from the same-origin Worker.
   function call(url, options = {}) {
-    if (!api) return Promise.resolve({ ok: false, status: 0, network: true, data: { ok: false, error: { code: "DEMO_MODE", message: "演示模式：未配置后台。" } } });
+    if (!api) return Promise.resolve({ ok: false, status: 0, network: true, data: { ok: false, error: { code: "DEMO_MODE", message: t("request.demoNoBackend") } } });
     return api.request(url, options);
   }
   const needsLogin = (result) => [302, 401].includes(result?.status) || ["AUTH_REQUIRED", "ACCESS_TOKEN_INVALID"].includes(result?.data?.error?.code);
@@ -83,10 +90,10 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
   function requestErrorText(result) {
     const message = result?.data?.error?.message;
     if (message) return message;
-    if (result?.status === 413) return "提交的内容过大，请减少图片或正文后重试。";
-    if (result?.status === 429) return "操作有些频繁，请稍后再试。";
-    if (result?.status === 0) return "无法连接写作台服务，请检查网络后再试。";
-    return "提交没有完成，请稍后再试。";
+    if (result?.status === 413) return t("request.tooLarge");
+    if (result?.status === 429) return t("request.tooMany");
+    if (result?.status === 0) return t("request.cannotConnect");
+    return t("request.notCompleted");
   }
 
   // ---- Draft persistence (localStorage metadata + IndexedDB image bytes) ---
@@ -202,7 +209,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
   }
   function previewMarkdown(markdown, assets = model.assets || []) {
     const source = lines(markdown);
-    if (!source) return `<p class="preview-empty">还没有正文。先在左边慢慢写，效果会出现在这里。</p>`;
+    if (!source) return `<p class="preview-empty">${esc(t("preview.empty"))}</p>`;
     const out = [], blocks = source.split("\n");
     let i = 0;
     while (i < blocks.length) {
@@ -241,16 +248,16 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
   }
   function validate(payload, withImages) {
     const fields = []; let message = "", field = "";
-    if (len(payload.title) < 2 || len(payload.title) > 90) { field = "title"; message = "请写一个标题，2–90 个字符。"; fields.push("title"); }
-    else if (payload.description && (len(payload.description) < 2 || len(payload.description) > 200)) { field = "description"; message = "摘要应为 2–200 个字符；也可以留空，让正文自动生成。"; fields.push("description"); }
-    else if (!(studio?.categories || []).includes(payload.category)) { field = "category"; message = "请选择一个有效的栏目。"; fields.push("category"); }
-    else if (payload.slug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(payload.slug)) { field = "slug"; message = "链接 slug 只能包含小写字母、数字和连字符；或留空自动生成。"; fields.push("slug"); }
-    else if (payload.tags.length > 5) { field = "tags"; message = "最多添加 5 个话题标签。"; fields.push("tags"); }
-    else if (payload.tags.some((tag) => len(tag) > 20 || !/^[\p{L}\p{N}][\p{L}\p{N}_ -]*$/u.test(tag))) { field = "tags"; message = "标签为 1–20 个汉字、字母或数字，可含空格和连字符。"; fields.push("tags"); }
-    else if (len(lines(payload.body)) < 20) { field = "body"; message = "文章正文至少需要 20 个字符。"; fields.push("body"); }
-    else if (len(lines(payload.body)) > 30000) { field = "body"; message = "正文最多 30000 个字符，请精简后再发布。"; fields.push("body"); }
-    else if (/\{\{[<%]/.test(payload.body)) { field = "body"; message = "新文章暂不支持 Hugo 短代码，请使用普通 Markdown。"; fields.push("body"); }
-    else if (withImages && checkReferences(payload.body, payload.assets).missing.length) { field = "body"; message = "正文里有图片引用尚未对应当前上传的图片，请从下方图片列表重新插入，或删除引用。"; fields.push("body"); }
+    if (len(payload.title) < 2 || len(payload.title) > 90) { field = "title"; message = t("validate.title"); fields.push("title"); }
+    else if (payload.description && (len(payload.description) < 2 || len(payload.description) > 200)) { field = "description"; message = t("validate.description"); fields.push("description"); }
+    else if (!(studio?.categories || []).includes(payload.category)) { field = "category"; message = t("validate.category"); fields.push("category"); }
+    else if (payload.slug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(payload.slug)) { field = "slug"; message = t("validate.slug"); fields.push("slug"); }
+    else if (payload.tags.length > 5) { field = "tags"; message = t("validate.tagsMax"); fields.push("tags"); }
+    else if (payload.tags.some((tag) => len(tag) > 20 || !/^[\p{L}\p{N}][\p{L}\p{N}_ -]*$/u.test(tag))) { field = "tags"; message = t("validate.tagsFormat"); fields.push("tags"); }
+    else if (len(lines(payload.body)) < 20) { field = "body"; message = t("validate.bodyMin"); fields.push("body"); }
+    else if (len(lines(payload.body)) > 30000) { field = "body"; message = t("validate.bodyMax"); fields.push("body"); }
+    else if (/\{\{[<%]/.test(payload.body)) { field = "body"; message = t("validate.bodyShortcodes"); fields.push("body"); }
+    else if (withImages && checkReferences(payload.body, payload.assets).missing.length) { field = "body"; message = t("validate.bodyImageRefs"); fields.push("body"); }
     return { fields, message, field };
   }
 
@@ -273,24 +280,24 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
 
   // ---- Splash / login gate -------------------------------------------------
   function splash(title, { detail = "", action = "", retry = false, spinner = false } = {}) {
-    root.innerHTML = `<div class="pocket-studio-splash"><div class="pocket-studio-splash-card">${spinner ? '<span class="pocket-spinner" aria-hidden="true"></span>' : `<span class="pocket-glyph" aria-hidden="true">${icon("lock")}</span>`}<div><h1>${esc(title)}</h1>${detail ? `<p>${detail}</p>` : ""}${action}</div></div>${retry ? `<button type="button" class="primary-btn" data-retry-connection style="margin-top:16px">再试一次 ${icon("refresh")}</button>` : ""}</div>`;
+    root.innerHTML = `<div class="pocket-studio-splash"><div class="pocket-studio-splash-card">${spinner ? '<span class="pocket-spinner" aria-hidden="true"></span>' : `<span class="pocket-glyph" aria-hidden="true">${icon("lock")}</span>`}<div><h1>${esc(title)}</h1>${detail ? `<p>${detail}</p>` : ""}${action}</div></div>${retry ? `<button type="button" class="primary-btn" data-retry-connection style="margin-top:16px">${esc(t("common.retry"))} ${icon("refresh")}</button>` : ""}</div>`;
     const again = $("[data-retry-connection]", root);
     if (again) again.addEventListener("click", boot);
   }
 
   function showLogin(message = "", forbidden = false) {
-    const title = forbidden ? "当前账号没有写作台权限。" : "需要重新验证访问权限。";
+    const title = forbidden ? t("login.forbiddenTitle") : t("login.expiredTitle");
     const detail = forbidden
-      ? "请退出当前 Cloudflare Access 会话，换用作者 GitHub 账号重新登录后再打开写作台。"
-      : "写作台由 Cloudflare Access 保护，并使用 GitHub 账号登录。若长时间未操作，访问会话可能已经过期；重新验证后草稿会恢复。";
+      ? t("login.forbiddenDetail")
+      : t("login.expiredDetail");
     root.innerHTML = `<div class="pocket-studio-splash">
       <div class="pocket-studio-splash-card"><span class="pocket-glyph" aria-hidden="true">${icon("lock")}</span><div style="flex:1;min-width:0">
         <h1>${esc(title)}</h1>
         <p>${esc(detail)}</p>
         ${message ? `<p class="pocket-login-error" role="alert">${esc(message)}</p>` : ""}
         <div class="pocket-login">
-          <a class="primary-btn" href="${esc(urls.admin)}">重新验证并进入写作台 ${icon("arrowRight")}</a>
-          <p class="pocket-login-hint">登录由 Cloudflare Access 托管，并通过 GitHub 完成；本站不接触你的 GitHub 密码。</p>
+          <a class="primary-btn" href="${esc(urls.admin)}">${esc(t("login.cta"))} ${icon("arrowRight")}</a>
+          <p class="pocket-login-hint">${esc(t("login.hint"))}</p>
         </div>
       </div></div>
     </div>`;
@@ -317,19 +324,19 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
       studio = {
         ready: false, githubReady: false, mode: "demo", deployMode: "none", deployReady: false,
         repo: "", branch: page.dataset.branch || "main", deployWorkflow: page.dataset.workflow || "deploy.yml",
-        categories: categories.length ? categories : ["未分类"], language: page.dataset.language || "zh-cn",
+        categories: categories.length ? categories : [t("admin.defaultCategory")], language: page.dataset.language || "zh-cn",
         authorName: page.dataset.author || siteTitle, siteTitle, missing: ["repo"],
       };
       user = { name: studio.authorName, email: "", login: "", provider: "github" };
       await afterAuth();
       return;
     }
-    splash("正在验证访问权限…", { spinner: true, detail: "验证通过后才会加载文章写作台。" });
+    splash(t("admin.splashTitle"), { spinner: true, detail: esc(t("admin.splashDetail")) });
     window.__pocketStudioBooted = true;
     const session = await call(urls.session, { timeout: 15000 });
     if (session.ok && session.data?.ok) {
       user = session.data.user; studio = session.data.studio;
-      if (!Array.isArray(studio.categories) || !studio.categories.length) studio.categories = ["未分类"];
+      if (!Array.isArray(studio.categories) || !studio.categories.length) studio.categories = [t("admin.defaultCategory")];
       if (location.search) { try { history.replaceState(null, "", location.pathname + location.hash); } catch { /* ignore */ } }
       await afterAuth();
       return;
@@ -345,40 +352,40 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
       showLogin(requestErrorText(session), true);
       return;
     }
-    splash("写作台暂时连接不上。", { detail: esc(requestErrorText(session)), retry: true, action: `<p>文章不会在这个状态下被提交。请检查网络后重试，草稿仍保存在浏览器中。</p>` });
+    splash(t("boot.connectionTitle"), { detail: esc(requestErrorText(session)), retry: true, action: `<p>${esc(t("boot.connectionDetail"))}</p>` });
   }
 
   // ---- Main editor ---------------------------------------------------------
   function draw({ restored = false } = {}) {
     const categories = studio.categories;
     root.innerHTML = `
-      <section aria-label="文章写作">
-        ${demo ? `<div class="pocket-studio-demo-note" role="note"><strong>演示模式</strong><span>演示站未配置 Cloudflare Access、Worker 与 GitHub App，可以查看和试用写作台界面与本地草稿，但无法发布文章。</span></div>` : ""}
+      <section aria-label="${esc(t("editor.sectionAria"))}">
+        ${demo ? `<div class="pocket-studio-demo-note" role="note"><strong>${esc(t("demo.noteTitle"))}</strong><span>${esc(t("demo.noteAdmin"))}</span></div>` : ""}
         <div class="editor-card">
           <div class="editor-top">
-            <div class="editor-tabs" role="tablist" aria-label="编辑方式">
-              <button type="button" class="editor-tab is-active" id="write-tab" role="tab" aria-selected="true" aria-controls="post-body" data-mode="write">写文章</button>
-              <button type="button" class="editor-tab" id="preview-tab" role="tab" aria-selected="false" aria-controls="body-preview" data-mode="preview">预览效果</button>
+            <div class="editor-tabs" role="tablist" aria-label="${esc(t("editor.tabsAria"))}">
+              <button type="button" class="editor-tab is-active" id="write-tab" role="tab" aria-selected="true" aria-controls="post-body" data-mode="write">${esc(t("editor.writeTab"))}</button>
+              <button type="button" class="editor-tab" id="preview-tab" role="tab" aria-selected="false" aria-controls="body-preview" data-mode="preview">${esc(t("editor.previewTab"))}</button>
             </div>
           </div>
           <form class="studio-form" id="studio-editor" novalidate autocomplete="off">
             <div class="editor-fields">
-              <div class="editor-field field-title"><label for="post-title" class="sr-only">文章标题</label><input id="post-title" name="title" type="text" maxlength="90" required></div>
+              <div class="editor-field field-title"><label for="post-title" class="sr-only">${esc(t("editor.titleLabel"))}</label><input id="post-title" name="title" type="text" maxlength="90" required></div>
               <div class="field-row">
-                <div class="editor-field"><label for="post-category">栏目</label><select id="post-category" name="category">${categories.map((category) => `<option ${category === model.category ? "selected" : ""}>${esc(category)}</option>`).join("")}</select></div>
-                <div class="editor-field"><label for="post-slug">链接 slug</label><div class="slug-input-wrap"><span>/article/</span><input id="post-slug" name="slug" type="text" maxlength="64" spellcheck="false"></div></div>
+                <div class="editor-field"><label for="post-category">${esc(t("editor.category"))}</label><select id="post-category" name="category">${categories.map((category) => `<option ${category === model.category ? "selected" : ""}>${esc(category)}</option>`).join("")}</select></div>
+                <div class="editor-field"><label for="post-slug">${esc(t("editor.slug"))}</label><div class="slug-input-wrap"><span>/article/</span><input id="post-slug" name="slug" type="text" maxlength="64" spellcheck="false"></div></div>
               </div>
-              <div class="editor-field"><label for="post-description">摘要</label><textarea id="post-description" name="description" rows="2" maxlength="200"></textarea></div>
-              <div class="editor-field"><label for="post-tags">话题标签</label><input id="post-tags" name="tags" type="text"></div>
+              <div class="editor-field"><label for="post-description">${esc(t("editor.description"))}</label><textarea id="post-description" name="description" rows="2" maxlength="200"></textarea></div>
+              <div class="editor-field"><label for="post-tags">${esc(t("editor.tags"))}</label><input id="post-tags" name="tags" type="text"></div>
               <div class="editor-field cover-field">
-                <label>封面图</label>
+                <label>${esc(t("editor.cover"))}</label>
                 <div class="cover-picker" data-cover-picker>
-                  <div class="cover-preview" data-cover-preview hidden><img alt="封面图预览"></div>
+                  <div class="cover-preview" data-cover-preview hidden><img alt="${esc(t("editor.coverPreviewAlt"))}"></div>
                   <div class="cover-placeholder" data-cover-placeholder>${icon("image")}</div>
                   <div class="cover-side">
                     <div class="cover-actions-row">
-                      <button type="button" class="mini-btn" data-cover-choose>${icon("image")}选择封面图</button>
-                      <button type="button" class="mini-btn is-danger" data-cover-remove hidden>移除封面</button>
+                      <button type="button" class="mini-btn" data-cover-choose>${icon("image")}${esc(t("editor.chooseCover"))}</button>
+                      <button type="button" class="mini-btn is-danger" data-cover-remove hidden>${esc(t("editor.removeCover"))}</button>
                     </div>
                     <span class="cover-meta is-empty" data-cover-meta></span>
                   </div>
@@ -386,20 +393,20 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
                 </div>
               </div>
               <div class="editor-field" data-write-field>
-                <div class="body-toolbar" role="toolbar" aria-label="Markdown 格式与图片工具">
-                  <button class="md-tool" type="button" data-md="heading" title="二级小标题" aria-label="插入小标题">H<sub>2</sub></button>
-                  <button class="md-tool" type="button" data-md="bold" title="加粗" aria-label="加粗"><strong>B</strong></button>
-                  <button class="md-tool" type="button" data-md="italic" title="斜体" aria-label="斜体"><em>I</em></button>
+                <div class="body-toolbar" role="toolbar" aria-label="${esc(t("editor.toolbarAria"))}">
+                  <button class="md-tool" type="button" data-md="heading" title="${esc(t("editor.headingTitle"))}" aria-label="${esc(t("editor.headingAria"))}">H<sub>2</sub></button>
+                  <button class="md-tool" type="button" data-md="bold" title="${esc(t("editor.bold"))}" aria-label="${esc(t("editor.bold"))}"><strong>B</strong></button>
+                  <button class="md-tool" type="button" data-md="italic" title="${esc(t("editor.italic"))}" aria-label="${esc(t("editor.italic"))}"><em>I</em></button>
                   <span class="md-divider" aria-hidden="true"></span>
-                  <button class="md-tool" type="button" data-md="quote" title="引用" aria-label="插入引用">“</button>
-                  <button class="md-tool" type="button" data-md="list" title="列表" aria-label="插入列表">≡</button>
-                  <button class="md-tool" type="button" data-md="link" title="链接" aria-label="插入链接">↗</button>
-                  <button class="md-tool" type="button" data-md="divider" title="分隔线" aria-label="插入分隔线">—</button>
-                  <button class="md-tool md-upload-tool" type="button" data-image-trigger title="添加图片" aria-label="添加图片">${icon("image")}添加图片</button>
+                  <button class="md-tool" type="button" data-md="quote" title="${esc(t("editor.quote"))}" aria-label="${esc(t("editor.quoteAria"))}">“</button>
+                  <button class="md-tool" type="button" data-md="list" title="${esc(t("editor.list"))}" aria-label="${esc(t("editor.listAria"))}">≡</button>
+                  <button class="md-tool" type="button" data-md="link" title="${esc(t("editor.link"))}" aria-label="${esc(t("editor.linkAria"))}">↗</button>
+                  <button class="md-tool" type="button" data-md="divider" title="${esc(t("editor.divider"))}" aria-label="${esc(t("editor.dividerAria"))}">—</button>
+                  <button class="md-tool md-upload-tool" type="button" data-image-trigger title="${esc(t("editor.addImage"))}" aria-label="${esc(t("editor.addImage"))}">${icon("image")}${esc(t("editor.addImage"))}</button>
                 </div>
                 <div class="body-editor-wrap"><textarea id="post-body" name="body" rows="16" spellcheck="false"></textarea><div class="body-meta"><span class="body-count" data-body-count></span></div></div>
                 <div class="upload-controls" data-upload-controls>
-                  <label class="upload-button" for="post-images">${icon("image")}<span>添加正文图片</span></label>
+                  <label class="upload-button" for="post-images">${icon("image")}<span>${esc(t("editor.addBodyImage"))}</span></label>
                   <input id="post-images" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
                 </div>
                 <div class="image-status" data-image-status hidden role="status" aria-live="polite"></div>
@@ -408,10 +415,10 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
               <div class="body-preview" id="body-preview" role="tabpanel" aria-labelledby="preview-tab" tabindex="0" hidden></div>
             </div>
           </form>
-          <div class="publish-bar" aria-label="发布操作">
+          <div class="publish-bar" aria-label="${esc(t("editor.publishBarAria"))}">
             <div class="publish-main">
-              <button type="button" class="publish-primary" data-publish>${icon("arrowUpRight")}<span>发布文章</span></button>
-              <button type="button" class="new-draft-btn" data-new>${icon("pen")}存储为草稿</button>
+              <button type="button" class="publish-primary" data-publish>${icon("arrowUpRight")}<span>${esc(t("editor.publish"))}</span></button>
+              <button type="button" class="new-draft-btn" data-new>${icon("pen")}${esc(t("editor.saveDraft"))}</button>
             </div>
             <div class="publish-result" data-result hidden role="status" aria-live="polite"></div>
           </div>
@@ -439,18 +446,18 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
       if (hasCover) {
         const img = $("img", coverPreview);
         img.src = coverSrc();
-        img.alt = `封面图：${model.cover.name}`;
-        coverMeta.textContent = `当前封面：${model.cover.name} · ${formatBytes(model.cover.size || 0)}${model.cover.fromAsset ? "（使用正文图片）" : ""}`;
+        img.alt = t("cover.alt", { name: model.cover.name });
+        coverMeta.textContent = t("cover.current", { name: model.cover.name, size: formatBytes(model.cover.size || 0) }) + (model.cover.fromAsset ? t("cover.fromAsset") : "");
       } else {
         coverMeta.textContent = "";
       }
       coverMeta.classList.toggle("is-empty", !hasCover);
     };
     const refreshPreview = () => {
-      const coverHtml = model.cover ? `<p style="margin:0 0 16px"><img src="${esc(coverSrc())}" alt="封面图" style="width:100%;max-height:230px;object-fit:cover;border-radius:10px;border:1px solid var(--border);display:block"></p>` : "";
-      preview.innerHTML = `<h1>${esc(model.title || "（还没有标题）")}</h1>${coverHtml}${previewMarkdown(model.body)}`;
+      const coverHtml = model.cover ? `<p style="margin:0 0 16px"><img src="${esc(coverSrc())}" alt="${esc(t("cover.previewAlt"))}" style="width:100%;max-height:230px;object-fit:cover;border-radius:10px;border:1px solid var(--border);display:block"></p>` : "";
+      preview.innerHTML = `<h1>${esc(model.title || t("preview.noTitle"))}</h1>${coverHtml}${previewMarkdown(model.body)}`;
     };
-    const updateCount = () => { if (bodyCount) bodyCount.textContent = `正文 ${len(lines(body.value))} 字符`; };
+    const updateCount = () => { if (bodyCount) bodyCount.textContent = t("body.count", { count: len(lines(body.value)) }); };
     const read = () => {
       model.title = title.value; model.slug = slug.value; model.description = description.value;
       model.category = category.value; model.tags = tags.value; model.body = body.value;
@@ -498,7 +505,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
       if (publishBtn.dataset.armed !== "1") return;
       delete publishBtn.dataset.armed;
       publishBtn.classList.remove("is-armed");
-      if (!busy && !successLock) label.textContent = "发布文章";
+      if (!busy && !successLock) label.textContent = t("editor.publish");
     };
     const clearResult = () => { resultBox.hidden = true; resultBox.innerHTML = ""; resultBox.className = "publish-result"; };
     const safeHref = (value) => { try { const url = new URL(value, location.origin); return ["http:", "https:"].includes(url.protocol) ? url.href : urls.home; } catch { return urls.home; } };
@@ -517,16 +524,16 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
       if (!(model.assets || []).length) return;
       const header = document.createElement("div");
       header.className = "image-tray-head";
-      header.innerHTML = `<span>正文图片 · ${model.assets.length} / ${MAX_IMAGES}</span>`;
+      header.innerHTML = `<span>${esc(t("tray.heading", { count: model.assets.length, max: MAX_IMAGES }))}</span>`;
       tray.append(header);
       const list = document.createElement("ul"); list.className = "image-tray-list";
       model.assets.forEach((asset) => {
         const item = document.createElement("li"); item.className = "image-tray-item"; item.dataset.assetName = asset.name;
         const img = document.createElement("img"); img.src = asset.previewUrl || `data:${asset.mimeType};base64,${asset.base64}`; img.alt = asset.name; img.loading = "lazy"; img.width = 74; img.height = 58;
         const actions = document.createElement("div"); actions.className = "image-tray-actions";
-        const insert = document.createElement("button"); insert.className = "image-insert"; insert.type = "button"; insert.textContent = "插入正文"; insert.dataset.insertImage = ""; insert.title = `![${asset.name}…](${asset.name})`;
-        const coverBtn = document.createElement("button"); coverBtn.className = "image-cover"; coverBtn.type = "button"; coverBtn.dataset.setCover = ""; coverBtn.textContent = model.cover && model.cover.name === asset.name ? "当前封面" : "设为封面";
-        const remove = document.createElement("button"); remove.className = "image-remove"; remove.type = "button"; remove.textContent = "移除"; remove.dataset.removeImage = "";
+        const insert = document.createElement("button"); insert.className = "image-insert"; insert.type = "button"; insert.textContent = t("tray.insert"); insert.dataset.insertImage = ""; insert.title = `![${asset.name}…](${asset.name})`;
+        const coverBtn = document.createElement("button"); coverBtn.className = "image-cover"; coverBtn.type = "button"; coverBtn.dataset.setCover = ""; coverBtn.textContent = model.cover && model.cover.name === asset.name ? t("tray.currentCover") : t("tray.setCover");
+        const remove = document.createElement("button"); remove.className = "image-remove"; remove.type = "button"; remove.textContent = t("tray.remove"); remove.dataset.removeImage = "";
         actions.append(insert, coverBtn, remove);
         const meta = document.createElement("span"); meta.className = "image-meta"; meta.textContent = `${asset.name} · ${formatBytes(asset.size)}`; meta.title = meta.textContent;
         item.append(img, actions, meta); list.append(item);
@@ -538,19 +545,19 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
     async function addImageFiles(fileList) {
       if (busy || imageWorking) return;
       const files = Array.from(fileList || []); if (!files.length) return;
-      if (files.length + (model.assets?.length || 0) > MAX_IMAGES) { setImageStatus(`每篇文章最多 ${MAX_IMAGES} 张正文图片；请先移除一些，或只选择前 ${Math.max(0, MAX_IMAGES - (model.assets?.length || 0))} 张。`, "error"); fileInput.value = ""; return; }
-      imageWorking = true; setImageStatus("正在读取并优化图片…", "busy"); syncImageControls();
+      if (files.length + (model.assets?.length || 0) > MAX_IMAGES) { setImageStatus(t("image.maxPerPost", { max: MAX_IMAGES, available: Math.max(0, MAX_IMAGES - (model.assets?.length || 0)) }), "error"); fileInput.value = ""; return; }
+      imageWorking = true; setImageStatus(t("image.reading"), "busy"); syncImageControls();
       let totalBytes = (model.assets || []).reduce((n, a) => n + (a.size || 0), 0);
       let accepted = 0, lastError = "";
       try {
         for (const file of files) {
-          if (file.type && !/^image\/(png|jpeg|webp|gif)$/i.test(file.type)) { lastError = `${file.name} 不是支持的 PNG / JPG / WebP / GIF，已跳过。`; continue; }
-          if (file.size <= 0) { lastError = `${file.name} 是空文件，已跳过。`; continue; }
-          if (file.size > MAX_SOURCE_IMAGE_BYTES) { lastError = `${file.name} 原始文件超过 20 MB，已跳过。`; continue; }
+          if (file.type && !/^image\/(png|jpeg|webp|gif)$/i.test(file.type)) { lastError = t("image.unsupported", { name: file.name }); continue; }
+          if (file.size <= 0) { lastError = t("image.empty", { name: file.name }); continue; }
+          if (file.size > MAX_SOURCE_IMAGE_BYTES) { lastError = t("image.sourceTooLarge", { name: file.name }); continue; }
           let optimized;
-          try { optimized = await optimizeImageFile(file); } catch (error) { lastError = `${file.name}：${error?.message || "无法读取图片。"}`; continue; }
-          if (optimized.bytes.length > MAX_IMAGE_BYTES) { lastError = `${file.name} 优化后仍超过单张 2 MB 的限制，已跳过。`; continue; }
-          if (totalBytes + optimized.bytes.length > MAX_TOTAL_IMAGE_BYTES) { lastError = "图片合计超过 8 MB，后面的图片已跳过。"; break; }
+          try { optimized = await optimizeImageFile(file); } catch (error) { lastError = t("image.readFailed", { name: file.name, reason: error?.message || t("image.readFallback") }); continue; }
+          if (optimized.bytes.length > MAX_IMAGE_BYTES) { lastError = t("image.tooLargeAfter", { name: file.name }); continue; }
+          if (totalBytes + optimized.bytes.length > MAX_TOTAL_IMAGE_BYTES) { lastError = t("image.totalTooLarge"); break; }
           const rawStem = String(file.name || "image").replace(/\.[^.]+$/, "");
           const rawFileName = `${rawStem}.${optimized.ext}`;
           const unique = uniqueImageName(sanitizeImageName(rawFileName, `.${optimized.ext}`), model.assets || []);
@@ -558,11 +565,11 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
           model.assets = [...(model.assets || []), asset]; totalBytes += optimized.bytes.length; accepted++;
           insertAtCursor(`\n\n![${(rawStem || "image").replace(/[\[\]\n]/g, "").slice(0, 90) || "image"}](${unique})\n\n`);
         }
-      } catch { lastError = "处理图片时出现错误，请重试。"; }
+      } catch { lastError = t("image.processError"); }
       fileInput.value = ""; imageWorking = false; read(); renderTray(); syncImageControls();
       if (accepted) {
         scheduleSave();
-        const base = accepted === 1 ? "图片已加入草稿并插入正文引用" : `已加入 ${accepted} 张图片，并在正文中插入引用`;
+        const base = accepted === 1 ? t("image.acceptedOne") : t("image.acceptedMany", { count: accepted });
         if (lastError) setImageStatus(`${base}；${lastError}`, "error");
         else setImageStatus(`${base}。`, "ok");
       } else if (lastError) setImageStatus(lastError, "error");
@@ -571,23 +578,23 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
     // ---- cover image ----
     async function addCoverFile(file) {
       if (busy || imageWorking || !file) return;
-      if (file.type && !/^image\/(png|jpeg|webp|gif)$/i.test(file.type)) { setImageStatus("封面图需要是 PNG / JPG / WebP / GIF 格式。", "error"); return; }
-      if (file.size <= 0) { setImageStatus("封面图文件为空。", "error"); return; }
-      if (file.size > MAX_SOURCE_IMAGE_BYTES) { setImageStatus("封面图原始文件不能超过 20 MB。", "error"); return; }
-      imageWorking = true; setImageStatus("正在优化封面图…", "busy"); syncImageControls();
+      if (file.type && !/^image\/(png|jpeg|webp|gif)$/i.test(file.type)) { setImageStatus(t("cover.imageUnsupported"), "error"); return; }
+      if (file.size <= 0) { setImageStatus(t("cover.imageEmpty"), "error"); return; }
+      if (file.size > MAX_SOURCE_IMAGE_BYTES) { setImageStatus(t("cover.sourceTooLarge"), "error"); return; }
+      imageWorking = true; setImageStatus(t("cover.optimizing"), "busy"); syncImageControls();
       let optimized;
       try { optimized = await optimizeImageFile(file); } catch (error) {
         imageWorking = false; syncImageControls();
-        setImageStatus(`无法读取封面图：${error?.message || "未知错误"}`, "error"); return;
+        setImageStatus(t("cover.readFailed", { reason: error?.message || t("common.unknownError") }), "error"); return;
       }
       imageWorking = false; syncImageControls();
-      if (optimized.bytes.length > MAX_IMAGE_BYTES) { setImageStatus("封面图优化后仍超过 2 MB 的限制，请换一张更小的图片。", "error"); return; }
+      if (optimized.bytes.length > MAX_IMAGE_BYTES) { setImageStatus(t("cover.tooLargeAfter"), "error"); return; }
       const rawStem = String(file.name || "cover").replace(/\.[^.]+$/, "");
       const rawName = `${rawStem}.${optimized.ext}`;
       const name = uniqueImageName(sanitizeImageName(rawName, `.${optimized.ext}`), [...(model.assets || []), ...(model.cover ? [{ name: model.cover.name }] : [])]);
       model.cover = bindImagePreview({ name, mimeType: optimized.mimeType, base64: optimized.base64, size: optimized.bytes.length, fromAsset: false });
       renderCover(); scheduleSave(); read();
-      setImageStatus(`封面图已加入草稿：${name} · ${formatBytes(optimized.bytes.length)}。`, "ok");
+      setImageStatus(t("cover.added", { name, size: formatBytes(optimized.bytes.length) }), "ok");
     }
     coverChoose.addEventListener("click", () => { if (!busy && !imageWorking) coverInput.click(); });
     coverPreview.addEventListener("click", () => { if (!busy && !imageWorking) coverInput.click(); });
@@ -595,7 +602,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
     coverRemove.addEventListener("click", () => {
       if (busy || imageWorking) return;
       model.cover = null; renderCover(); scheduleSave(); refreshPreview();
-      setImageStatus("已移除封面图。", "ok");
+      setImageStatus(t("cover.removed"), "ok");
     });
 
     tray.addEventListener("click", (event) => {
@@ -605,19 +612,19 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
       if (event.target.closest("[data-insert-image]")) {
         if (writeField.hidden) setMode("write");
         insertAtCursor(`\n\n![${name.replace(/\.[^.]+$/, "").replace(/[\[\]\n]/g, "")}](${name})\n\n`);
-        setImageStatus(`已插入 ${name}，正文现在引用了这张图片。`, "ok");
+        setImageStatus(t("tray.inserted", { name }), "ok");
       }
       if (event.target.closest("[data-set-cover]")) {
         model.cover = bindImagePreview({ name: asset.name, mimeType: asset.mimeType, size: asset.size, base64: asset.base64, fromAsset: true });
         renderCover(); renderTray(); scheduleSave(); refreshPreview();
-        setImageStatus(`已把 ${asset.name} 设为封面图。`, "ok");
+        setImageStatus(t("tray.coverSet", { name: asset.name }), "ok");
       }
       if (event.target.closest("[data-remove-image]")) {
         model.assets = model.assets.filter((a) => a.name !== name);
         if (model.cover && model.cover.fromAsset && model.cover.name === name) model.cover = null;
         read(); renderTray(); renderCover(); scheduleSave();
         const stillReferenced = checkReferences(body.value, model.assets).missing.includes(name) || body.value.includes(`](${name})`) || body.value.includes(`](./${name})`);
-        setImageStatus(stillReferenced ? `已从正文图片中移除 ${name}，但正文里还留有引用。请删除那一行，或重新上传同名图片，否则无法发布。` : `已移除正文图片 ${name}，未发布的图片不会提交。`, stillReferenced ? "error" : "ok");
+        setImageStatus(stillReferenced ? t("tray.removedReferenced", { name }) : t("tray.removed", { name }), stillReferenced ? "error" : "ok");
         syncImageControls();
       }
     });
@@ -631,9 +638,9 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
       const action = button.dataset.md; const start = body.selectionStart, end = body.selectionEnd, chosen = body.value.slice(start, end);
       const wraps = { heading: ["## ", ""], bold: ["**", "**"], italic: ["*", "*"], quote: ["> ", ""] };
       let inserted;
-      if (wraps[action]) inserted = `${wraps[action][0]}${chosen || (action === "heading" ? "小标题" : action === "quote" ? "记下一句喜欢的话" : "强调这一句")}${wraps[action][1]}`;
-      else if (action === "list") inserted = chosen ? chosen.split("\n").map((line) => `- ${line}`).join("\n") : "- 第一件小事\n- 第二件小事";
-      else if (action === "link") inserted = `[${chosen || "文字"}](https://)`;
+      if (wraps[action]) inserted = `${wraps[action][0]}${chosen || (action === "heading" ? t("toolbar.defaultHeading") : action === "quote" ? t("toolbar.defaultQuote") : t("toolbar.defaultEmphasis"))}${wraps[action][1]}`;
+      else if (action === "list") inserted = chosen ? chosen.split("\n").map((line) => `- ${line}`).join("\n") : `- ${t("toolbar.defaultFirstItem")}\n- ${t("toolbar.defaultSecondItem")}`;
+      else if (action === "link") inserted = `[${chosen || t("toolbar.defaultLinkText")}](https://)`;
       else if (action === "divider") inserted = "\n---\n";
       else return;
       const replacement = action === "divider" ? `\n${inserted.trim()}\n` : inserted;
@@ -653,11 +660,11 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
       const ok = saveDraft();
       clearTimeout(draftTimer);
       newBtn.classList.toggle("is-saved", ok);
-      newBtn.innerHTML = ok ? `${icon("check")}草稿已保存` : `${icon("pen")}存储失败`;
+      newBtn.innerHTML = ok ? `${icon("check")}${esc(t("editor.saved"))}` : `${icon("pen")}${esc(t("editor.saveFailed"))}`;
       draftTimer = setTimeout(() => {
         if (!newBtn.isConnected) return;
         newBtn.classList.remove("is-saved");
-        newBtn.innerHTML = `${icon("pen")}存储为草稿`;
+        newBtn.innerHTML = `${icon("pen")}${esc(t("editor.saveDraft"))}`;
       }, 2000);
     });
 
@@ -671,8 +678,8 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
     function createVerifyPanel() {
       const wrap = document.createElement("div");
       wrap.className = "pocket-verify"; wrap.dataset.verify = "";
-      const waiting = remote ? "正在等待 GitHub Actions 构建部署并核对…" : "正在等待 Hugo 重建并核对…";
-      wrap.innerHTML = `<div class="pocket-verify-head"><strong>发布验证</strong><span class="pocket-verify-state is-pending" data-verify-state><span class="pocket-spinner"></span>正在验证…</span></div><ul class="pocket-verify-list" data-verify-list></ul><div class="pocket-verify-foot"><span data-verify-time>${waiting}</span><button type="button" data-verify-again>${icon("refresh")}重新验证</button></div>`;
+      const waiting = remote ? t("verify.waitingRemote") : t("verify.waitingHugo");
+      wrap.innerHTML = `<div class="pocket-verify-head"><strong>${esc(t("verify.title"))}</strong><span class="pocket-verify-state is-pending" data-verify-state><span class="pocket-spinner"></span>${esc(t("verify.verifying"))}</span></div><ul class="pocket-verify-list" data-verify-list></ul><div class="pocket-verify-foot"><span data-verify-time>${esc(waiting)}</span><button type="button" data-verify-again>${icon("refresh")}${esc(t("verify.again"))}</button></div>`;
       return wrap;
     }
     const fmtTime = (date = new Date()) => date.toLocaleTimeString("zh-CN", { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -682,17 +689,17 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
       if (panel._running) return;
       panel._running = true;
       const state = $("[data-verify-state]", panel), list = $("[data-verify-list]", panel), time = $("[data-verify-time]", panel), again = $("[data-verify-again]", panel);
-      state.className = "pocket-verify-state is-pending"; state.innerHTML = `<span class="pocket-spinner"></span>正在验证…`;
-      again.disabled = true; time.textContent = remote ? "正在等待 GitHub Actions 构建部署并核对…" : "正在等待页面重建并核对…";
+      state.className = "pocket-verify-state is-pending"; state.innerHTML = `<span class="pocket-spinner"></span>${esc(t("verify.verifying"))}`;
+      again.disabled = true; time.textContent = remote ? t("verify.waitingRemote") : t("verify.waitingPage");
       let result;
       try { result = await call(urls.verify, { method: "POST", body: { id: verifyId }, timeout: 45000 }); }
       finally { panel._running = false; again.disabled = false; }
       if (!result.ok || result.data?.ok === false) {
         panel._tries = 0;
-        state.className = "pocket-verify-state is-failed"; state.textContent = "验证未完成";
-        const msg = needsLogin(result) ? (remote ? "Access 登录已过期，请重新登录后再试。" : "验证会话已过期，请重新验证后再试。") : requestErrorText(result);
+        state.className = "pocket-verify-state is-failed"; state.textContent = t("verify.incomplete");
+        const msg = needsLogin(result) ? (remote ? t("verify.sessionExpiredAccess") : t("verify.sessionExpiredLocal")) : requestErrorText(result);
         list.innerHTML = `<li class="pocket-verify-item is-fail"><span class="pocket-verify-mark">!</span><span><span class="pocket-verify-label">${esc(msg)}</span></span></li>`;
-        time.textContent = `核对时间 ${fmtTime()}`; return;
+        time.textContent = t("verify.checkedAt", { time: fmtTime() }); return;
       }
       const data = result.data; const checks = Array.isArray(data.checks) ? data.checks : [];
       list.innerHTML = checks.map((check) => {
@@ -704,20 +711,20 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
         clearTimeout(panel._timer);
         panel._tries = (panel._tries || 0) + 1;
         if (panel._tries <= VERIFY_MAX_TRIES) {
-          state.className = "pocket-verify-state is-pending"; state.innerHTML = `<span class="pocket-spinner"></span>${remote ? "构建部署中…" : "等待重建…"}`;
-          time.textContent = `正在等待${remote ? " GitHub Actions 构建部署" : "页面重建"} · 第 ${panel._tries} 次检查 · ${fmtTime()}`;
+          state.className = "pocket-verify-state is-pending"; state.innerHTML = `<span class="pocket-spinner"></span>${esc(remote ? t("verify.buildingDeploying") : t("verify.rebuilding"))}`;
+          time.textContent = t("verify.progress", { phase: remote ? t("verify.phaseRemote") : t("verify.phaseLocal"), n: panel._tries, time: fmtTime() });
           panel._timer = setTimeout(() => { if (panel.isConnected) runVerify(panel, verifyId); }, 4000);
         } else {
-          state.className = "pocket-verify-state is-failed"; state.textContent = "等待超时";
-          time.textContent = `已等待较长时间，可点击「重新验证」继续检查 · ${fmtTime()}`;
+          state.className = "pocket-verify-state is-failed"; state.textContent = t("verify.timedOut");
+          time.textContent = t("verify.timedOutDetail", { time: fmtTime() });
         }
         return;
       }
       clearTimeout(panel._timer);
       panel._tries = 0;
-      if (data.verified) { state.className = "pocket-verify-state is-passed"; state.textContent = "✓ 全部通过"; }
-      else { state.className = "pocket-verify-state is-failed"; state.textContent = "有待确认项"; }
-      time.textContent = `核对时间 ${fmtTime()} · 共 ${checks.length} 项`;
+      if (data.verified) { state.className = "pocket-verify-state is-passed"; state.textContent = t("verify.allPassed"); }
+      else { state.className = "pocket-verify-state is-failed"; state.textContent = t("verify.needsAttention"); }
+      time.textContent = t("verify.checkedSummary", { time: fmtTime(), count: checks.length });
     }
     function attachVerify(slot, verifyId) {
       const panel = createVerifyPanel(); slot.append(panel);
@@ -730,7 +737,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
       if (demo) {
         disarmPublish(); clearErrors(); clearResult();
         resultBox.className = "publish-result is-demo";
-        resultBox.innerHTML = `<strong>演示模式 · 无法发布文章</strong><p>当前演示站没有配置 Cloudflare Access、Worker 与 GitHub App，写作台只展示界面与编辑体验，不会向任何仓库提交内容。</p>`;
+        resultBox.innerHTML = `<strong>${esc(t("demo.publishTitle"))}</strong><p>${esc(t("demo.publishBody"))}</p>`;
         resultBox.hidden = false;
         return;
       }
@@ -747,7 +754,7 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
         clearErrors();
         publishBtn.dataset.armed = "1";
         publishBtn.classList.add("is-armed");
-        label.textContent = "再次点击确认发布";
+        label.textContent = t("editor.armed");
         clearTimeout(publishTimer);
         publishTimer = setTimeout(disarmPublish, 6000);
         return;
@@ -756,19 +763,19 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
       delete publishBtn.dataset.armed;
       publishBtn.classList.remove("is-armed");
       clearErrors(); saveDraft(); clearResult();
-      setBusy(true); label.textContent = "正在发布…";
+      setBusy(true); label.textContent = t("editor.publishing");
       let result;
       try { result = await call(urls.publish, { method: "POST", body: payload, timeout: 90000 }); } finally { setBusy(false); }
       if (result.ok && result.data?.ok && result.data.post) { success(result.data); return; }
       if (needsLogin(result)) {
-        label.textContent = "发布文章"; publishBtn.style.opacity = "";
+        label.textContent = t("editor.publish"); publishBtn.style.opacity = "";
         try { if (localStorage.getItem(STUDIO_KEY)) { /* draft kept */ } } catch { /* ignore */ }
-        showLogin("访问权限已过期，请重新通过 Cloudflare Access 验证。草稿仍保存在当前浏览器中，重新登录后会恢复。");
+        showLogin(t("publish.sessionExpiredFlash"));
         return;
       }
       resultBox.className = "publish-result is-failed";
-      resultBox.innerHTML = `<strong>文章没有发布。</strong><p>${esc(requestErrorText(result))}</p><p>正文、封面与图片仍保存在当前页面和浏览器草稿中，不会丢失。</p><div class="publish-result-links">${link(urls.admin, "重新打开写作台", "arrowRight")}</div>`;
-      resultBox.hidden = false; label.textContent = "发布文章"; publishBtn.style.opacity = "";
+      resultBox.innerHTML = `<strong>${esc(t("publish.failedTitle"))}</strong><p>${esc(requestErrorText(result))}</p><p>${esc(t("publish.failedKeep"))}</p><div class="publish-result-links">${link(urls.admin, t("publish.reopen"), "arrowRight")}</div>`;
+      resultBox.hidden = false; label.textContent = t("editor.publish"); publishBtn.style.opacity = "";
       const errField = result.data?.error?.field;
       if (errField) { const target = $(`#post-${errField}`, root); if (target) target.setAttribute("aria-invalid", "true"); if (errField === "slug") slug.setAttribute("aria-invalid", "true"); }
       if (result.status === 409) slug.setAttribute("aria-invalid", "true");
@@ -783,23 +790,23 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
       queueStoreMedia([], null);
       model = fresh(); title.value = ""; slug.value = ""; description.value = ""; tags.value = ""; body.value = "";
       setImageStatus(""); renderTray(); renderCover(); setMode("write"); refreshPreview(); setBusy(false);
-      label.textContent = "已发布"; publishBtn.style.opacity = ".55";
-      newBtn.classList.remove("is-saved"); newBtn.innerHTML = `${icon("pen")}存储为草稿`;
-      const bits = [`位置 <code>${esc(post.path)}</code>`];
-      if (post.cover) bits.push(`封面 <code>${esc(post.cover)}</code>`);
-      bits.push(`正文图片 ${post.imageCount || 0} 张`);
-      if (post.commitSha) bits.push(`提交 <code>${esc(String(post.commitSha).slice(0, 7))}</code>`);
-      const deployMessage = data.deployment?.message || "已提交到 GitHub，GitHub Actions 正在构建并部署站点；部署完成后可通过下方验证确认页面已上线。";
+      label.textContent = t("editor.published"); publishBtn.style.opacity = ".55";
+      newBtn.classList.remove("is-saved"); newBtn.innerHTML = `${icon("pen")}${esc(t("editor.saveDraft"))}`;
+      const bits = [`${esc(t("success.location"))} <code>${esc(post.path)}</code>`];
+      if (post.cover) bits.push(`${esc(t("success.cover"))} <code>${esc(post.cover)}</code>`);
+      bits.push(t("success.bodyImages", { count: post.imageCount || 0 }));
+      if (post.commitSha) bits.push(`${esc(t("success.commit"))} <code>${esc(String(post.commitSha).slice(0, 7))}</code>`);
+      const deployMessage = data.deployment?.message || t("success.deployMessage");
       resultBox.className = "publish-result";
-      resultBox.innerHTML = `<strong>${icon("check")} 文章已发布。</strong><p>${esc(deployMessage)}</p><p>${bits.join(" · ")}</p><div class="publish-result-links">${link(safeHref(post.url), "查看文章", "arrowUpRight")}${link(urls.admin, "刷新写作台", "arrowRight")}</div><div data-verify-slot style="margin-top:8px"></div>`;
+      resultBox.innerHTML = `<strong>${icon("check")} ${esc(t("success.title"))}</strong><p>${esc(deployMessage)}</p><p>${bits.join(" · ")}</p><div class="publish-result-links">${link(safeHref(post.url), t("success.viewPost"), "arrowUpRight")}${link(urls.admin, t("success.refresh"), "arrowRight")}</div><div data-verify-slot style="margin-top:8px"></div>`;
       resultBox.hidden = false;
       const slot = $("[data-verify-slot]", resultBox);
       if (data.verifyId) attachVerify(slot, data.verifyId);
-      else slot.innerHTML = `<p>本次发布没有返回验证编号。</p>`;
+      else slot.innerHTML = `<p>${esc(t("success.noVerifyId"))}</p>`;
     }
 
     refreshPreview(); renderTray(); renderCover(); setBusy(false);
-    if (restored) setImageStatus("已恢复上次未发布的草稿（含封面与图片）。", "ok");
+    if (restored) setImageStatus(t("image.restoredDraft"), "ok");
     imageStatus?.closest(".editor-card")?.addEventListener("dragstart", (e) => { if (e.target.closest(".image-tray")) e.preventDefault(); });
     if (location.hash === "#compose") title.focus({ preventScroll: true });
   }
