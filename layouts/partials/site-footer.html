@@ -1,6 +1,9 @@
 <footer class="site-footer">
     <p>
-        &copy; {{ now.Year }} {{ .Site.Title }}
-        {{ with .Site.Copyright }} - {{ . }}{{ end }}
+        {{- if templates.Exists "partials/pocket-studio/footer-link.html" -}}
+            {{ partial "pocket-studio/footer-link.html" . }}
+        {{- else -}}
+            &copy; {{ now.Year }} {{ .Site.Title }}{{ with .Site.Copyright }} - {{ . }}{{ end }}
+        {{- end -}}
     </p>
 </footer>

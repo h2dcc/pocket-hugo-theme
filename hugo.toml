@@ -2,3 +2,30 @@
   [module.hugoVersion]
     extended = true
     min = "0.149.0"
+
+  # Core theme mounts
+  [[module.mounts]]
+    source = "layouts"
+    target = "layouts"
+
+  [[module.mounts]]
+    source = "assets"
+    target = "assets"
+
+  [[module.mounts]]
+    source = "static"
+    target = "static"
+
+  [[module.mounts]]
+    source = "i18n"
+    target = "i18n"
+
+  # pocket-studio plugin: an independent, removable authoring plugin.
+  # Remove the two plugin mounts below (and the tiny hook partials) to uninstall.
+  [[module.mounts]]
+    source = "plugins/pocket-studio/layouts"
+    target = "layouts"
+
+  [[module.mounts]]
+    source = "plugins/pocket-studio/assets"
+    target = "assets"

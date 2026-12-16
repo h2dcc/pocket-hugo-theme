@@ -261,7 +261,7 @@ copyright = "MIT licensed demo content"
 
     [params.comments.twikoo]
       # 示例站这里使用的是演示服务地址。你自己的站点请申请并替换成自己的 Twikoo 服务 URL。
-      envId = "https://twikoo.fosu.ccc"
+      envId = "https://twikoo.fosu.cc"
       # region = ""
       lang = "en-US"
       # 这里固定成 "theme" 只是为了复用示例评论数据。

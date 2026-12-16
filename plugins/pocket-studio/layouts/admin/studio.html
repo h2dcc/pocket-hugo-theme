@@ -1,0 +1,95 @@
+{{ define "body-class" }}template-admin pocket-studio-body{{ end }}
+
+{{ define "main" }}
+{{- $cfg := .Site.Params.pocketStudio | default dict -}}
+{{- $enabled := and $cfg.enabled $cfg.repo -}}
+{{- $author := $cfg.authorName | default .Site.Params.author | default site.Title -}}
+{{- $authorEmail := $cfg.authorEmail | default "pocket-studio@users.noreply.github.com" -}}
+{{- $categories := $cfg.categories | default (slice "未分类") -}}
+{{- $brandMark := $cfg.brandMark | default "S" -}}
+{{- with resources.Get "pocket-studio/studio.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+{{- end }}
+<div class="pocket-studio-page"
+     data-pocket-studio
+     data-home="{{ site.Home.RelPermalink }}"
+     data-author="{{ $author }}"
+     data-author-email="{{ $authorEmail }}"
+     data-brand-mark="{{ $brandMark }}"
+     data-session-url="{{ "admin/api/session" | relURL }}"
+     data-publish-url="{{ "admin/api/publish" | relURL }}"
+     data-verify-url="{{ "admin/api/verify" | relURL }}"
+     data-talks-url="{{ "talks/" | relURL }}"
+     data-admin-url="{{ "admin/" | relURL }}"
+     data-repo="{{ $cfg.repo }}"
+     data-branch="{{ $cfg.branch | default "main" }}"
+     data-workflow="{{ $cfg.workflow | default "deploy.yml" }}"
+     data-worker-base="{{ $cfg.workerBase | default "" }}"
+     data-site-base-url="{{ $cfg.siteBaseUrl | default .Site.BaseURL }}"
+     data-categories="{{ delimit $categories "," }}"
+     data-site-title="{{ site.Title }}"
+     data-language="{{ .Site.Language.Lang }}">
+  <noscript><div class="pocket-studio-note">写作台需要启用 JavaScript 才能使用。</div></noscript>
+  {{- if $enabled }}
+  <div id="pocket-studio-root" class="pocket-studio-root">
+    <div class="pocket-studio-splash">
+      <div class="pocket-studio-brand">
+        <span class="pocket-mark" aria-hidden="true">{{ $brandMark }}</span>
+        <div><strong>{{ site.Title }} <i>/</i> 写作台</strong><span>STUDIO · {{ site.Title }} · 写作台</span></div>
+      </div>
+      <div class="pocket-studio-splash-card">
+        <span class="pocket-spinner" aria-hidden="true"></span>
+        <div><h1>正在验证访问权限…</h1><p>验证通过后才会加载文章写作台。</p></div>
+      </div>
+      <a class="pocket-studio-back" href="{{ site.Home.RelPermalink }}">← 返回{{ site.Title }}首页</a>
+    </div>
+  </div>
+  {{- else }}
+  <div class="pocket-studio-note">
+    写作台尚未启用。请在站点 <code>hugo.toml</code> 的 <code>[params.pocketStudio]</code> 中设置
+    <code>enabled = true</code> 与 <code>repo = "owner/repo"</code>。
+  </div>
+  {{- end }}
+</div>
+{{ end }}
+
+{{ define "head-extra" }}
+<meta name="robots" content="noindex, nofollow, noarchive">
+{{ end }}
+
+{{ define "right-sidebar" }}{{ end }}
+
+{{ define "scripts" }}
+{{- $cfg := .Site.Params.pocketStudio | default dict -}}
+{{- if and $cfg.enabled $cfg.repo }}
+{{- $js := resources.Get "pocket-studio/studio.js" | js.Build (dict "targetPath" "pocket-studio/studio.js" "target" "es2020" "minify" true) | fingerprint }}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+<script>
+  // 兜底提示：如果写作台脚本在 6 秒内没有接管页面（脚本 404 / 校验失败 / 旧缓存），
+  // 把静态占位文案换成可操作的提示，避免一直停在“正在验证访问权限…”。
+  (function () {
+    window.setTimeout(function () {
+      if (window.__pocketStudioBooted) return;
+      var root = document.getElementById("pocket-studio-root");
+      if (!root) return;
+      var card = root.querySelector(".pocket-studio-splash-card p");
+      if (!card) return;
+      card.textContent = window.__pocketStudioLoaded
+        ? "写作台脚本已加载，但初始化失败。请强制刷新页面（Ctrl/⌘ + Shift + R）；若仍不行，请打开浏览器控制台查看报错。"
+        : "写作台脚本没有加载成功，可能是浏览器缓存了旧页面或网络中断。请点击下方按钮强制刷新，或用无痕窗口打开。";
+      if (!window.__pocketStudioLoaded) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "primary-btn";
+        btn.style.marginTop = "12px";
+        btn.textContent = "强制刷新页面";
+        btn.addEventListener("click", function () {
+          location.replace(location.pathname + "?r=" + Date.now());
+        });
+        card.parentNode.appendChild(btn);
+      }
+    }, 6000);
+  })();
+</script>
+{{- end }}
+{{ end }}

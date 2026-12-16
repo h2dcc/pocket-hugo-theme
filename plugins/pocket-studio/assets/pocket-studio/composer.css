@@ -1,0 +1,166 @@
+/* pocket-studio plugin · Talk composer (shown above /talks after verification)
+   Mirrors the theme's .post-card--moment card and follows every palette,
+   light/dark scheme and the Minimal mode (flat warm cards, input styling). */
+
+html body .pocket-composer-mount[hidden] { display: none !important; }
+html body .pocket-composer-mount {
+  --pocket-success: #2f7d5b;
+  --pocket-success-bg: color-mix(in srgb, var(--pocket-success) 12%, var(--card));
+  --pocket-warn: #9a6a1f;
+  --pocket-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  display: block;
+  margin: 0 0 28px;
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: 1.5rem;
+  line-height: 1.75;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+html[data-theme="dark"] body .pocket-composer-mount {
+  --pocket-success: #7ed0a6;
+  --pocket-warn: #e0b060;
+}
+html body .pocket-composer-mount *,
+html body .pocket-composer-mount *::before,
+html body .pocket-composer-mount *::after { box-sizing: border-box; }
+html body .pocket-composer-mount button,
+html body .pocket-composer-mount input,
+html body .pocket-composer-mount textarea { font-family: inherit; color: inherit; margin: 0; }
+html body .pocket-composer-mount button { cursor: pointer; }
+html body .pocket-composer-mount a { border-bottom: 0; text-decoration: none; color: inherit; }
+html body .pocket-composer-mount .pocket-talk-icon { width: 15px; height: 15px; flex: none; display: inline-block; vertical-align: middle; }
+
+/* Same geometry as the theme's .post-card--moment */
+html body .pocket-composer-mount .pocket-talk-card {
+  padding: 22px 24px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow);
+}
+html body .pocket-composer-mount .pocket-talk-head { display: flex; align-items: center; gap: 11px; margin-bottom: 13px; }
+html body .pocket-composer-mount .pocket-talk-avatar { width: 38px; height: 38px; flex: none; border-radius: 50%; overflow: hidden; border: 1px solid var(--border); background: var(--card-muted); }
+html body .pocket-composer-mount .pocket-talk-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0; }
+html body .pocket-composer-mount .pocket-talk-head-text { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+html body .pocket-composer-mount .pocket-talk-head-text strong { font-family: inherit; font-weight: 800; font-size: 1.55rem; line-height: 1.5; color: var(--text); }
+html body .pocket-composer-mount .pocket-talk-head-text span { font-size: 1.15rem; line-height: 1.6; color: var(--text-soft); }
+html body .pocket-composer-mount .pocket-talk-close { margin-left: auto; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 1px solid var(--border); border-radius: 999px; background: var(--card-muted); color: var(--text-soft); }
+html body .pocket-composer-mount .pocket-talk-close:hover { border-color: var(--accent); color: var(--accent); }
+html body .pocket-composer-mount .pocket-talk-form { display: flex; flex-direction: column; gap: 9px; }
+html body .pocket-composer-mount .pocket-talk-title { width: 100%; height: 44px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--text); padding: 0 13px; font-family: inherit; font-weight: 700; font-size: 1.8rem; line-height: 1.5; outline: none; transition: border-color .2s, box-shadow .2s; }
+html body .pocket-composer-mount .pocket-talk-body { width: 100%; min-height: 104px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--text); padding: 10px 13px; font-family: inherit; font-weight: 400; font-size: 1.55rem; line-height: 1.85; resize: vertical; outline: none; transition: border-color .2s, box-shadow .2s; }
+html body .pocket-composer-mount .pocket-talk-title::placeholder,
+html body .pocket-composer-mount .pocket-talk-body::placeholder { color: var(--text-soft); opacity: .78; font-weight: 400; }
+html body .pocket-composer-mount .pocket-talk-title:focus,
+html body .pocket-composer-mount .pocket-talk-body:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+html body .pocket-composer-mount [aria-invalid="true"] { border-color: var(--danger) !important; }
+html body .pocket-composer-mount .pocket-talk-images { display: flex; flex-direction: column; gap: 8px; }
+html body .pocket-composer-mount .pocket-talk-image-list { display: flex; flex-wrap: wrap; gap: 8px; }
+html body .pocket-composer-mount .pocket-talk-image-list[hidden] { display: none; }
+html body .pocket-composer-mount .pocket-talk-image-item { position: relative; width: 62px; height: 62px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--card-muted); }
+html body .pocket-composer-mount .pocket-talk-image-item img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0; }
+html body .pocket-composer-mount .pocket-talk-image-remove { position: absolute; top: 2px; right: 2px; width: 19px; height: 19px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(15, 22, 35, .72); color: #fff; padding: 0; }
+html body .pocket-composer-mount .pocket-talk-image-remove svg { width: 11px; height: 11px; }
+html body .pocket-composer-mount .pocket-talk-image-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+html body .pocket-composer-mount .pocket-talk-pick { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--card-muted); color: var(--text-soft); font-size: 1.25rem; font-weight: 600; cursor: pointer; }
+html body .pocket-composer-mount .pocket-talk-pick:hover { border-color: var(--accent); color: var(--accent); }
+html body .pocket-composer-mount .pocket-talk-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+html body .pocket-composer-mount .pocket-talk-hint { font-size: 1.15rem; color: var(--text-soft); line-height: 1.7; }
+html body .pocket-composer-mount .pocket-talk-image-status { font-size: 1.25rem; line-height: 1.7; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-muted); color: var(--text-soft); }
+html body .pocket-composer-mount .pocket-talk-image-status[hidden] { display: none; }
+html body .pocket-composer-mount .pocket-talk-image-status[data-kind="error"] { border-color: color-mix(in srgb, var(--danger) 32%, var(--border)); background: color-mix(in srgb, var(--danger) 10%, var(--card)); color: var(--danger); }
+html body .pocket-composer-mount .pocket-talk-image-status[data-kind="ok"] { border-color: color-mix(in srgb, var(--pocket-success) 32%, var(--border)); background: var(--pocket-success-bg); color: var(--pocket-success); }
+html body .pocket-composer-mount .pocket-talk-message { font-size: 1.3rem; line-height: 1.8; padding: 8px 11px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--danger) 32%, var(--border)); background: color-mix(in srgb, var(--danger) 10%, var(--card)); color: var(--danger); }
+html body .pocket-composer-mount .pocket-talk-message[hidden] { display: none; }
+html body .pocket-composer-mount .pocket-talk-message a { color: var(--accent); font-weight: 700; text-decoration: underline; }
+html body .pocket-composer-mount .pocket-talk-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 9px 14px; padding-top: 4px; }
+html body .pocket-composer-mount .pocket-talk-save { font-size: 1.15rem; color: var(--text-soft); line-height: 1.7; }
+html body .pocket-composer-mount .pocket-talk-submit { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 7px 18px; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-contrast, #fff); font-size: 1.35rem; font-weight: 700; letter-spacing: 0; transition: filter .2s, opacity .2s; }
+html body .pocket-composer-mount .pocket-talk-submit:hover { filter: brightness(1.05); }
+html body .pocket-composer-mount .pocket-talk-submit:disabled { opacity: .55; cursor: not-allowed; filter: none; }
+html body .pocket-composer-mount .pocket-talk-submit .pocket-talk-spinner { width: 13px; height: 13px; border: 2px solid color-mix(in srgb, currentColor 36%, transparent); border-top-color: currentColor; border-radius: 50%; display: inline-block; animation: pocket-talk-spin .8s linear infinite; }
+@keyframes pocket-talk-spin { to { transform: rotate(360deg); } }
+html body .pocket-composer-mount .pocket-talk-result { border-radius: 12px; padding: 11px 12px; border: 1px solid color-mix(in srgb, var(--pocket-success) 35%, var(--border)); background: var(--pocket-success-bg); display: flex; flex-direction: column; gap: 5px; font-size: 1.35rem; line-height: 1.8; }
+html body .pocket-composer-mount .pocket-talk-result[hidden] { display: none; }
+html body .pocket-composer-mount .pocket-talk-result.pending { border-color: color-mix(in srgb, var(--pocket-warn) 42%, var(--border)); background: color-mix(in srgb, var(--pocket-warn) 10%, var(--card)); }
+html body .pocket-composer-mount .pocket-talk-result strong { font-size: 1.4rem; color: var(--text); display: flex; align-items: center; gap: 5px; }
+html body .pocket-composer-mount .pocket-talk-result p { margin: 0; font-size: 1.3rem; color: var(--text-soft); line-height: 1.8; }
+html body .pocket-composer-mount .pocket-talk-result a { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); font-weight: 700; font-size: 1.3rem; }
+html body .pocket-composer-mount .pocket-talk-result a:hover { text-decoration: underline; }
+html body .pocket-composer-mount .pocket-talk-result-link { margin-top: 2px; }
+html body .pocket-composer-mount .pocket-talk-reopen { display: flex; justify-content: center; }
+html body .pocket-composer-mount .pocket-talk-reopen button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 18px; border: 1px dashed var(--border); border-radius: 999px; background: var(--card-muted); color: var(--accent); font-size: 1.35rem; font-weight: 700; }
+html body .pocket-composer-mount .pocket-talk-reopen button:hover { border-color: var(--accent); }
+
+/* Verify checklist inside the Talk composer result (same look as /admin) */
+html body .pocket-composer-mount .pocket-verify { margin-top: 4px; padding: 10px 11px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+html body .pocket-composer-mount .pocket-verify-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+html body .pocket-composer-mount .pocket-verify-head strong { font-size: 1.3rem; letter-spacing: 0; color: var(--text); }
+html body .pocket-composer-mount .pocket-verify-state { display: inline-flex; align-items: center; gap: 5px; font-size: 1.15rem; font-weight: 700; border-radius: 999px; padding: 2px 9px; background: var(--card-muted); color: var(--text-soft); }
+html body .pocket-composer-mount .pocket-verify-state.is-pending { color: var(--pocket-warn); }
+html body .pocket-composer-mount .pocket-verify-state.is-passed { color: var(--pocket-success); background: var(--pocket-success-bg); }
+html body .pocket-composer-mount .pocket-verify-state.is-failed { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, var(--card)); }
+html body .pocket-composer-mount .pocket-verify-state .pocket-talk-spinner { width: 11px; height: 11px; border-width: 1.5px; margin: 0; }
+html body .pocket-composer-mount .pocket-verify-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+html body .pocket-composer-mount .pocket-verify-item { display: grid; grid-template-columns: 18px 1fr; gap: 6px; align-items: start; font-size: 1.25rem; line-height: 1.65; }
+html body .pocket-composer-mount .pocket-verify-mark { display: grid; place-items: center; width: 17px; height: 17px; margin-top: 2px; border-radius: 50%; font-size: 1rem; font-weight: 700; background: var(--card-muted); color: var(--text-soft); }
+html body .pocket-composer-mount .pocket-verify-item.is-ok .pocket-verify-mark { background: var(--pocket-success-bg); color: var(--pocket-success); }
+html body .pocket-composer-mount .pocket-verify-item.is-fail .pocket-verify-mark { background: color-mix(in srgb, var(--danger) 12%, var(--card)); color: var(--danger); }
+html body .pocket-composer-mount .pocket-verify-item.is-pending .pocket-verify-mark { background: color-mix(in srgb, var(--pocket-warn) 16%, var(--card)); color: var(--pocket-warn); }
+html body .pocket-composer-mount .pocket-talk-result .pocket-talk-commit { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 5px; background: var(--card-muted); font-family: var(--pocket-mono); font-size: 1.1rem; color: var(--text-soft); }
+html body .pocket-composer-mount .pocket-verify-label { color: var(--text); font-weight: 600; display: block; }
+html body .pocket-composer-mount .pocket-verify-detail { color: var(--text-soft); font-size: 1.15rem; line-height: 1.7; display: block; overflow-wrap: anywhere; }
+html body .pocket-composer-mount .pocket-verify-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 1.15rem; color: var(--text-soft); }
+html body .pocket-composer-mount .pocket-verify-foot button { border: 1px solid var(--border); border-radius: 8px; background: var(--card-muted); color: var(--text-soft); font-size: 1.15rem; font-weight: 600; padding: 4px 10px; }
+html body .pocket-composer-mount .pocket-verify-foot button:hover { border-color: var(--accent); color: var(--accent); }
+html body .pocket-composer-mount .pocket-verify-foot button:disabled { opacity: .55; cursor: wait; }
+
+/* --------------------------------------------------------------------------
+   Minimal mode: flat warm card, narrow column and minimal input styling.
+   -------------------------------------------------------------------------- */
+html[data-min="true"] body .pocket-composer-mount {
+  margin: 0 0 1.4rem;
+  color: var(--body-text);
+  font-size: 1.5rem;
+  line-height: 1.7;
+}
+html[data-min="true"] body .pocket-composer-mount .pocket-talk-card {
+  padding: 14px 16px;
+  border: 1px solid var(--moment-border);
+  border-radius: 8px;
+  background: var(--moment-bg);
+  box-shadow: 0 3px 10px rgba(var(--shadow-color), var(--shadow-opacity-heavy));
+}
+html[data-min="true"] body .pocket-composer-mount .pocket-talk-head-text strong { font-weight: 900; color: var(--heading-text); }
+html[data-min="true"] body .pocket-composer-mount .pocket-talk-title,
+html[data-min="true"] body .pocket-composer-mount .pocket-talk-body {
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--input-bg);
+  color: var(--body-text);
+  font-size: 1.6rem;
+}
+html[data-min="true"] body .pocket-composer-mount .pocket-talk-title { font-weight: 900; }
+html[data-min="true"] body .pocket-composer-mount .pocket-talk-title:focus,
+html[data-min="true"] body .pocket-composer-mount .pocket-talk-body:focus { border-color: var(--border-color); box-shadow: 0 0 0 2px color-mix(in srgb, var(--border-color) 35%, transparent); }
+html[data-min="true"] body .pocket-composer-mount .pocket-talk-avatar,
+html[data-min="true"] body .pocket-composer-mount .pocket-talk-close,
+html[data-min="true"] body .pocket-composer-mount .pocket-talk-image-item,
+html[data-min="true"] body .pocket-composer-mount .pocket-verify { border-color: var(--moment-border); border-radius: 6px; background: transparent; }
+html[data-min="true"] body .pocket-composer-mount .pocket-talk-image-item { background: var(--input-bg); }
+html[data-min="true"] body .pocket-composer-mount .pocket-talk-pick,
+html[data-min="true"] body .pocket-composer-mount .pocket-talk-reopen button,
+html[data-min="true"] body .pocket-composer-mount .pocket-verify-foot button { border-color: var(--border-color); border-radius: 6px; background: transparent; color: var(--body-text); }
+html[data-min="true"] body .pocket-composer-mount .pocket-talk-submit { border-radius: 6px; font-weight: 700; }
+html[data-min="true"] body .pocket-composer-mount .pocket-talk-image-status,
+html[data-min="true"] body .pocket-composer-mount .pocket-talk-message { border-radius: 6px; }
+
+@media (max-width: 767px) {
+  html body .pocket-composer-mount { margin-bottom: 1.6rem; }
+  html body .pocket-composer-mount .pocket-talk-card { padding: 16px 18px; border-radius: 18px; }
+  html body .pocket-composer-mount .pocket-talk-title { font-size: 1.65rem; height: 42px; }
+  html body .pocket-composer-mount .pocket-talk-submit { width: 100%; }
+  html body .pocket-composer-mount .pocket-talk-bottom { flex-direction: column-reverse; align-items: stretch; }
+  html[data-min="true"] body .pocket-composer-mount .pocket-talk-card { padding: 14px 16px; border-radius: 8px; }
+}

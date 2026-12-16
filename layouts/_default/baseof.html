@@ -94,6 +94,7 @@
     {{ range .AlternativeOutputFormats }}
         <link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink | safeURL }}">
     {{ end }}
+    {{ block "head-extra" . }}{{ end }}
 </head>
 <body class="{{ block `body-class` . }}{{ end }}">
     {{ partial "site-header.html" . }}

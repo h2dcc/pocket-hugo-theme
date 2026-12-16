@@ -1,0 +1,32 @@
+{{- $cfg := .Site.Params.pocketStudio | default dict -}}
+{{- if and $cfg.enabled $cfg.repo -}}
+{{- $author := $cfg.authorName | default .Site.Params.author | default site.Title -}}
+{{- $authorEmail := $cfg.authorEmail | default "pocket-studio@users.noreply.github.com" -}}
+{{- $avatar := $cfg.avatar | default "" -}}
+{{- if not $avatar -}}
+    {{- with .Site.Params.sidebar.avatar -}}
+        {{- if and (default true .enabled) .local -}}{{- $avatar = .src -}}{{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- with resources.Get "pocket-studio/composer.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+{{- end }}
+<div id="pocket-talk-composer"
+     class="pocket-composer-mount"
+     hidden
+     data-session-url="{{ "admin/api/session" | relURL }}"
+     data-talk-url="{{ "admin/api/talks" | relURL }}"
+     data-verify-url="{{ "admin/api/verify" | relURL }}"
+     data-admin-url="{{ "admin/" | relURL }}"
+     data-repo="{{ $cfg.repo }}"
+     data-branch="{{ $cfg.branch | default "main" }}"
+     data-workflow="{{ $cfg.workflow | default "deploy.yml" }}"
+     data-site-base-url="{{ $cfg.siteBaseUrl | default .Site.BaseURL }}"
+     data-worker-base="{{ $cfg.workerBase | default "" }}"
+     data-lang="{{ .Language.Lang }}"
+     data-author="{{ $author }}"
+     data-author-email="{{ $authorEmail }}"
+     data-avatar="{{ with $avatar }}{{ . | relURL }}{{ end }}"></div>
+{{- $js := resources.Get "pocket-studio/talk-composer.js" | js.Build (dict "targetPath" "pocket-studio/talk-composer.js" "target" "es2020" "minify" true) | fingerprint }}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+{{- end -}}

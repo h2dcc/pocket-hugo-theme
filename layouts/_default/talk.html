@@ -28,6 +28,11 @@
             {{ with .Description }}<p>{{ . }}</p>{{ end }}
         </header>
 
+        {{- /* pocket-studio plugin hook: verified authors get the Talk composer above the feed. */ -}}
+        {{- if templates.Exists "partials/pocket-studio/talk-composer.html" -}}
+            {{ partial "pocket-studio/talk-composer.html" . }}
+        {{- end -}}
+
         {{ $data := partial "helpers/talks-data.html" . }}
         {{ $moments := $data.moments }}
 

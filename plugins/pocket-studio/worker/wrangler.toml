@@ -1,0 +1,41 @@
+# pocket-studio Worker · Cloudflare Access JWT 校验 + GitHub App 令牌签发
+#
+# 这是开源默认配置模板：部署前把域名、Access 与 GitHub App 参数替换成你自己的
+# （站点专属配置建议保留在站点仓库中，仅通过 `wrangler deploy -c ...` 引用本 Worker）。
+#
+#   1. 填写 [vars] 中的 ACCESS_TEAM_DOMAIN、ACCESS_AUD、ALLOWED_EMAILS、
+#      APP_ID、APP_INSTALLATION_ID、GITHUB_REPO，以及 routes 中的域名
+#   2. 写入私钥 Secret（二选一）：
+#        npx wrangler secret put APP_PRIVATE_KEY_B64   # base64 单行，推荐
+#        npx wrangler secret put APP_PRIVATE_KEY       # 直接粘贴 PEM
+#   3. cd worker && npx wrangler deploy
+#
+# 路由必须挂在站点域名下、且被 Cloudflare Access 的 /admin 与 /admin/* 覆盖。
+
+name = "pocket-studio"
+main = "worker.js"
+compatibility_date = "2025-06-01"
+workers_dev = false
+
+routes = [
+  { pattern = "example.com/admin/api/*", zone_name = "example.com" }
+]
+
+[vars]
+# Cloudflare Zero Trust → Settings → Custom Pages 里的团队域名，
+# 形如 "your-team.cloudflareaccess.com"（只填团队名时自动补后缀）
+ACCESS_TEAM_DOMAIN = "your-team.cloudflareaccess.com"
+# Zero Trust → Access → Applications → 该应用 → Overview 里的 Application Audience (AUD) Tag
+ACCESS_AUD = "REPLACE_WITH_ACCESS_AUD"
+# 允许进入写作台的 Access 邮箱（逗号分隔，不区分大小写）
+ALLOWED_EMAILS = "author@example.com"
+# GitHub App（需已安装到下方仓库，权限：Contents 读写、Actions 只读）
+APP_ID = "REPLACE_WITH_APP_ID"
+APP_INSTALLATION_ID = "REPLACE_WITH_INSTALLATION_ID"
+# 可选：仅用于令牌响应里回显仓库名
+GITHUB_REPO = "owner/repo"
+
+# 本地开发（仅 .dev.vars 使用，千万不要写进线上 [vars]）：
+# DEV_BYPASS = "1"
+# DEV_EMAIL = "author@example.com"
+# DEV_ORIGINS = "http://localhost:1313,http://127.0.0.1:1313"
