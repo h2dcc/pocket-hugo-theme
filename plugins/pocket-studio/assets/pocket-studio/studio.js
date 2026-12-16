@@ -472,8 +472,8 @@ import { optimizeImageFile } from "./lib/optimize-image.js";
     };
     const setBusy = (value) => {
       busy = value;
-      $("input, select, textarea, button", form).forEach((el) => { el.disabled = value; });
-      $(".editor-tab, .md-tool, [data-cover-choose], [data-cover-remove], [data-image-trigger]", root).forEach((el) => { el.disabled = value; });
+      $$("input, select, textarea, button", form).forEach((el) => { el.disabled = value; });
+      $$(".editor-tab, .md-tool, [data-cover-choose], [data-cover-remove], [data-image-trigger]", root).forEach((el) => { el.disabled = value; });
       newBtn.disabled = value; publishBtn.disabled = value || successLock;
       uploadControls?.classList.toggle("is-disabled", value || imageWorking); fileInput.disabled = value || imageWorking;
     };
