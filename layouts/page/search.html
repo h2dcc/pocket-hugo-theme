@@ -19,7 +19,7 @@
 {{ end }}
 
 {{ define "scripts" }}
-    {{ with resources.Get "js/search.js" }}
+    {{ with resources.Get "js/search.js" | fingerprint }}
         <script src="{{ .RelPermalink }}" defer></script>
     {{ end }}
 {{ end }}

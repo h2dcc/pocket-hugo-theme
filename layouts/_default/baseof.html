@@ -83,7 +83,7 @@
         (resources.Get "css/extensions/syntax.css")
         (resources.Get "css/min.css")
     }}
-    {{ with $styles | resources.Concat "css/main.css" }}
+    {{ with $styles | resources.Concat "css/main.css" | fingerprint }}
         {{ if $.Site.Params.viewTransitions }}
             <link rel="preload" href="{{ .RelPermalink }}" as="style">
         {{ end }}
@@ -113,7 +113,7 @@
 
     {{ partial "site-footer.html" . }}
 
-    {{ with resources.Get "js/main.js" }}
+    {{ with resources.Get "js/main.js" | fingerprint }}
         <script src="{{ .RelPermalink }}" defer></script>
     {{ end }}
     {{ partial "helpers/extensions.html" (dict "Page" . "ScriptsOnly" true) }}

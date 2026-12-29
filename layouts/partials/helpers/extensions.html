@@ -11,12 +11,12 @@
 
 {{- if not $scriptsOnly -}}
     {{- if $enableMermaid -}}
-        {{- with resources.Get "css/extensions/mermaid.css" -}}
+        {{- with resources.Get "css/extensions/mermaid.css" | fingerprint -}}
             <link rel="stylesheet" href="{{ .RelPermalink }}">
         {{- end -}}
     {{- end -}}
     {{- if $enableKatex -}}
-        {{- with resources.Get "css/extensions/katex.css" -}}
+        {{- with resources.Get "css/extensions/katex.css" | fingerprint -}}
             <link rel="stylesheet" href="{{ .RelPermalink }}">
         {{- end -}}
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
