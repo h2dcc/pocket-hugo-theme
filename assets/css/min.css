@@ -1086,3 +1086,5 @@ html[data-min="true"] .header-tools { gap: 6px; }
 
 html[data-min="true"] .project-card { padding: 16px 18px; border-color: var(--moment-border); border-left-width: 4px; border-radius: 16px; background: var(--moment-bg); }
 html[data-min="true"] .project-card__title { font-size: 1.9rem; }
+html[data-min="true"] .project-card__title a,
+html[data-min="true"] .project-card__actions a { text-decoration: none; }
