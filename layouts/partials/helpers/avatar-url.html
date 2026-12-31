@@ -1,0 +1,7 @@
+{{- $avatar := "/img/logo-default.svg" | relURL -}}
+{{- with .Site.Params.sidebar.avatar -}}
+    {{- if and (default true .enabled) .src -}}
+        {{- $avatar = .src | relURL -}}
+    {{- end -}}
+{{- end -}}
+{{- return $avatar -}}

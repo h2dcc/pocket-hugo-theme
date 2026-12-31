@@ -1,16 +1,9 @@
 <header class="site-header">
     <div class="site-header__inner">
         <div class="site-brand">
-            {{ $avatar := "/img/logo-default.svg" | relURL }}
-            {{ with .Site.Params.sidebar.avatar }}
-                {{ if and (default true .enabled) .local }}
-                    {{ $avatar = .src | relURL }}
-                {{ end }}
-            {{ end }}
-
-            {{ with $avatar }}
-                <a class="site-brand__avatar" href="{{ $.Site.Home.RelPermalink }}">
-                    <img src="{{ . }}" alt="{{ $.Site.Title }}">
+            {{ with partial "helpers/avatar-url.html" . }}
+                <a class="site-brand__avatar" href="{{ $.Site.Home.RelPermalink }}" aria-label="{{ $.Site.Title }}">
+                    <img src="{{ . }}" alt="" fetchpriority="high" decoding="async">
                 </a>
             {{ end }}
 
