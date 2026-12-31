@@ -779,19 +779,25 @@ html[data-min="true"] .header-tool--min svg:last-of-type { display: inline-block
 }
 .article-content table {
   display: block;
-  width: 100%;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
   overflow-x: auto;
   border-collapse: collapse;
   -webkit-overflow-scrolling: touch;
   border-spacing: 0;
-  border-radius: 14px;
 }
 .article-content th,
 .article-content td {
-  padding: 0.95rem 1.1rem;
+  padding: 0.8rem 1.1rem;
   border: 1px solid var(--border);
+  text-align: center;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+.article-content th:first-child,
+.article-content td:first-child {
   text-align: left;
-  vertical-align: top;
 }
 .article-content th {
   background: color-mix(in srgb, var(--card-muted) 92%, #fff 8%);

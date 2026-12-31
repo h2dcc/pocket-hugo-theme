@@ -3,7 +3,6 @@
 {{ define "main" }}
     <section class="search-page">
         <header class="section-head">
-            <p class="section-head__eyebrow">Search</p>
             <h1>{{ .Title }}</h1>
         </header>
 
@@ -19,7 +18,7 @@
 {{ end }}
 
 {{ define "scripts" }}
-    {{ with resources.Get "js/search.js" | fingerprint }}
+    {{ with resources.Get "js/search.js" | minify | fingerprint }}
         <script src="{{ .RelPermalink }}" defer></script>
     {{ end }}
 {{ end }}
