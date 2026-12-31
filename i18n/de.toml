@@ -111,3 +111,12 @@ other = "Tags"
 
 [error.404.message]
 other = "Die angeforderte Seite existiert nicht oder wurde verschoben."
+
+[talk.comments]
+other = "Kommentare"
+
+[talk.allComments]
+other = "Alle Kommentare"
+
+[taxonomy.postCount]
+other = "{{ .Count }} Beiträge"

@@ -111,3 +111,12 @@ other = "Теги"
 
 [error.404.message]
 other = "Запрошенная страница не существует или была перемещена."
+
+[talk.comments]
+other = "Комментарии"
+
+[talk.allComments]
+other = "Все комментарии"
+
+[taxonomy.postCount]
+other = "{{ .Count }} записей"

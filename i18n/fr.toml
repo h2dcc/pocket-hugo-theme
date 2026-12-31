@@ -81,3 +81,12 @@ other = "Étiquettes"
 
 [error.404.message]
 other = "La page demandée n'existe pas ou a peut-être été déplacée."
+
+[talk.comments]
+other = "Commentaires"
+
+[talk.allComments]
+other = "Tous les commentaires"
+
+[taxonomy.postCount]
+other = "{{ .Count }} articles"

@@ -81,3 +81,12 @@ other = "タグ"
 
 [error.404.message]
 other = "お探しのページは存在しないか、移動された可能性があります。"
+
+[talk.comments]
+other = "コメント"
+
+[talk.allComments]
+other = "すべてのコメント"
+
+[taxonomy.postCount]
+other = "{{ .Count }} 件"

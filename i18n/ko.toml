@@ -111,3 +111,12 @@ other = "태그"
 
 [error.404.message]
 other = "요청한 페이지가 없거나 이동되었을 수 있습니다."
+
+[talk.comments]
+other = "댓글"
+
+[talk.allComments]
+other = "전체 댓글"
+
+[taxonomy.postCount]
+other = "{{ .Count }}개 글"

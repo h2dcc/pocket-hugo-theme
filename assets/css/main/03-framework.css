@@ -1457,3 +1457,13 @@ html[data-min="true"] .header-tool--min svg:last-of-type { display: inline-block
 .article-related-inline {
   display: none;
 }
+
+.moment-title { margin: 0; text-align: left; font-size: 1.9rem; font-weight: 700; line-height: 1.45; }
+.moment-title a { color: inherit; text-decoration: none; background-image: none; padding-bottom: 0; }
+.moment-title a:hover { color: var(--accent); }
+.post-card--moment { scroll-margin-top: 90px; }
+.moment-actions { display: flex; }
+.moment-comment-btn { padding: 0.35em 1.1em; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text-soft); font-size: 1.3rem; cursor: pointer; }
+.moment-comment-btn:hover, .moment-comment-btn.is-open { color: var(--accent-soft-text); background: var(--accent-soft); border-color: transparent; }
+.moment-comments { margin-top: 6px; }
+.talk-all-comments .moment-actions { justify-content: center; }

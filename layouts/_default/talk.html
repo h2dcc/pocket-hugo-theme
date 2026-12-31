@@ -38,14 +38,20 @@
 
         <div class="post-feed post-feed--moments">
             {{ range sort $moments "time" "desc" }}
-                <article class="post-card post-card--moment">
+                {{ $anchor := printf "t%s" (.time | replaceRE "[^0-9]" "") }}
+                <article class="post-card post-card--moment" id="{{ $anchor }}">
                     <div class="post-card__body">
+                        <h2 class="moment-title"><a href="#{{ $anchor }}">{{ .title }}</a></h2>
                         <div class="post-card__meta">
                             <span>{{ .time }}</span>
                         </div>
                         <div class="article-content moment-content">
                             {{ $.Page.RenderString .content }}
                         </div>
+                        <div class="moment-actions">
+                            <button type="button" class="moment-comment-btn" data-talk-path="{{ $.RelPermalink }}#{{ $anchor }}">{{ T "talk.comments" | default "Comments" }}<span class="moment-comment-count"></span></button>
+                        </div>
+                        <div class="moment-comments" hidden></div>
                     </div>
                 </article>
             {{ else }}
@@ -54,7 +60,67 @@
         </div>
 
         {{ if and .IsPage (not (eq .Params.comments false)) (.Site.Params.comments.enabled) (eq .Site.Params.comments.provider "twikoo") }}
-            {{ partial "comments/twikoo.html" . }}
+            {{ with .Site.Params.comments.twikoo }}
+            <section class="comments-card comments-card--twikoo talk-all-comments">
+                <div class="moment-actions">
+                    <button type="button" class="moment-comment-btn" data-talk-path="{{ $.RelPermalink }}">{{ T "talk.allComments" | default "All comments" }}<span class="moment-comment-count"></span></button>
+                </div>
+                <div class="moment-comments" hidden></div>
+            </section>
+            <script>
+            (function () {
+                var envId = '{{ .envId }}';
+                var jsUrl = '{{ .jsUrl | default "https://cdn.jsdelivr.net/npm/twikoo/dist/twikoo.min.js" }}';
+                var lang = '{{ .lang | default (cond (eq $.Site.Language.Lang "zh-cn") "zh-CN" "en-US") }}';
+                var buttons = Array.prototype.slice.call(document.querySelectorAll('.moment-comment-btn'));
+                var openBtn = null;
+                function loadTwikoo(cb) {
+                    if (window.twikoo) return cb();
+                    var s = document.createElement('script');
+                    s.src = jsUrl; s.onload = cb;
+                    document.head.appendChild(s);
+                }
+                function containerOf(btn) { return btn.closest('.post-card, .talk-all-comments').querySelector('.moment-comments'); }
+                function closeCurrent() {
+                    if (!openBtn) return;
+                    var c = containerOf(openBtn);
+                    c.hidden = true; c.innerHTML = '';
+                    openBtn.classList.remove('is-open');
+                    openBtn = null;
+                }
+                function open(btn) {
+                    closeCurrent();
+                    var c = containerOf(btn);
+                    c.hidden = false;
+                    c.innerHTML = '<div class="moment-tcomment"></div>';
+                    openBtn = btn;
+                    btn.classList.add('is-open');
+                    loadTwikoo(function () {
+                        if (openBtn !== btn) return;
+                        twikoo.init({ envId: envId, el: c.querySelector('.moment-tcomment'), lang: lang, path: btn.dataset.talkPath });
+                    });
+                }
+                buttons.forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        if (openBtn === btn) closeCurrent(); else open(btn);
+                    });
+                });
+                loadTwikoo(function () {
+                    if (!twikoo.getCommentsCount) return;
+                    twikoo.getCommentsCount({ envId: envId, urls: buttons.map(function (b) { return b.dataset.talkPath; }), includeReply: true })
+                        .then(function (res) {
+                            res.forEach(function (item, i) {
+                                if (item.count > 0) buttons[i].querySelector('.moment-comment-count').textContent = ' ' + item.count;
+                            });
+                        }).catch(function () {});
+                });
+                if (location.hash) {
+                    var target = document.querySelector('.moment-comment-btn[data-talk-path$="' + location.hash + '"]');
+                    if (target) open(target);
+                }
+            })();
+            </script>
+            {{ end }}
         {{ end }}
     </article>
 {{ end }}

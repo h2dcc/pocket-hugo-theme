@@ -49,7 +49,7 @@
 
         {{ if $showMeta }}
             <div class="post-card__meta">
-                {{ if and (not $page.Date.IsZero) (ne $page.Kind "term") }}<span>{{ $page.Date | time.Format (or $page.Site.Params.dateFormat.published "2006-01-02") }}</span>{{ end }}{{ if eq $page.Kind "term" }}<span>{{ len $page.Pages }} 篇</span>{{ end }}
+                {{ if and (not $page.Date.IsZero) (ne $page.Kind "term") }}<span>{{ $page.Date | time.Format (or $page.Site.Params.dateFormat.published "2006-01-02") }}</span>{{ end }}{{ if eq $page.Kind "term" }}<span>{{ T "taxonomy.postCount" (dict "Count" (len $page.Pages)) | default (printf "%d posts" (len $page.Pages)) }}</span>{{ end }}
                 {{ with $page.Params.categories }}
                     <span class="post-card__categories">
                         {{ range $index, $term := $page.GetTerms "categories" }}

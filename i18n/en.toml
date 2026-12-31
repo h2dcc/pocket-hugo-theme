@@ -1177,3 +1177,12 @@ other = "The page you requested does not exist or may have moved."
 
 [pocketStudio.api.workerTokenDetail]
   other = "GitHub App token issuance failed (HTTP {status}). Check the Worker's APP_ID, APP_INSTALLATION_ID and APP_PRIVATE_KEY configuration."
+
+[talk.comments]
+other = "Comments"
+
+[talk.allComments]
+other = "All comments"
+
+[taxonomy.postCount]
+other = "{{ .Count }} posts"

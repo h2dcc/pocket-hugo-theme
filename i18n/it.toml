@@ -111,3 +111,12 @@ other = "Tag"
 
 [error.404.message]
 other = "La pagina richiesta non esiste o potrebbe essere stata spostata."
+
+[talk.comments]
+other = "Commenti"
+
+[talk.allComments]
+other = "Tutti i commenti"
+
+[taxonomy.postCount]
+other = "{{ .Count }} articoli"
