@@ -32,7 +32,7 @@
             {{ $paginator := .Paginate $pages $pageSize }}
             {{ range $paginator.Pages }}
                 {{ if $isTaxonomyPage }}
-                    {{ partial "article/card.html" (dict "page" . "showMeta" false "variant" "taxonomy") }}
+                    {{ partial "article/card.html" (dict "page" . "variant" "taxonomy") }}
                 {{ else }}
                     {{ partial "article/card.html" . }}
                 {{ end }}

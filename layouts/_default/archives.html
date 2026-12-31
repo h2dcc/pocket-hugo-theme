@@ -76,7 +76,7 @@
                                 {{ $tags := slice }}
                                 {{ range .Params.tags }}{{ $tags = $tags | append (. | urlize) }}{{ end }}
                                 <article class="archive-entry" data-categories="{{ delimit $cats " " }}" data-tags="{{ delimit $tags " " }}">
-                                    <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+                                    <a href="{{ .RelPermalink }}" title="{{ .Title }}">{{ .Title }}</a>
                                     <time>{{ .Date | time.Format (or .Site.Params.dateFormat.published "2006-01-02") }}</time>
                                 </article>
                             {{ end }}

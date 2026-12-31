@@ -41,7 +41,7 @@
 
     <div class="post-card__body">
         {{ if $showListTitle }}
-            <h2 class="post-card__title"{{ if $page.Site.Params.viewTransitions }} style="view-transition-name: title-{{ $transitionBase }};"{{ end }}><a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a></h2>
+            <h2 class="post-card__title"{{ if $page.Site.Params.viewTransitions }} style="view-transition-name: title-{{ $transitionBase }};"{{ end }}><a href="{{ $page.RelPermalink }}" title="{{ $page.Title }}">{{ $page.Title }}</a></h2>
         {{ end }}
         {{ if and $showSummary $summary }}
             <p class="post-card__excerpt">{{ $summary }}</p>
@@ -49,7 +49,7 @@
 
         {{ if $showMeta }}
             <div class="post-card__meta">
-                {{ if not $page.Date.IsZero }}<span>{{ $page.Date | time.Format (or $page.Site.Params.dateFormat.published "2006-01-02") }}</span>{{ end }}
+                {{ if and (not $page.Date.IsZero) (ne $page.Kind "term") }}<span>{{ $page.Date | time.Format (or $page.Site.Params.dateFormat.published "2006-01-02") }}</span>{{ end }}{{ if eq $page.Kind "term" }}<span>{{ len $page.Pages }} 篇</span>{{ end }}
                 {{ with $page.Params.categories }}
                     <span class="post-card__categories">
                         {{ range $index, $term := $page.GetTerms "categories" }}
@@ -58,7 +58,7 @@
                         {{ end }}
                     </span>
                 {{ end }}
-                {{ if ($page.Params.readingTime | default $page.Site.Params.article.readingTime) }}<span>{{ if eq $page.Site.Language.Lang "zh-cn" }}{{ $page.ReadingTime }} 分钟{{ else }}{{ $page.ReadingTime }} min read{{ end }}</span>{{ end }}
+                {{ if and (ne $page.Kind "term") ($page.Params.readingTime | default $page.Site.Params.article.readingTime) }}<span>{{ if eq $page.Site.Language.Lang "zh-cn" }}{{ $page.ReadingTime }} 分钟{{ else }}{{ $page.ReadingTime }} min read{{ end }}</span>{{ end }}
                 {{ partial "helpers/translation-toggle.html" $page }}
             </div>
         {{ end }}

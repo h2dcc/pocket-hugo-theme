@@ -335,10 +335,14 @@ html[data-min="true"] .post-feed--taxonomy .post-card__body {
 html[data-min="true"] .post-feed--home .post-card__title,
 html[data-min="true"] .post-feed--taxonomy .post-card__title {
   flex: 1;
+  min-width: 0;
   margin: 0;
   font-size: 1.6rem;
   font-weight: 500;
   line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 html[data-min="true"] .post-feed--home .post-card__title a,
 html[data-min="true"] .post-feed--taxonomy .post-card__title a {
@@ -354,16 +358,31 @@ html[data-min="true"] .post-feed--taxonomy .post-card__title a:hover {
 }
 html[data-min="true"] .post-feed--home .post-card__meta,
 html[data-min="true"] .post-feed--taxonomy .post-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   flex-shrink: 0;
   margin: 0;
   color: var(--secondary-text);
   font-size: 1.3rem;
   font-variant-numeric: tabular-nums;
-  text-align: right;
   white-space: nowrap;
 }
-html[data-min="true"] .post-feed--home .post-card__meta > span:not(:first-of-type),
-html[data-min="true"] .post-feed--taxonomy .post-card__meta > span:not(:first-of-type),
+html[data-min="true"] .post-feed--home .post-card__categories,
+html[data-min="true"] .post-feed--taxonomy .post-card__categories {
+  order: -1;
+}
+html[data-min="true"] .post-feed--home .post-card__categories a,
+html[data-min="true"] .post-feed--taxonomy .post-card__categories a {
+  padding: 0.12em 0.65em;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-soft-text);
+  font-size: 1.2rem;
+  text-decoration: none;
+}
+html[data-min="true"] .post-feed--home .post-card__meta > span:nth-of-type(3),
+html[data-min="true"] .post-feed--taxonomy .post-card__meta > span:nth-of-type(3),
 html[data-min="true"] .post-card__meta .translation-toggle {
   display: none;
 }
@@ -995,6 +1014,32 @@ html[data-min="true"] .home-talk-mobile .widget-simple--talk-mobile {
 }
 
 @media (max-width: 600px) {
+  /* Titles clamp to two lines at natural height; category + date sit under the title. */
+  html[data-min="true"] .post-feed--home .post-card__title,
+  html[data-min="true"] .post-feed--taxonomy .post-card__title,
+  html[data-min="true"] .archive-entry a {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    white-space: normal;
+    line-height: 1.45;
+  }
+  html[data-min="true"] .post-feed--home .post-card,
+  html[data-min="true"] .post-feed--taxonomy .post-card {
+    padding: 12px 2px;
+    border-bottom-color: color-mix(in srgb, var(--border) 45%, transparent);
+  }
+  html[data-min="true"] .post-feed--home .post-card__body,
+  html[data-min="true"] .post-feed--taxonomy .post-card__body {
+    flex-direction: column;
+    gap: 6px;
+  }
+  html[data-min="true"] .post-feed--home .post-card__meta,
+  html[data-min="true"] .post-feed--taxonomy .post-card__meta {
+    font-size: 1.25rem;
+  }
   html[data-min="true"] .post-feed--home .post-card,
   html[data-min="true"] .post-feed--taxonomy .post-card {
     flex-direction: column;

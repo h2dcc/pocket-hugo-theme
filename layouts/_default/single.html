@@ -59,6 +59,11 @@
                             {{ end }}
                         </span>
                     {{ end }}
+                    {{ with .Params.tags }}
+                        <span class="meta-tags">
+                            {{ range $term := $.GetTerms "tags" }}<a href="{{ $term.RelPermalink }}">#{{ $term.LinkTitle }}</a>{{ end }}
+                        </span>
+                    {{ end }}
                     {{ if (.Params.readingTime | default .Site.Params.article.readingTime) }}<span>{{ if eq .Site.Language.Lang "zh-cn" }}{{ .ReadingTime }} 分钟{{ else }}{{ .ReadingTime }} min read{{ end }}</span>{{ end }}
                     {{ if (.Params.articleWords | default .Site.Params.articleWords) }}
                         <span>
