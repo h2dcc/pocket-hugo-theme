@@ -1498,3 +1498,5 @@ html[data-min="true"] .header-tool--min svg:last-of-type { display: inline-block
 .project-card__date { color: var(--text-soft); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
 .project-card__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .project-card__actions .shortcode-button { min-height: 3.4rem; font-size: 1.32rem; }
+.project-card__title { border-bottom: 0; padding-bottom: 0; }
+.project-card__actions .shortcode-button--primary { color: #fff; }
