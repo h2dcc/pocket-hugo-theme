@@ -348,6 +348,11 @@ copyright = "MIT licensed demo content"
   # demo = true renders the studio and composer UI for preview only: this demo
   # site has no Cloudflare Access / Worker / GitHub App backend, so nothing
   # can be published from here. Remove demo and set repo to enable publishing.
+  # Header folding: show Home/Talks/Archives/Guide, fold Links/Projects/Search into "More".
+  [params.header]
+    navVisibleCount = 4
+    toolsCollapsed = false
+
   # Cookie consent banner (GDPR/ePrivacy). Enabled in the demo.
   [params.cookieConsent]
     enabled = true

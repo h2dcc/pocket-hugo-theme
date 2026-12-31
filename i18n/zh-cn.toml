@@ -1201,3 +1201,6 @@ other = "接受"
 
 [cookieConsent.decline]
 other = "拒绝"
+
+[nav.more]
+other = "更多"

@@ -105,3 +105,6 @@ other = "Aceptar"
 
 [cookieConsent.decline]
 other = "Rechazar"
+
+[nav.more]
+other = "Más"

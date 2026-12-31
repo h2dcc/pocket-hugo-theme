@@ -3,7 +3,7 @@ title = "Projects"
 description = "A practical example of using Hugo Content Adapters to generate project pages from structured data in a multilingual theme."
 draft = false
 [menu.main]
-weight = -40
+weight = -50
 +++
 
 This section is primarily here to show how the `projects` feature works.

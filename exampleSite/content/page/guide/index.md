@@ -5,7 +5,7 @@ listTitle: false
 comments: false
 menu:
   main:
-    weight: -45
+    weight: -70
 ---
 
 This page explains how to install, configure, and use `pocket-hugo-theme` in a real Hugo site.

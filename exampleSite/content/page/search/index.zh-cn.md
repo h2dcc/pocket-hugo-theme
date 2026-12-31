@@ -7,5 +7,5 @@ outputs:
   - json
 menu:
   main:
-    weight: -60
+    weight: -40
 ---

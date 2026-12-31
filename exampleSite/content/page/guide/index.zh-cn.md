@@ -5,7 +5,7 @@ comments: false
 slug: "guide"
 menu:
   main:
-    weight: -45
+    weight: -70
 ---
 
 这个页面用来说明怎么安装、配置并使用 `pocket-hugo-theme`。

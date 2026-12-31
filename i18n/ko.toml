@@ -135,3 +135,6 @@ other = "동의"
 
 [cookieConsent.decline]
 other = "거부"
+
+[nav.more]
+other = "더보기"

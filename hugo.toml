@@ -45,3 +45,12 @@
 # Optional: message, linkUrl, linkText override the i18n defaults.
 [params.cookieConsent]
   enabled = false
+
+# Header folding. navVisibleCount = 0 shows every nav link; set it to e.g. 4
+# to show the first 4 links and fold the rest into a "More" dropdown (menu
+# order follows each page's menu weight; Home counts as the first link).
+# toolsCollapsed = true folds the header tool buttons (dark mode, palette,
+# language, min mode) into a single "···" dropdown; false shows them all.
+[params.header]
+  navVisibleCount = 0
+  toolsCollapsed = false

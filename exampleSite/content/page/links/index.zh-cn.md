@@ -3,7 +3,7 @@ title: "链接"
 slug: "links"
 menu:
   main:
-    weight: -50
+    weight: -60
 ---
 
 这个页面用来测试主题自带的 `friendlinks` shortcode。

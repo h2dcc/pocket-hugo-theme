@@ -135,3 +135,6 @@ other = "Aceitar"
 
 [cookieConsent.decline]
 other = "Recusar"
+
+[nav.more]
+other = "Mais"

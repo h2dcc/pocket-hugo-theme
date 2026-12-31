@@ -3,7 +3,7 @@ title: "Links"
 slug: "links"
 menu:
   main:
-    weight: -50
+    weight: -60
 ---
 
 This page demonstrates the built-in `friendlinks` shortcode with bilingual copy.

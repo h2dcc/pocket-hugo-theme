@@ -21,13 +21,30 @@
         </div>
 
         <div class="site-header__nav">
+            {{ $navVisible := int (.Site.Params.header.navVisibleCount | default 0) }}
+            {{ $navItems := slice (dict "name" (T "nav.home" | default "Home") "url" .Site.Home.RelPermalink "newTab" false) }}
+            {{ range .Site.Menus.main }}
+                {{ if and (ne .URL $.Site.Home.RelPermalink) (or (gt $navVisible 0) (not (in .URL "/search"))) }}
+                    {{ $navItems = $navItems | append (dict "name" .Name "url" .URL "newTab" (eq .Params.newTab true)) }}
+                {{ end }}
+            {{ end }}
             <nav class="main-nav" aria-label="Main navigation">
-                <a class="main-nav__link" href="{{ .Site.Home.RelPermalink }}">{{ T "nav.home" | default "Home" }}</a>
-                {{ range .Site.Menus.main }}
-                    {{ $url := .URL }}
-                    {{ if and (ne $url $.Site.Home.RelPermalink) (not (in $url "/search")) }}
-                        <a class="main-nav__link" href="{{ $url }}" {{ if eq .Params.newTab true }}target="_blank"{{ end }}>{{ .Name }}</a>
+                {{ range $i, $item := $navItems }}
+                    {{ if or (le $navVisible 0) (lt $i $navVisible) }}
+                        <a class="main-nav__link" href="{{ $item.url }}"{{ if $item.newTab }} target="_blank"{{ end }}>{{ $item.name }}</a>
                     {{ end }}
+                {{ end }}
+                {{ if and (gt $navVisible 0) (gt (len $navItems) $navVisible) }}
+                    <details class="nav-more">
+                        <summary class="main-nav__link nav-more__summary">{{ T "nav.more" | default "More" }}</summary>
+                        <div class="nav-more__panel">
+                            {{ range $i, $item := $navItems }}
+                                {{ if ge $i $navVisible }}
+                                    <a class="main-nav__link" href="{{ $item.url }}"{{ if $item.newTab }} target="_blank"{{ end }}>{{ $item.name }}</a>
+                                {{ end }}
+                            {{ end }}
+                        </div>
+                    </details>
                 {{ end }}
             </nav>
 
@@ -52,51 +69,17 @@
             {{ end }}
         </div>
 
+        {{ if .Site.Params.header.toolsCollapsed }}
+        <details class="header-tools-fold">
+            <summary class="header-tool header-tools-fold__summary" aria-label="{{ T "nav.more" | default "More" }}">···</summary>
+            <div class="header-tools header-tools--panel">
+                {{ partial "header-tools.html" . }}
+            </div>
+        </details>
+        {{ else }}
         <div class="header-tools">
-            {{ if (or (.Site.Params.colorScheme.toggle | default false) (.Site.Params.colorSchemeToggle | default false)) }}
-                <button class="header-tool header-tool--toggle" id="dark-mode-toggle" type="button" data-toggle-color-scheme>
-                    {{ partial "helpers/icon.html" "toggle-left" }}
-                    {{ partial "helpers/icon.html" "toggle-right" }}
-                </button>
-            {{ end }}
-
-            {{ if (or (.Site.Params.colorScheme.showPicker | default false) (.Site.Params.colorScheme.showPalettePicker | default false)) }}
-                <details class="palette-picker translation-toggle__menu" data-palette-picker>
-                    <summary class="header-tool header-tool--icon translation-toggle__summary" aria-label="{{ T "palette.title" | default "Color palette" }}">
-                        {{ partial "helpers/icon.html" "palette" }}
-                    </summary>
-                    <div class="palette-picker__dropdown translation-toggle__dropdown">
-                        {{ range (slice
-                            (dict "value" "golden-summer-fields" "label" (T "palette.goldenSummerFields" | default "Golden Summer Fields"))
-                            (dict "value" "soft-pastel-shades" "label" (T "palette.softPastelShades" | default "Soft Pastel Shades"))
-                            (dict "value" "black-gold-elegance" "label" (T "palette.blackGoldElegance" | default "Black & Gold Elegance"))
-                            (dict "value" "fresh-greens" "label" (T "palette.freshGreens" | default "Fresh Greens"))
-                            (dict "value" "light-steel" "label" (T "palette.lightSteel" | default "Light Steel"))
-                            (dict "value" "deep-sea-blue" "label" (T "palette.deepSeaBlue" | default "Deep Sea Blue"))
-                            (dict "value" "morandi-mist" "label" (T "palette.morandiMist" | default "Morandi Mist"))
-                            (dict "value" "monochrome-core" "label" (T "palette.monochromeCore" | default "Monochrome Core"))
-                        ) }}
-                            <button class="palette-picker__option palette-picker__option--{{ .value }}" type="button" data-palette-value="{{ .value }}" aria-label="{{ .label }}" title="{{ .label }}">
-                                <span class="palette-picker__swatch" aria-hidden="true"></span>
-                                <span class="visually-hidden">{{ .label }}</span>
-                            </button>
-                        {{ end }}
-                    </div>
-                </details>
-            {{ end }}
-
-            {{ partial "helpers/translation-toggle.html" (dict "page" .Site.Home "variant" "header") }}
-
-            {{ if (.Site.Params.minMode.enabled | default true) }}
-                {{- $minLabelOn := T "minMode.toggle" -}}
-                {{- if eq $minLabelOn "minMode.toggle" }}{{ $minLabelOn = "Minimal" }}{{ end -}}
-                {{- $minLabelOff := T "minMode.off" -}}
-                {{- if eq $minLabelOff "minMode.off" }}{{ $minLabelOff = "Normal" }}{{ end -}}
-                <button class="header-tool header-tool--min" id="min-mode-toggle" type="button" data-toggle-min aria-pressed="false" data-min-label-on="{{ $minLabelOn }}" data-min-label-off="{{ $minLabelOff }}" title="{{ $minLabelOn }}">
-                    {{ partial "helpers/icon.html" "minimal" }}
-                    {{ partial "helpers/icon.html" "normal" }}
-                </button>
-            {{ end }}
+            {{ partial "header-tools.html" . }}
         </div>
+        {{ end }}
     </div>
 </header>

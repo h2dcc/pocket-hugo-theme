@@ -269,6 +269,7 @@ html[data-min="true"] .header-tools {
 }
 html[data-min="true"] .main-nav__link,
 html[data-min="true"] .header-tool,
+html[data-min="true"] .header-tools-fold__summary,
 html[data-min="true"] .translation-toggle__summary {
   min-height: 34px;
   padding: 0 12px;
@@ -1073,3 +1074,12 @@ html[data-min="true"] .home-talk-mobile .widget-simple--talk-mobile {
     transition: none;
   }
 }
+
+html[data-min="true"] .header-tools-fold { order: 3; margin-left: auto; position: relative; top: auto; right: auto; }
+html[data-min="true"] .header-tools-fold__summary { display: flex; align-items: center; }
+html[data-min="true"] .nav-more__summary { display: flex; align-items: center; }
+
+html[data-min="true"] .site-header__inner { gap: 10px 12px; }
+html[data-min="true"] .main-nav { gap: 6px; }
+html[data-min="true"] .main-nav__link { padding: 0 10px; }
+html[data-min="true"] .header-tools { gap: 6px; }

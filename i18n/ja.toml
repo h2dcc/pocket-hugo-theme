@@ -105,3 +105,6 @@ other = "同意する"
 
 [cookieConsent.decline]
 other = "拒否する"
+
+[nav.more]
+other = "その他"

@@ -1201,3 +1201,6 @@ other = "Accept"
 
 [cookieConsent.decline]
 other = "Decline"
+
+[nav.more]
+other = "More"

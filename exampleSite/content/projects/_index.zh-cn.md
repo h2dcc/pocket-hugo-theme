@@ -3,7 +3,7 @@ title = "项目"
 description = "一个基于 Hugo Content Adapters 的 projects 功能示例，演示如何在多语言主题中用结构化数据生成项目页面。"
 draft = false
 [menu.main]
-weight = -40
+weight = -50
 +++
 
 这个分区的主要目的，是说明 `projects` 功能怎么用。
