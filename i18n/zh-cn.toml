@@ -1186,3 +1186,18 @@ other = "全部评论"
 
 [taxonomy.postCount]
 other = "{{ .Count }} 篇"
+
+[cookieConsent.label]
+other = "Cookie 提示"
+
+[cookieConsent.message]
+other = "本站使用 Cookie 记住你的偏好，如主题和语言。"
+
+[cookieConsent.learnMore]
+other = "了解更多"
+
+[cookieConsent.accept]
+other = "接受"
+
+[cookieConsent.decline]
+other = "拒绝"

@@ -1,0 +1,30 @@
+{{- with .Site.Params.cookieConsent -}}
+{{- if .enabled -}}
+<div class="cookie-consent" id="cookie-consent" role="dialog" aria-live="polite" aria-label="{{ T "cookieConsent.label" | default "Cookie consent" }}" hidden>
+    <p class="cookie-consent__text">
+        {{ .message | default (T "cookieConsent.message" | default "This site uses cookies to remember your preferences, such as theme and language.") }}
+        {{ with .linkUrl }}<a href="{{ . }}">{{ $.Site.Params.cookieConsent.linkText | default (T "cookieConsent.learnMore" | default "Learn more") }}</a>{{ end }}
+    </p>
+    <div class="cookie-consent__actions">
+        <button type="button" class="cookie-consent__btn cookie-consent__btn--decline" data-cookie-consent="declined">{{ T "cookieConsent.decline" | default "Decline" }}</button>
+        <button type="button" class="cookie-consent__btn cookie-consent__btn--accept" data-cookie-consent="accepted">{{ T "cookieConsent.accept" | default "Accept" }}</button>
+    </div>
+</div>
+<script>
+(function () {
+    var KEY = 'pocket-cookie-consent';
+    var el = document.getElementById('cookie-consent');
+    if (!el) return;
+    try { if (localStorage.getItem(KEY)) return; } catch (e) {}
+    el.hidden = false;
+    el.querySelectorAll('[data-cookie-consent]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            try { localStorage.setItem(KEY, btn.dataset.cookieConsent); } catch (e) {}
+            el.hidden = true;
+            document.dispatchEvent(new CustomEvent('pocket:cookie-consent', { detail: btn.dataset.cookieConsent }));
+        });
+    });
+})();
+</script>
+{{- end -}}
+{{- end -}}

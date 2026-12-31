@@ -348,6 +348,13 @@ copyright = "MIT licensed demo content"
   # demo = true renders the studio and composer UI for preview only: this demo
   # site has no Cloudflare Access / Worker / GitHub App backend, so nothing
   # can be published from here. Remove demo and set repo to enable publishing.
+  # Cookie consent banner (GDPR/ePrivacy). Enabled in the demo.
+  [params.cookieConsent]
+    enabled = true
+    # message = "Custom text overrides the i18n default."
+    # linkUrl = "/privacy/"
+    # linkText = "Privacy policy"
+
   [params.pocketStudio]
     enabled = true
     demo = true

@@ -90,3 +90,18 @@ other = "すべてのコメント"
 
 [taxonomy.postCount]
 other = "{{ .Count }} 件"
+
+[cookieConsent.label]
+other = "Cookie の同意"
+
+[cookieConsent.message]
+other = "このサイトではテーマや言語などの設定を記憶するために Cookie を使用します。"
+
+[cookieConsent.learnMore]
+other = "詳細"
+
+[cookieConsent.accept]
+other = "同意する"
+
+[cookieConsent.decline]
+other = "拒否する"

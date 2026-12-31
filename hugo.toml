@@ -37,3 +37,11 @@
 [params.pocketStudio]
   enabled = false
   demo = false
+
+# Cookie consent banner (GDPR/ePrivacy style). Off by default.
+# Set enabled = true in your site's hugo.toml to show it; the visitor's
+# choice is stored in localStorage and a `pocket:cookie-consent` event
+# (detail: "accepted" | "declined") is dispatched for analytics gating.
+# Optional: message, linkUrl, linkText override the i18n defaults.
+[params.cookieConsent]
+  enabled = false

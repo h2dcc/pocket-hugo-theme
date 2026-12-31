@@ -118,5 +118,6 @@
     {{ end }}
     {{ partial "helpers/extensions.html" (dict "Page" . "ScriptsOnly" true) }}
     {{ block "scripts" . }}{{ end }}
+    {{ partial "cookie-consent.html" . }}
 </body>
 </html>

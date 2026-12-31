@@ -1186,3 +1186,18 @@ other = "All comments"
 
 [taxonomy.postCount]
 other = "{{ .Count }} posts"
+
+[cookieConsent.label]
+other = "Cookie consent"
+
+[cookieConsent.message]
+other = "This site uses cookies to remember your preferences, such as theme and language."
+
+[cookieConsent.learnMore]
+other = "Learn more"
+
+[cookieConsent.accept]
+other = "Accept"
+
+[cookieConsent.decline]
+other = "Decline"

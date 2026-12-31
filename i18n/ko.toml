@@ -120,3 +120,18 @@ other = "전체 댓글"
 
 [taxonomy.postCount]
 other = "{{ .Count }}개 글"
+
+[cookieConsent.label]
+other = "쿠키 동의"
+
+[cookieConsent.message]
+other = "이 사이트는 테마와 언어 같은 설정을 기억하기 위해 쿠키를 사용합니다."
+
+[cookieConsent.learnMore]
+other = "자세히 보기"
+
+[cookieConsent.accept]
+other = "동의"
+
+[cookieConsent.decline]
+other = "거부"

@@ -1467,3 +1467,11 @@ html[data-min="true"] .header-tool--min svg:last-of-type { display: inline-block
 .moment-comment-btn:hover, .moment-comment-btn.is-open { color: var(--accent-soft-text); background: var(--accent-soft); border-color: transparent; }
 .moment-comments { margin-top: 6px; }
 .talk-all-comments .moment-actions { justify-content: center; }
+
+.cookie-consent { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 1200; display: flex; align-items: center; gap: 16px; width: min(calc(100% - 32px), 720px); padding: 14px 18px; border: 1px solid var(--border); border-radius: 16px; background: var(--bg-elevated); box-shadow: var(--shadow); }
+.cookie-consent[hidden] { display: none; }
+.cookie-consent__text { margin: 0; flex: 1; font-size: 1.4rem; line-height: 1.6; color: var(--text-soft); }
+.cookie-consent__actions { display: flex; gap: 8px; flex-shrink: 0; }
+.cookie-consent__btn { padding: 0.45em 1.2em; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text-soft); font-size: 1.35rem; cursor: pointer; }
+.cookie-consent__btn--accept { background: var(--accent); border-color: transparent; color: var(--on-accent, #fff); }
+@media (max-width: 600px) { .cookie-consent { flex-direction: column; align-items: stretch; } .cookie-consent__actions { justify-content: flex-end; } }

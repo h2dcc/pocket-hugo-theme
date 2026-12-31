@@ -120,3 +120,18 @@ other = "Alle Kommentare"
 
 [taxonomy.postCount]
 other = "{{ .Count }} Beiträge"
+
+[cookieConsent.label]
+other = "Cookie-Einwilligung"
+
+[cookieConsent.message]
+other = "Diese Website verwendet Cookies, um Ihre Einstellungen wie Design und Sprache zu speichern."
+
+[cookieConsent.learnMore]
+other = "Mehr erfahren"
+
+[cookieConsent.accept]
+other = "Akzeptieren"
+
+[cookieConsent.decline]
+other = "Ablehnen"

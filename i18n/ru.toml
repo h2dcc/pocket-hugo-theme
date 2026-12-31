@@ -120,3 +120,18 @@ other = "Все комментарии"
 
 [taxonomy.postCount]
 other = "{{ .Count }} записей"
+
+[cookieConsent.label]
+other = "Согласие на cookie"
+
+[cookieConsent.message]
+other = "Этот сайт использует cookie, чтобы запоминать ваши настройки, такие как тема и язык."
+
+[cookieConsent.learnMore]
+other = "Подробнее"
+
+[cookieConsent.accept]
+other = "Принять"
+
+[cookieConsent.decline]
+other = "Отклонить"
