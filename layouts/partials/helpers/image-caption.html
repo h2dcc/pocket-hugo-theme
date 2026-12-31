@@ -1,0 +1,26 @@
+{{- /*
+  Pick a human-readable caption for a content image.
+
+  Historical posts carry placeholder alt text ("示例", "photo", file names,
+  bare numbers) from old import tools. Those must never surface as a visible
+  caption, while real descriptions should show under the image and in the
+  lightbox. Returns the first meaningful candidate (title, then alt), or "".
+*/ -}}
+{{- $dest := .dest | default "" -}}
+{{- $base := path.Base $dest -}}
+{{- $stem := replaceRE `\.[^.]+$` "" $base -}}
+{{- $generic := slice "示例" "photo" "image" "图片" "img" "pic" "图" "截图" "screenshot" "a" "{alt_text}" -}}
+{{- $caption := "" -}}
+{{- range slice (.title | default "") (.alt | default "") -}}
+    {{- if not $caption -}}
+        {{- $s := trim . " \t\r\n" -}}
+        {{- $low := lower $s -}}
+        {{- if and $s (not (in $generic $low)) (ne $s $base) (ne $s $stem) (not (findRE `\.(webp|jpe?g|png|gif|svg|avif)$` $low)) -}}
+            {{- $han := len (findRE `\p{Han}` $s) -}}
+            {{- if or (ge $han 2) (and (ge $han 1) (findRE `[A-Za-z]{2,}` $s)) (and (findRE `^[A-Za-z][A-Za-z0-9 '&,.\-]*$` $s) (ge (len (split $s " ")) 2)) (findRE `^[A-Z][a-z]{2,}$` $s) -}}
+                {{- $caption = $s -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $caption -}}

@@ -21,19 +21,20 @@
     {{- end -}}
 {{- end -}}
 
+{{- $caption := partial "helpers/image-caption.html" (dict "title" .Title "alt" .PlainText "dest" .Destination) -}}
+{{- $isTalk := and .Page (eq .Page.Layout "talk") -}}
 <figure class="article-image">
-    <a class="article-image__link" href="{{ $href }}" data-lightbox-image>
+    <a class="article-image__link" href="{{ $href }}" data-lightbox-image data-caption="{{ $caption }}">
         <img
             src="{{ $src }}"
-            alt="{{ .PlainText }}"
+            alt="{{ $caption }}"
             loading="lazy"
             decoding="async"
             {{ with $srcset }}srcset="{{ . }}"{{ end }}
             {{ with $sizes }}sizes="{{ . }}"{{ end }}
             {{ with $width }}width="{{ . }}"{{ end }}
             {{ with $height }}height="{{ . }}"{{ end }}
-            {{ with .Title }} title="{{ . }}"{{ end }}
         >
     </a>
-    {{ with .Title }}<figcaption>{{ . }}</figcaption>{{ end }}
+    {{ if and $caption (not $isTalk) }}<figcaption>{{ $caption }}</figcaption>{{ end }}
 </figure>

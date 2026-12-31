@@ -273,7 +273,7 @@
         var image = trigger.querySelector('img');
         lightboxImage.src = trigger.getAttribute('href');
         lightboxImage.alt = image ? (image.getAttribute('alt') || '') : '';
-        lightboxCaption.textContent = image ? (image.getAttribute('title') || image.getAttribute('alt') || '') : '';
+        lightboxCaption.textContent = trigger.hasAttribute('data-caption') ? trigger.getAttribute('data-caption') : (image ? (image.getAttribute('title') || image.getAttribute('alt') || '') : '');
         updateLightboxNav();
     }
 
