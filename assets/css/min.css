@@ -113,6 +113,13 @@ html[data-min="true"] a:hover {
 html[data-min="true"] .article-content a {
   text-decoration: none;
 }
+html[data-min="true"] .article-content a.article-image__link,
+html[data-min="true"] .article-content a.shortcode-button,
+html[data-min="true"] .article-content a.footnote-ref,
+html[data-min="true"] .article-content a.footnote-backref {
+  padding-bottom: 0;
+  background-image: none;
+}
 
 /* Structural links stay free of the text underline. */
 html[data-min="true"] .site-brand__title,
@@ -456,13 +463,13 @@ html[data-min="true"] .section-head h1 {
 }
 html[data-min="true"] .article-page__meta h1 {
   margin: 2.6rem 0 1rem;
-  text-align: left;
+  text-align: center;
   font-size: 2.6rem;
   font-weight: 800;
   line-height: 1.4;
 }
 html[data-min="true"] .article-page__meta .meta-line {
-  justify-content: flex-start;
+  justify-content: center;
   margin: 0 0 2.8rem;
   line-height: 1.5;
   color: var(--secondary-text);
@@ -472,6 +479,7 @@ html[data-min="true"] .article-page__meta .meta-line .translation-toggle {
   display: none;
 }
 html[data-min="true"] .article-page__description {
+  text-align: left;
   margin: 0 0 2.4rem;
   padding: 1.4rem 1.6rem;
   border: 1px solid var(--border);
@@ -515,12 +523,13 @@ html[data-min="true"] .article-content h1 {
   font-size: 1.45em;
   font-weight: 800;
   line-height: 1.45;
+  text-align: center;
 }
 html[data-min="true"] .article-content h2 {
   font-size: 1.22em;
   font-weight: 750;
   line-height: 1.45;
-  text-align: left;
+  text-align: center;
   margin: 2.1em 0 0.9em;
   padding-bottom: 0.45em;
   border-bottom: 1px solid var(--border);
@@ -529,7 +538,7 @@ html[data-min="true"] .article-content h3 {
   font-size: 1.1em;
   font-weight: 750;
   line-height: 1.45;
-  text-align: left;
+  text-align: center;
   margin: 1.9em 0 0.8em;
 }
 html[data-min="true"] .article-content h4,

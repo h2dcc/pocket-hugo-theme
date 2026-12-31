@@ -444,13 +444,14 @@ html[data-min="true"] .header-tool--min svg:last-of-type { display: inline-block
 .article-page__meta {
   display: grid;
   gap: 14px;
+  text-align: center;
 }
 .article-page__meta h1 {
   margin: 0 0 0.35rem;
   font-weight: 900;
 }
 .article-page__meta .meta-line {
-  justify-content: flex-end;
+  justify-content: center;
   margin-bottom: 0.4rem;
 }
 .article-content { min-width: 0; }
@@ -579,7 +580,29 @@ html[data-min="true"] .header-tool--min svg:last-of-type { display: inline-block
 .image-lightbox__close:hover {
   background: rgba(255, 255, 255, 0.18);
 }
-.article-content a { color: var(--accent); }
+.article-content a {
+  color: var(--accent-soft-text);
+  text-decoration: none;
+  padding-bottom: 0.14em;
+  background-image: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 25%, transparent));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.2s ease, color 0.2s ease;
+}
+.article-content a:hover {
+  color: var(--accent);
+  background-size: 100% 3px;
+}
+.article-content a.article-image__link,
+.article-content a.shortcode-button,
+.article-content a.footnote-ref,
+.article-content a.footnote-backref {
+  padding-bottom: 0;
+  background-image: none;
+}
 .article-content > * { max-width: 100%; }
 .article-content {
   color: color-mix(in srgb, var(--text) 95%, white 5%);
@@ -603,6 +626,9 @@ html[data-min="true"] .header-tool--min svg:last-of-type { display: inline-block
 .article-content > :first-child {
   margin-top: 0;
 }
+.article-content h1,
+.article-content h2,
+.article-content h3 { text-align: center; }
 .article-content h1 { font-size: 2.6rem; padding-bottom: 0.35em; border-bottom: 1px solid var(--border); }
 .article-content h2 { font-size: 2.2rem; padding-bottom: 0.3em; border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent 28%); }
 .article-content h3 { font-size: 1.9rem; }
@@ -835,6 +861,7 @@ html[data-min="true"] .header-tool--min svg:last-of-type { display: inline-block
   font-weight: 600;
 }
 .article-page__description {
+  text-align: left;
   margin: 0;
   padding: 1rem 1.25rem;
   border: 1px solid color-mix(in srgb, var(--border) 84%, var(--accent) 16%);
