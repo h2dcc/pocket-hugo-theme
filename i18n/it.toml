@@ -138,3 +138,6 @@ other = "Rifiuta"
 
 [nav.more]
 other = "Altro"
+
+[projects.viewDetails]
+other = "Vedi dettagli"

@@ -138,3 +138,6 @@ other = "拒絕"
 
 [nav.more]
 other = "更多"
+
+[projects.viewDetails]
+other = "查看詳情"

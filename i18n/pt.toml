@@ -138,3 +138,6 @@ other = "Recusar"
 
 [nav.more]
 other = "Mais"
+
+[projects.viewDetails]
+other = "Ver detalhes"

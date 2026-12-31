@@ -1,0 +1,40 @@
+{{ define "body-class" }}template-list template-projects{{ end }}
+
+{{ define "main" }}
+    <section class="list-page projects-page">
+        <header class="section-head">
+            <p class="section-head__eyebrow">{{ .Section }}</p>
+            <h1>{{ .Title }}</h1>
+            {{ with .Params.description }}<p>{{ . }}</p>{{ end }}
+        </header>
+
+        {{ with .Content }}
+            <div class="article-content section-content">{{ . }}</div>
+        {{ end }}
+
+        <div class="project-list">
+            {{ range $i, $page := .RegularPages.ByDate.Reverse }}
+                {{ $tone := index (slice "info" "tip" "warn") (mod $i 3) }}
+                <article class="project-card project-card--{{ $tone }}">
+                    <h2 class="project-card__title"><a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a></h2>
+                    {{ with $page.Params.description }}<p class="project-card__desc">{{ . }}</p>{{ end }}
+                    {{ with $page.Summary }}<p class="project-card__summary">{{ . | plainify | truncate 160 }}</p>{{ end }}
+                    <div class="project-card__meta">
+                        {{ range $page.Params.tags }}<span class="shortcode-badge shortcode-badge--info">{{ . }}</span>{{ end }}
+                        {{ if not $page.Date.IsZero }}<span class="project-card__date">{{ $page.Date | time.Format "2006-01-02" }}</span>{{ end }}
+                    </div>
+                    <div class="project-card__actions">
+                        <a class="shortcode-button shortcode-button--primary" href="{{ $page.RelPermalink }}">{{ T "projects.viewDetails" | default "View details" }}</a>
+                        {{ range $page.Params.links }}
+                            <a class="shortcode-button shortcode-button--ghost" href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .title }}</a>
+                        {{ end }}
+                    </div>
+                </article>
+            {{ end }}
+        </div>
+    </section>
+{{ end }}
+
+{{ define "right-sidebar" }}
+    {{ partial "sidebar-right.html" (dict "Context" . "Scope" "static") }}
+{{ end }}

@@ -108,3 +108,6 @@ other = "拒否する"
 
 [nav.more]
 other = "その他"
+
+[projects.viewDetails]
+other = "詳細を見る"

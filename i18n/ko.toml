@@ -138,3 +138,6 @@ other = "거부"
 
 [nav.more]
 other = "더보기"
+
+[projects.viewDetails]
+other = "자세히 보기"

@@ -138,3 +138,6 @@ other = "Отклонить"
 
 [nav.more]
 other = "Ещё"
+
+[projects.viewDetails]
+other = "Подробнее"

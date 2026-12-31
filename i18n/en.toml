@@ -1204,3 +1204,6 @@ other = "Decline"
 
 [nav.more]
 other = "More"
+
+[projects.viewDetails]
+other = "View details"
