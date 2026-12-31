@@ -206,7 +206,7 @@ html[data-min="true"] .site-header__inner {
   position: static;
   display: flex;
   flex-direction: row;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px 20px;
@@ -245,6 +245,8 @@ html[data-min="true"] .site-brand__title {
 }
 html[data-min="true"] .site-header__nav {
   order: 2;
+  flex: 1 1 auto;
+  min-width: 0;
   margin-left: auto;
   flex-direction: row;
   align-items: center;
@@ -252,10 +254,13 @@ html[data-min="true"] .site-header__nav {
 }
 html[data-min="true"] .main-nav {
   gap: 8px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 html[data-min="true"] .header-tools {
   order: 3;
+  flex-shrink: 0;
+  margin-left: auto;
   position: static;
   top: auto;
   right: auto;
